@@ -55,8 +55,8 @@
 /* ---------- base */
 * { box-sizing: border-box; }
 html { background: var(--fond); min-height: 100%; }
-/* Mesures choisies au pixel dans les réglages (init.js) : liens, titres, hauteur d'une ligne, largeur d'une colonne, écart entre les cartes */
-:root { --px: 12px; --pxTitre: 14px; --ligne: 16px; --col: 124px; --ecart: 12px; }
+/* Mesures liées, posées par le réglage Densité (init.js) : liens, titres, hauteur d'une ligne, largeur d'une colonne, écart entre les cartes */
+:root { --px: 13px; --pxTitre: 21px; --ligne: 18px; --col: 128px; --ecart: 18px; }
 /*COLONNES*/
 [data-police="orbitron"] { --police-liens: "FWS Orb"; } [data-police="montserrat"] { --police-liens: "FWS Mon"; } [data-police="bebas"] { --police-liens: "FWS Beb"; } [data-police="playfair"] { --police-liens: "FWS Pla"; } [data-police="squada"] { --police-liens: "FWS Squ"; } [data-police="tahoma"] { --police-liens: Tahoma, Verdana; } [data-police="verdana"] { --police-liens: Verdana, Tahoma; } [data-police="geo"] { --police-liens: Geo; }
 [data-largeur="etroite"] { --max: 1120px; } [data-largeur="pleine"] { --max: 100vw; }
@@ -112,7 +112,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 [data-couleur="bleue"] .carte[data-p]:not([data-p="bleue"]), [data-couleur="blanche"] .carte[data-p]:not([data-p="blanche"]), [data-couleur="rouge"] .carte[data-p]:not([data-p="rouge"]) { display: none !important; }
 .carte { min-width: 0; border-radius: var(--rayon); }
 .tete { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px; position: relative; }
-.tete h2 { font: 400 var(--pxTitre)/1.25 var(--titres); color: var(--titre); text-transform: uppercase; overflow-wrap: anywhere; }
+.tete h2 { font: 400 var(--pxTitre)/1 var(--titres); padding-block: round(var(--ecart) / 5, 1px); color: var(--titre); text-transform: uppercase; overflow-wrap: anywhere; }
 .mod { border: 0; border-radius: 4px; padding: 0 8px; min-height: 24px; font-size: 13px; background: var(--survol); color: var(--texte); opacity: 0; position: absolute; right: 0; top: 0; backdrop-filter: blur(6px); }
 .carte:hover .mod, .mod:focus-visible, [data-organiser="1"] .mod { opacity: 1; } [data-organiser="1"] .mod { position: static; flex: none; align-self: center; }
 .carte li a { display: block; padding: 0 4px; font-size: var(--px); line-height: var(--ligne); border-radius: 3px; text-decoration: none; overflow-wrap: anywhere; font-family: var(--police-liens, var(--police)), var(--police); }

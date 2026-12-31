@@ -1,14 +1,14 @@
 /* commun.js : ce que la page de démarrage et la page des réglages partagent. construire.js le met devant app.js et reglages.js. */
 const Commun = (() => {
   'use strict';
-  const REGLAGES = { mise: 'colonnes', theme: 'auto', fond: '#14213d', titre: 'ambre', police: 'systeme', px: 12, pxTitre: 14, ligne: 16, col: 124, ecart: 12, largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], couleur: 'bleue' };
+  const REGLAGES = { mise: 'colonnes', theme: 'auto', fond: '#14213d', titre: 'ambre', police: 'systeme', px: 13, pxTitre: 21, ligne: 18, col: 128, ecart: 18, largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], couleur: 'bleue' };
   /** Ce qu'un style enregistré retient ; le reste (recherche, données) ne change pas quand on l'applique. */
   const APPARENCE = ['mise', 'theme', 'fond', 'titre', 'police', 'px', 'pxTitre', 'ligne', 'col', 'ecart', 'largeur', 'heure', 'foxy'];
   const CHOIX = { mise: ['colonnes', 'couronne', 'cotes', 'lignes'], theme: ['auto', 'clair', 'sombre'], police: ['systeme', 'orbitron', 'montserrat', 'bebas', 'playfair', 'squada', 'tahoma', 'verdana', 'geo'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], couleur: ['bleue', 'blanche', 'rouge'] };
   /** Mesures en pixels : la plus petite, la plus grande, le pas. */
   const MESURES = { px: [9, 24, 0.5], pxTitre: [9, 36, 0.5], ligne: [9, 48, 1], col: [60, 260, 2], ecart: [0, 40, 1] };
-  /** Les cinq mesures d'un coup. */
-  const DENSITES = { tres: { px: 10, pxTitre: 13, ligne: 13, col: 104, ecart: 8 }, condensee: { px: 12, pxTitre: 14, ligne: 16, col: 124, ecart: 12 }, aeree: { px: 14, pxTitre: 19, ligne: 21, col: 146, ecart: 16 }, grande: { px: 18, pxTitre: 24, ligne: 28, col: 186, ecart: 18 } };
+  /** Un seul réglage, cinq mesures liées : les majuscules des titres (Geo : 0,56 de la taille) restent plus hautes que celles des liens (0,7). */
+  const DENSITES = { tres: { px: 11, pxTitre: 18, ligne: 15, col: 112, ecart: 12 }, condensee: { px: 13, pxTitre: 21, ligne: 18, col: 128, ecart: 18 }, aeree: { px: 16, pxTitre: 25, ligne: 23, col: 156, ecart: 26 }, grande: { px: 19, pxTitre: 30, ligne: 28, col: 188, ecart: 34 } };
   const COULEURS = ['ambre', 'ciel', 'menthe', 'corail', 'lilas', 'liens'];
   const NAV = 'Moteur du navigateur', MOTEURS = ['DuckDuckGo', 'Brave Search', 'Qwant', 'Ecosia', 'Startpage', 'Bing', 'Perplexity', 'ChatGPT'];
 
@@ -24,6 +24,8 @@ const Commun = (() => {
     }
     // Réglages gardés avant les mesures au pixel : quatre tailles
     if (x?.taille && x.px === undefined && seulement.includes('px')) { if (/grande/.test(x.taille)) Object.assign(r, DENSITES.grande); }
+    // Mesures réglées une par une, avant : la densité la plus proche les remplace
+    if (r.px !== undefined) Object.assign(r, Object.values(DENSITES).reduce((a, b) => (Math.abs(b.px - r.px) < Math.abs(a.px - r.px) ? b : a)));
     // L'ancien style Répertoire est devenu la mise en page Lignes
     if (x?.style === 'clair' && !r.mise && seulement.includes('mise')) r.mise = 'lignes';
     return r;
