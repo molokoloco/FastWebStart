@@ -1,10 +1,10 @@
 /* commun.js : ce que la page de démarrage et la page des réglages partagent. construire.js le met devant app.js et reglages.js. */
 const Commun = (() => {
   'use strict';
-  const REGLAGES = { style: 'bleu', theme: 'auto', fond: '#14213d', titre: 'ambre', police: 'systeme', px: 12, pxTitre: 16, ligne: 16, col: 124, ecart: 12, largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], couleur: 'bleue' };
+  const REGLAGES = { mise: 'colonnes', theme: 'auto', fond: '#14213d', titre: 'ambre', police: 'systeme', px: 12, pxTitre: 16, ligne: 16, col: 124, ecart: 12, largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], couleur: 'bleue' };
   /** Ce qu'un style enregistré retient ; le reste (recherche, données) ne change pas quand on l'applique. */
-  const APPARENCE = ['style', 'theme', 'fond', 'titre', 'police', 'px', 'pxTitre', 'ligne', 'col', 'ecart', 'largeur', 'heure', 'foxy'];
-  const CHOIX = { style: ['bleu', 'nuit', 'clair'], theme: ['auto', 'clair', 'sombre'], police: ['systeme', 'orbitron', 'montserrat', 'bebas', 'playfair', 'squada', 'tahoma', 'verdana', 'geo'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], couleur: ['bleue', 'blanche', 'rouge'] };
+  const APPARENCE = ['mise', 'theme', 'fond', 'titre', 'police', 'px', 'pxTitre', 'ligne', 'col', 'ecart', 'largeur', 'heure', 'foxy'];
+  const CHOIX = { mise: ['colonnes', 'couronne', 'cotes', 'lignes'], theme: ['auto', 'clair', 'sombre'], police: ['systeme', 'orbitron', 'montserrat', 'bebas', 'playfair', 'squada', 'tahoma', 'verdana', 'geo'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], couleur: ['bleue', 'blanche', 'rouge'] };
   /** Mesures en pixels : la plus petite, la plus grande, le pas. */
   const MESURES = { px: [9, 24, 0.5], pxTitre: [9, 36, 0.5], ligne: [9, 48, 1], col: [60, 260, 2], ecart: [0, 40, 1] };
   /** Les cinq mesures d'un coup. */
@@ -12,8 +12,6 @@ const Commun = (() => {
   const COULEURS = ['ambre', 'ciel', 'menthe', 'corail', 'lilas', 'liens'];
   const NAV = 'Moteur du navigateur', MOTEURS = ['DuckDuckGo', 'Brave Search', 'Qwant', 'Ecosia', 'Startpage', 'Bing', 'Perplexity', 'ChatGPT'];
 
-  /** Le style de départ a son fond sombre ; les autres gardent leurs couleurs. */
-  const fondDe = (style) => (style === REGLAGES.style ? REGLAGES.fond : '');
   /** Widgets d'une page neuve : l'horloge de Julien, en bas à droite. */
   const WIDGETS = { poses: [{ k: 'w0', id: 'flat-clock-3d', bord: 'droite', place: 'fin', o: { modele: 'julien' } }], miens: [] };
 
@@ -26,6 +24,8 @@ const Commun = (() => {
     }
     // Réglages gardés avant les mesures au pixel : quatre tailles
     if (x?.taille && x.px === undefined && seulement.includes('px')) { if (/grande/.test(x.taille)) Object.assign(r, DENSITES.grande); }
+    // L'ancien style Répertoire est devenu la mise en page Lignes
+    if (x?.style === 'clair' && !r.mise && seulement.includes('mise')) r.mise = 'lignes';
     return r;
   }
   /** Nombre de colonnes utiles : les cartes montrées dans la plus longue des deux zones, haut et bas. */
@@ -47,5 +47,5 @@ const Commun = (() => {
     });
     return r;
   }
-  return { completer, colonnes, MESURES, DENSITES, REGLAGES, APPARENCE, WIDGETS, fondDe, NAV, MOTEURS, lireReglages, valides };
+  return { completer, colonnes, MESURES, DENSITES, REGLAGES, APPARENCE, WIDGETS, NAV, MOTEURS, lireReglages, valides };
 })();

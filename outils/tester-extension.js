@@ -37,7 +37,7 @@ const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matc
     let o = await onglet();
     voir('le nouvel onglet est la page', (await o.ev('location.href')).startsWith(`chrome-extension://${id}/index.html`), await o.ev('location.href'));
     voir('51 cartes, 488 liens', await o.ev("document.querySelectorAll('.carte').length + '/' + document.querySelectorAll('.carte li a').length") === '51/488');
-    voir('style 2011', await o.ev('document.documentElement.dataset.style') === 'bleu');
+    voir('mise en page de départ', await o.ev('document.documentElement.dataset.mise') === 'colonnes');
     voir('champ prêt à la frappe', await o.ev("document.activeElement.id === 'q' && document.hasFocus()"));
     voir('moteur du navigateur par défaut', (await o.ev("document.querySelector('#indice').textContent")).includes('moteur du navigateur'));
     // Attente bornée : sur un ordinateur chargé, l'horloge arrive après les cartes
@@ -85,11 +85,11 @@ const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matc
     await dire('Target.closeTarget', { targetId: j.targetId }); await dire('Target.activateTarget', { targetId: o.targetId }); await o.ev('location.reload()'); await w(1500);
 
     // Sauvegarde : un style choisi, puis localStorage effacé comme par un nettoyage du navigateur
-    await o.ev("document.querySelector('[data-style-choix=nuit]').click()"); await w(400);
-    voir('copie de sauvegarde écrite', await o.ev("chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).style)") === 'nuit');
+    await o.ev("document.querySelector('[data-mise-choix=couronne]').click()"); await w(400);
+    voir('copie de sauvegarde écrite', await o.ev("chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).mise)") === 'couronne');
     await o.ev('localStorage.clear()'); await dire('Target.closeTarget', { targetId: o.targetId });
     o = await onglet(); await w(800);
-    voir('réglages retrouvés après effacement', await o.ev('document.documentElement.dataset.style') === 'nuit');
+    voir('réglages retrouvés après effacement', await o.ev('document.documentElement.dataset.mise') === 'couronne');
 
     // Page des réglages
     const r = await onglet(`chrome-extension://${id}/reglages.html`);

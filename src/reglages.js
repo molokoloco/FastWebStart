@@ -34,10 +34,10 @@
   function regler(changements) { Object.assign(reg, changements); memoire.ecrire('fws-reglages', reg); montrer(); }
 
   // ---------------------------------------------------------------- construire les choix
-  const NOMS = { bleu: '2011', nuit: 'Nuit', clair: 'Répertoire' }, FONDS = [['#14213d', 'Marine'], ['#17392f', 'Forêt'], ['#3b1f3f', 'Prune'], ['#5a2a22', 'Brique'], ['#2f3a45', 'Ardoise'], ['#f1e7d6', 'Sable'], ['#e1ebf2', 'Brume']];
-  const rang = '<span class="rang"><i></i><i></i><i></i><i></i></span>', mini = (s) => `<span class="mini" data-style="${s}" aria-hidden="true">${s === 'bleu' ? rang : ''}<span class="champ"></span>${rang}</span>`;
-  $('#styles').innerHTML = Object.entries(NOMS).map(([k, n]) => `<label><input type="radio" name="style" value="${k}">${mini(k)}<b>${n}</b></label>`).join('');
-  $('#fonds').innerHTML = `<label title="Couleurs du style"><input type="radio" name="fond" value="" aria-label="Couleurs du style"><i class="origine"></i></label>` + FONDS.map(([c, n]) => `<label title="${n}"><input type="radio" name="fond" value="${c}" aria-label="${n}"><i style="--c:${c}"></i></label>`).join('') + '<label class="libre"><input type="color" id="fond-libre"> Autre couleur</label>';
+  const NOMS = { colonnes: 'Colonnes', couronne: 'Couronne', cotes: 'Côtés', lignes: 'Lignes' }, FONDS = [['#14213d', 'Marine'], ['#17392f', 'Forêt'], ['#3b1f3f', 'Prune'], ['#5a2a22', 'Brique'], ['#2f3a45', 'Ardoise'], ['#f1e7d6', 'Sable'], ['#e1ebf2', 'Brume']];
+  const CASES = { colonnes: 5, couronne: 7, cotes: 6, lignes: 3 }, mini = (m) => { const rang = `<span class="rang">${'<i></i>'.repeat(CASES[m] || 5)}</span>`; return `<span class="mini" data-mise="${m}" aria-hidden="true">${rang}<span class="champ"></span>${rang}</span>`; };
+  $('#mises').innerHTML = Object.entries(NOMS).map(([k, n]) => `<label><input type="radio" name="mise" value="${k}">${mini(k)}<b>${n}</b></label>`).join('');
+  $('#fonds').innerHTML = `<label title="Dégradé d'origine"><input type="radio" name="fond" value="" aria-label="Dégradé d'origine"><i class="origine"></i></label>` + FONDS.map(([c, n]) => `<label title="${n}"><input type="radio" name="fond" value="${c}" aria-label="${n}"><i style="--c:${c}"></i></label>`).join('') + '<label class="libre"><input type="color" id="fond-libre"> Autre couleur</label>';
   const TITRES = [['ambre', 'Ambre', '#ffbf47'], ['ciel', 'Ciel', '#63cdff'], ['menthe', 'Menthe', '#6fe3b0'], ['corail', 'Corail', '#ff9d85'], ['lilas', 'Lilas', '#cdb4ff']];
   $('#titres').innerHTML = TITRES.map(([v, n, c]) => `<label title="${n}"><input type="radio" name="titre" value="${v}" aria-label="${n}"><i style="--c:${c}"></i></label>`).join('') + '<label title="Comme les liens"><input type="radio" name="titre" value="liens" aria-label="Comme les liens"><i style="--c:var(--texte)"></i></label><label class="libre"><input type="color" id="titre-libre"> Autre couleur</label>';
   const NOMS_D = { tres: 'Très dense', condensee: 'Dense', aeree: 'Aérée', grande: 'Grande' }, NOMS_M = { px: 'Taille des liens', pxTitre: 'Taille des titres', ligne: 'Hauteur des lignes', col: 'Largeur des colonnes', ecart: 'Écart entre les cartes' };
@@ -53,8 +53,8 @@
     for (const x of $$('input[type="radio"][name]')) x.checked = x.value === reg[x.name];
     for (const x of $$('[data-reg]')) if (x.type === 'checkbox') x.checked = reg[x.dataset.reg]; else x.value = reg[x.dataset.reg];
     if ($('#moteur').selectedIndex < 0) $('#moteur').value = ORIGINE.moteur;
-    for (const m of $$('#styles .mini')) window.FWSPoser({ style: m.dataset.style, theme: reg.theme, fond: Commun.fondDe(m.dataset.style) }, m);
-    window.FWSPoser({ style: reg.style, theme: reg.theme }, $('#fonds .origine'));
+    for (const m of $$('#mises .mini')) window.FWSPoser({ ...reg, mise: m.dataset.mise }, m);
+    window.FWSPoser({ mise: reg.mise, theme: reg.theme }, $('#fonds .origine'));
     for (const x of $$('[data-mesure]')) { const k = x.dataset.mesure, dit = `${String(reg[k]).replace('.', ',')} px`; if (k === 'ligne') x.min = Math.ceil(reg.px); x.value = reg[k]; x.setAttribute('aria-valuetext', dit); x.parentNode.querySelector('output').value = dit; for (const b of $$(`[data-pas="${k}"]`)) b.disabled = b.dataset.sens < 0 ? reg[k] <= x.min : reg[k] >= x.max; }
     for (const b of $$('[data-densite]')) b.setAttribute('aria-pressed', String(Object.entries(DENSITES[b.dataset.densite]).every(([k, v]) => reg[k] === v)));
     const tl = $('#titre-libre'), t = TITRES.find((x) => x[0] === reg.titre); if (document.activeElement !== tl) tl.value = /^#/.test(reg.titre) ? reg.titre : t ? t[2] : '#ffffff';
@@ -72,7 +72,7 @@
   function mesurer(k, v) { const [min, max] = MESURES[k], r = { [k]: Math.min(max, Math.max(min, v)) }; const px = r.px ?? reg.px, ligne = r.ligne ?? reg.ligne; if (ligne < px) r.ligne = Math.ceil(px); regler(r); }
   function montrerStyles() {
     const v = styles(), actuel = JSON.stringify(apparence(reg));
-    $('#miens').innerHTML = v.map((s, i) => `<div><button type="button" class="vignette" data-style-mien="${i}" title="Appliquer ce style" aria-pressed="${JSON.stringify(s.r) === actuel}">${mini(s.r.style)}<b>${esc(s.n)}</b></button><button type="button" class="lien oter" data-style-oter="${i}" aria-label="Supprimer le style ${esc(s.n)}">Supprimer</button></div>`).join('');
+    $('#miens').innerHTML = v.map((s, i) => `<div><button type="button" class="vignette" data-style-mien="${i}" title="Appliquer ce style" aria-pressed="${JSON.stringify(s.r) === actuel}">${mini(s.r.mise || 'colonnes')}<b>${esc(s.n)}</b></button><button type="button" class="lien oter" data-style-oter="${i}" aria-label="Supprimer le style ${esc(s.n)}">Supprimer</button></div>`).join('');
     $$('#miens .mini').forEach((m, i) => window.FWSPoser(v[i].r, m)); $('[data-agir="styles-exporter"]').hidden = !v.length;
   }
   function montrerCartes() {
@@ -92,8 +92,7 @@
   // ---------------------------------------------------------------- changer
   document.addEventListener('change', (e) => {
     const x = e.target;
-    if (x.name === 'style') regler({ style: x.value, fond: Commun.fondDe(x.value) });
-    else if (x.type === 'radio' && x.name) regler({ [x.name]: x.value });
+    if (x.type === 'radio' && x.name) regler({ [x.name]: x.value });
     else if (x.dataset.reg) { regler({ [x.dataset.reg]: x.type === 'checkbox' ? x.checked : x.value }); if (x.dataset.reg === 'histo' && !x.checked) memoire.oter('fws-histo'); }
     else if (x.dataset.carte) regler({ cachees: x.checked ? reg.cachees.filter((i) => i !== x.dataset.carte) : [...reg.cachees, x.dataset.carte] });
   });

@@ -32,7 +32,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const cadres = () => ev("JSON.stringify([...document.querySelectorAll('.carte')].filter((c) => c.offsetParent).map((c) => { const r = c.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); }))");
 
     // L'ancienne page est marquée ; la nouvelle est prête quand app.js, lancé en dernier, a écrit l'heure
-    const recharger = async (style = 'bleu') => { await ev('window.ancienne = true'); await dire('Page.reload', {}, sessionId); if (!await jusqua(`!window.ancienne && document.readyState === 'complete' && document.querySelector('#heure b') && document.documentElement.dataset.style === '${style}'`)) throw new Error('page non rechargée'); };
+    const recharger = async (mise = 'colonnes') => { await ev('window.ancienne = true'); await dire('Page.reload', {}, sessionId); if (!await jusqua(`!window.ancienne && document.readyState === 'complete' && document.querySelector('#heure b') && document.documentElement.dataset.mise === '${mise}'`)) throw new Error('page non rechargée'); };
     await dire('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
     await dire('Page.navigate', { url: base + 'index.html' }, sessionId); await jusqua("document.querySelectorAll('.carte li a').length > 100");
     await jusqua("document.querySelector('#guide')?.matches(':popover-open')"); const anneau = () => ev("getComputedStyle(document.querySelector('.g-cible')).outlineColor"), a0 = await anneau();
@@ -78,15 +78,18 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
       }
       poser(''); return { n, faux: [...new Set(faux)] };
     })()`;
-    for (const couleur of ['bleue', 'blanche', 'rouge']) for (const style of ['bleu', 'nuit', 'clair']) for (const largeur of [390, 1100, 1600]) {
+    // « 1 » ou « 2 » après le dossier de travail : une moitié du balayage, pour lancer les deux ensemble
+    for (const couleur of ['bleue', 'blanche', 'rouge']) for (const mise of ['colonnes', 'couronne', 'cotes', 'lignes']) for (const largeur of [390, 1100, 1600]) {
+      if ((process.argv[3] === '1' && !/^co[lu]/.test(mise)) || (process.argv[3] === '2' && /^co[lu]/.test(mise))) continue;
+      if (largeur < 1100 && /co[ut]/.test(mise)) continue; // sous 1100 px, ces deux-là s'empilent comme les colonnes
       await dire('Emulation.setDeviceMetricsOverride', { width: largeur, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
-      await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ style: '${style}', couleur: '${couleur}' }))`); await recharger(style);
-      const b = await ev(BALAYAGE); voir(`page ${couleur}, ${style}, ${largeur} px : ${b.n} noms allumés, lisibles, sans mordre ni bouger`, b.n > (couleur === 'blanche' ? 60 : 100) && !b.faux.length, b.faux.slice(0, 8).join(' ; ') + (b.faux.length > 8 ? ` (${b.faux.length})` : ''));
+      await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ mise: '${mise}', couleur: '${couleur}' }))`); await recharger(mise);
+      const b = await ev(BALAYAGE); voir(`page ${couleur}, ${mise}, ${largeur} px : ${b.n} noms allumés, lisibles, sans mordre ni bouger`, b.n > (couleur === 'blanche' ? 60 : 100) && !b.faux.length, b.faux.slice(0, 8).join(' ; ') + (b.faux.length > 8 ? ` (${b.faux.length})` : ''));
     }
     await dire('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
-    for (const [style, fond] of [['clair', ''], ['nuit', '']]) {
-      await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ style: '${style}', fond: '${fond}' }))`); await recharger(style);
-      await ev("document.querySelector('#q').focus()"); await touche('t', 't'); voir(`style ${style} : sites en T allumés`, await allumes() === await attendus('t')); await photo(`lettre-${style}.png`);
+    for (const mise of ['lignes', 'couronne', 'cotes']) {
+      await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ mise: '${mise}' }))`); await recharger(mise);
+      await ev("document.querySelector('#q').focus()"); await touche('t', 't'); voir(`mise en page ${mise} : sites en T allumés`, await allumes() === await attendus('t')); await photo(`lettre-${mise}.png`);
     }
     voir('aucune erreur dans la console', !journal.length, journal.join(' | '));
   } catch (e) { voir('déroulement', false, e.message); } finally { p.kill(); srv.close(); }

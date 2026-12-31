@@ -58,7 +58,16 @@ const FWS = (() => {
   function masquer() {
     for (const c of $$('.carte')) c.hidden = reg.cachees.includes(c.dataset.id);
     html.style.setProperty('--n', Commun.colonnes(cartes.filter((c) => !reg.cachees.includes(c.id)), reg.couleur));
+    entourer();
   }
+  /** Couronne : deux cartes de chaque côté du champ s'il garde 440 px, sinon une ou aucune ; sa rangée est celle du milieu, ou plus haut s'il sortait de l'écran. */
+  function entourer() {
+    const p = $('#page'); if (reg.mise !== 'couronne') return; const s = getComputedStyle(p); if (s.display !== 'grid') return;
+    const n = s.gridTemplateColumns.split(' ').length, col = parseFloat(s.gridTemplateColumns), trou = Math.ceil(440 / (col + parseFloat(s.columnGap))), autour = Math.max(0, Math.min(2, Math.floor((n - trou) / 2)));
+    const v = $$('.carte').filter((c) => c.offsetWidth).length; p.style.setProperty('--autour', autour);
+    for (let r = Math.max(1, Math.ceil((v / n + 1 - 2 * autour / n) / 2)); r; r--) { p.style.setProperty('--rangee', r); if ($('#cadre').getBoundingClientRect().bottom + scrollY <= innerHeight) break; }
+  }
+  new ResizeObserver(() => entourer()).observe($('#page'));
   function sauver() { perso = cartes; return memoire.ecrire('fws-cartes', cartes); }
 
   // Chaque changement garde l'état d'avant : « Annuler » dans l'avis, ou Ctrl+Z.
@@ -300,7 +309,7 @@ const FWS = (() => {
     e.preventDefault(); e.dataTransfer.dropEffect = tire ? 'move' : 'copy';
     if (tire?.sorte === 'carte') {
       if (!c || c.dataset.id === tire.id) { lacher(); return; }
-      const r = c.getBoundingClientRect(), enPile = r.width > z.clientWidth * 0.7, apres = enPile ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
+      const r = c.getBoundingClientRect(), enPile = r.width > (z.clientWidth || $('#page').clientWidth) * 0.7, apres = enPile ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
       cible = { id: c.dataset.id, apres }; if (enPile) tracer(r.left, (apres ? r.bottom : r.top) - 2, r.width, 4); else tracer((apres ? r.right : r.left) - 2, r.top, 4, r.height);
     } else if (c) cible = { id: c.dataset.id, i: viserLien($('ul', c), e.clientX, e.clientY) }; else lacher();
   });
@@ -457,7 +466,7 @@ const FWS = (() => {
   function appliquer() {
     if (!MOTEURS[reg.moteur]) reg.moteur = EXT?.reglages.moteur || 'Google';
     window.FWSPoser(reg); masquer(); marquer(); // les sites allumés sont ceux de la page affichée
-    $$('[data-style-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.styleChoix === reg.style)));
+    $$('[data-mise-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.miseChoix === reg.mise)));
     $$('[data-couleur-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.couleurChoix === reg.couleur)));
     if (!q.value) $('#indice').textContent = comprendre('').dit;
     document.dispatchEvent(new Event('fws-theme'));
@@ -501,7 +510,7 @@ const FWS = (() => {
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.styleChoix) { reg.fond = Commun.fondDe(b.dataset.styleChoix); regler('style', b.dataset.styleChoix); } else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = b.parentNode.id; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, guide: () => { $('#aide').close(); guide(); }, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
+    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.miseChoix) regler('mise', b.dataset.miseChoix); else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = b.parentNode.id; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, guide: () => { $('#aide').close(); guide(); }, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
   });
   // Clic à côté d'une fenêtre : elle se ferme (l'éditeur propose de reprendre ce qui n'était pas enregistré)
   for (const d of $$('dialog')) { let hors = false; const dehors = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }; d.addEventListener('pointerdown', (e) => { hors = dehors(e); }); d.addEventListener('pointerup', (e) => { if (hors && dehors(e)) d.close(); }); }

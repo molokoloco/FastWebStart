@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-style="bleu">
+<html lang="fr" data-mise="colonnes">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
@@ -20,11 +20,11 @@
 
 <iframe id="vue" src="index.html?apercu" title="Votre page, en direct"></iframe>
 
-<nav id="sommaire" aria-label="Parties des réglages"><a href="#apparence" title="Apparence : style, couleur, taille">Apparence</a><a href="#recherche" title="Recherche : moteur, propositions">Recherche</a><a href="#liens" title="Liens : cartes affichées">Liens</a><a href="#widgets" title="Widgets : horloge et autres">Widgets</a><a href="#donnees" title="Données : export, import, retour à l'origine">Données</a></nav>
+<nav id="sommaire" aria-label="Parties des réglages"><a href="#apparence" title="Apparence : mise en page, couleur, taille">Apparence</a><a href="#recherche" title="Recherche : moteur, propositions">Recherche</a><a href="#liens" title="Liens : cartes affichées">Liens</a><a href="#widgets" title="Widgets : horloge et autres">Widgets</a><a href="#donnees" title="Données : export, import, retour à l'origine">Données</a></nav>
 
 <main id="corps">
 <section id="apparence" aria-labelledby="h-apparence"><h2 class="cache" id="h-apparence">Apparence</h2>
-<div class="bloc"><h3 id="l-style">Style</h3><div id="styles" class="vignettes" role="radiogroup" aria-labelledby="l-style"></div></div>
+<div class="bloc"><h3 id="l-mise">Mise en page</h3><div id="mises" class="vignettes" role="radiogroup" aria-labelledby="l-mise"></div></div>
 <div class="ligne"><h3 id="l-fond">Couleur de fond</h3><div><div id="fonds" class="pastilles" role="radiogroup" aria-labelledby="l-fond"></div><p class="note" id="n-fond" hidden>Elle se voit sur la page bleue. Les pages blanche et rouge gardent leur couleur.</p></div></div>
 <div class="ligne"><h3 id="l-titre">Couleur des titres</h3><div><div id="titres" class="pastilles" role="radiogroup" aria-labelledby="l-titre"></div><p class="note" id="n-titre" hidden>Cette couleur se lit mal sur ce fond.</p></div></div>
 <div class="ligne"><h3 id="l-theme">Clair ou sombre</h3><div><div class="segments" data-choix="theme" role="radiogroup" aria-labelledby="l-theme" data-options="auto:Comme l'appareil|clair:Clair|sombre:Sombre"></div><p class="note" id="n-theme" hidden>Sur la page bleue, la couleur de fond choisie en décide.</p></div></div>
@@ -32,7 +32,7 @@
 <div class="bloc" id="mesures"></div>
 <div class="ligne"><h3 id="l-police">Police des liens</h3><div class="segments" data-choix="police" role="radiogroup" aria-labelledby="l-police" data-options="systeme:Système|tahoma:Tahoma|verdana:Verdana|geo:Geo|orbitron:Orbitron|montserrat:Montserrat|bebas:Bebas Neue|playfair:Playfair Display|squada:Squada One"></div></div>
 <div class="ligne"><h3 id="l-largeur">Largeur de la page</h3><div class="segments" data-choix="largeur" role="radiogroup" aria-labelledby="l-largeur" data-options="etroite:Étroite|normale:Normale|pleine:Tout l'écran"></div></div>
-<div class="ligne"><h3>À montrer</h3><div class="coches"><label class="coche"><input type="checkbox" data-reg="heure"> L'heure et la date</label><label class="coche"><input type="checkbox" data-reg="foxy"> <span>Foxy, qui fuit la souris <small>dans le style 2011, sur grand écran</small></span></label></div></div>
+<div class="ligne"><h3>À montrer</h3><div class="coches"><label class="coche"><input type="checkbox" data-reg="heure"> L'heure et la date</label><label class="coche"><input type="checkbox" data-reg="foxy"> <span>Foxy, qui fuit la souris <small>sur grand écran</small></span></label></div></div>
 <div class="bloc"><h3>Mes styles</h3><p class="note">Gardez l'apparence du moment pour la retrouver en un clic, ou l'envoyer à quelqu'un.</p>
 <div id="miens" class="vignettes"></div>
 <form id="garder" class="actions"><label class="cache" for="nom-style">Nom du style</label><input id="nom-style" type="text" maxlength="30" autocomplete="off" placeholder="Nom du style" required><button type="submit" class="principal">Garder ce style</button></form>

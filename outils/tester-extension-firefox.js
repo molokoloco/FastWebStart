@@ -32,7 +32,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const adresse = await nav('return gBrowser.selectedBrowser.currentURI.spec;'); voir('le nouvel onglet est la page', /^moz-extension:.*index\.html/.test(adresse), adresse);
     voir("page d'accueil de Firefox", /^moz-extension:.*index\.html/.test(await nav("const { HomePage } = ChromeUtils.importESModule('resource:///modules/HomePage.sys.mjs'); return HomePage.get();")));
     voir('51 cartes, 488 liens', await page("return document.querySelectorAll('.carte').length + '/' + document.querySelectorAll('.carte li a').length;") === '51/488');
-    voir('style Bleu 2011', await page('return document.documentElement.dataset.style;') === 'bleu');
+    voir('mise en page de départ', await page('return document.documentElement.dataset.mise;') === 'colonnes');
     const barre = await nav('return gURLBar.focused;'); voir('champ prêt à la frappe', await page("return document.activeElement.id === 'q';") && !barre, `barre d'adresse active : ${barre}`);
     voir('moteur du navigateur par défaut', (await page("return document.querySelector('#indice').textContent;")).includes('moteur du navigateur'));
     voir('horloge affichée', await page("return !!document.querySelector('.widget iframe:not(.attend)');"));
@@ -83,9 +83,9 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     fs.writeFileSync(path.join(travail, 'ext-firefox-reglages.png'), Buffer.from(await dire('WebDriver:TakeScreenshot', { full: false }), 'base64'));
 
     // Sauvegarde, puis localStorage effacé comme par un nettoyage du navigateur
-    await page("document.querySelector('[name=style][value=nuit]').click();"); await w(500);
+    await page("document.querySelector('[name=mise][value=couronne]').click();"); await w(500);
     await page('localStorage.clear();'); await onglet(); await w(1200);
-    voir('réglages retrouvés après effacement', await page('return document.documentElement.dataset.style;') === 'nuit');
+    voir('réglages retrouvés après effacement', await page('return document.documentElement.dataset.mise;') === 'couronne');
 
     // Relevé avant la recherche : ensuite, la console est celle du moteur
     const journal = await nav("return Services.console.getMessageArray().filter((m) => m instanceof Ci.nsIScriptError && m.sourceName.startsWith('moz-extension:')).map((m) => (m.flags & 1 ? 'avert. ' : 'erreur ') + m.errorMessage + ' (' + m.sourceName.split('/').pop() + ':' + m.lineNumber + ')');");

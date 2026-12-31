@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /*
  * Contrôle des pages bleue, blanche et rouge dans un Chrome invisible au profil neuf.
- * node outils/tester-couleurs.js <dossier de travail> : le profil et les captures y sont écrits.
+ * node outils/tester-couleurs.js <dossier de travail> [mises|reste] : le profil et les captures y sont écrits.
  */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', SITE = path.join(__dirname, '..', 'site');
 const travail = process.argv[2] && path.resolve(process.argv[2]); if (!travail) { console.error('Dossier de travail attendu.'); process.exit(2); }
+const partie = process.argv[3]; // « mises » ou « reste » : une moitié du contrôle, pour lancer les deux ensemble ; sans rien, tout
 const w = (ms) => new Promise((r) => setTimeout(r, ms)), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const f = path.join(SITE, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); r.end(d); }); });
 let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; console.log(ok ? 'ok   ' : 'ÉCHEC', nom, detail); };
@@ -28,6 +29,18 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const photo = async (nom) => { await w(300); fs.writeFileSync(path.join(travail, nom), Buffer.from((await dire('Page.captureScreenshot', { format: 'png' }, sessionId)).result.data, 'base64')); };
     const aller = async () => { await dire('Page.navigate', { url: base + 'index.html' }, sessionId); await w(150); return jusqua("typeof FWS_DEFAUT !== 'undefined' && document.querySelectorAll('.carte').length > 10 && document.readyState === 'complete'"); };
     const poser = async (cles) => { cles = { 'fws-guide': 0, ...cles }; await ev(`localStorage.clear(); Object.entries(${JSON.stringify(cles)}).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)))`); await aller(); };
+    // Le principe de la page : un gros champ, centré sur les liens, des cartes de chaque côté, rien qui le touche
+    if (partie !== 'reste') await aller();
+    if (partie !== 'reste') for (const [x, y, gros] of [[1100, 800], [1366, 768], [1920, 950], [2560, 1300], [1366, 768, { px: 18, pxTitre: 24, ligne: 28, col: 186, ecart: 18 }], [1920, 950, { px: 18, pxTitre: 24, ligne: 28, col: 186, ecart: 18 }]]) { await taille(x, y); for (const mise of ['colonnes', 'couronne', 'cotes', 'lignes']) { const faux = []; for (const c of ['bleue', 'blanche', 'rouge']) {
+      await poser({ 'fws-reglages': { mise, couleur: c, ...gros } }); await w(60);
+      const r = await ev(`(() => { const b = (e) => e.getBoundingClientRect(), q = b(document.querySelector('#cadre')), v = [...document.querySelectorAll('.carte')].filter((e) => e.offsetWidth).map((e) => ({ n: e.textContent.trim().slice(0, 12), r: b(e) })), g = Math.min(...v.map((e) => e.r.left)), d = Math.max(...v.map((e) => e.r.right)), dit = [];
+        if (q.height < 56 || q.width < 380) dit.push('petit champ ' + Math.round(q.width) + 'x' + Math.round(q.height)); if (Math.abs((q.left + q.right) - (g + d)) / 2 > 60) dit.push('décentré de ' + Math.round((q.left + q.right - g - d) / 2)); if (q.top < 0 || q.bottom > innerHeight) dit.push('hors écran');
+        for (const e of v) if (e.r.left < q.right && e.r.right > q.left && e.r.top < q.bottom && e.r.bottom > q.top) dit.push('touche ' + e.n);
+        const cote = document.documentElement.dataset.mise === 'cotes', deux = cote ? v.some((e) => e.r.right <= q.left) && v.some((e) => e.r.left >= q.right) : v.some((e) => e.r.bottom <= q.top + 1) && v.some((e) => e.r.top >= q.bottom); if (!deux && !(${Boolean(gros)} && document.documentElement.dataset.mise === 'couronne')) dit.push('cartes toutes du même côté');
+        for (let i = 0; i < v.length; i++) for (let j = 0; j < i; j++) { const a = v[i].r, z = v[j].r; if (a.left < z.right - 1 && a.right > z.left + 1 && a.top < z.bottom - 1 && a.bottom > z.top + 1) dit.push(v[i].n + ' sur ' + v[j].n); }
+        const trop = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (trop > 0) dit.push('déborde ' + trop); return dit; })()`);
+      if (r.length) faux.push(c + ' : ' + r.slice(0, 3).join(', ')); if (c === 'blanche') await photo(`mise-${mise}-${x}${gros ? '-gros' : ''}.png`); } voir(`${mise}, ${x} px${gros ? ', grosses lettres' : ''} : gros champ au milieu`, !faux.length, faux.join(' | ')); } }
+    if (partie === 'mises') return;
     const touche = async (key, code) => { const o = { key, code, modifiers: 1, windowsVirtualKeyCode: code.charCodeAt(3) }; await dire('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...o }, sessionId); await dire('Input.dispatchKeyEvent', { type: 'keyUp', ...o }, sessionId); await w(80); };
     const vues = "[...document.querySelectorAll('.carte')].filter((c) => c.offsetWidth).map((c) => c.dataset.id)", couleur = 'document.documentElement.dataset.couleur';
     const garde = (k) => ev(`JSON.parse(localStorage.getItem('${k}'))`);
@@ -62,10 +75,9 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
         const couches = []; let plein = false; for (let x = e; x && x !== document.body && !plein; x = x.parentElement) { const b = getComputedStyle(x).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)') { couches.unshift(b); plein = !/rgba|\\/ /.test(b); } }
         const enHaut = !!e.closest('#barre'), st = getComputedStyle(e), seuil = parseFloat(st.fontSize) >= 24 ? 3 : 4.5; for (const f of enHaut ? fonds.slice(0, 1) : [fonds[0].map((x, i) => x + (fonds[1][i] - x) * Math.min(1, (e.getBoundingClientRect().bottom + scrollY) / document.documentElement.scrollHeight))]) { const fond = couches.reduce((a, b) => rgb(b, a), f), r = k(rgb(st.color, fond), fond); if (r < seuil) pire.push(e.tagName + (e.id ? '#' + e.id : '') + ' « ' + e.textContent.trim().slice(0, 14) + ' » ' + r.toFixed(2)); } }
       const bord = Math.min(...fonds.map((f) => k(rgb(lire('--champ-bord'), f), f))); sonde.remove(); return { pire: [...new Set(pire)], bord: +bord.toFixed(2) }; })()`;
-    for (const t of ['light', 'dark']) { await theme(t); for (const style of ['bleu', 'nuit', 'clair']) for (const c of ['bleue', 'blanche', 'rouge']) {
-      await poser({ 'fws-reglages': { style, couleur: c, fond: style === 'bleu' ? '#14213d' : '' } }); const r = await ev(contraste); voir(`contraste ${style} ${c} ${t}`, !r.pire.length, `${r.pire.slice(0, 4).join(' ; ')} (bord du champ ${r.bord})`); await photo(`${style}-${c}-${t}.png`);
+    for (const t of ['light', 'dark']) { await theme(t); for (const [nom, fond] of [['fond foncé', '#14213d'], ['dégradé', ''], ['fond clair', '#f1e7d6']]) for (const c of ['bleue', 'blanche', 'rouge']) {
+      await poser({ 'fws-reglages': { couleur: c, fond } }); const r = await ev(contraste); voir(`contraste ${nom} ${c} ${t}`, !r.pire.length, `${r.pire.slice(0, 4).join(' ; ')} (bord du champ ${r.bord})`); await photo(`${nom.replace(' ', '-')}-${c}-${t}.png`);
     } }
-    await poser({ 'fws-reglages': { fond: '' } }); const sansFond = await ev(contraste); voir('contraste bleu 2011 sans couleur de fond', !sansFond.pire.length, sansFond.pire.slice(0, 4).join(' ; '));
     const fondsVus = []; for (const c of ['bleue', 'blanche', 'rouge']) { await poser({ 'fws-reglages': { couleur: c } }); fondsVus.push(await ev("getComputedStyle(document.documentElement).backgroundColor + getComputedStyle(document.documentElement).backgroundImage + getComputedStyle(document.body).backgroundColor + getComputedStyle(document.body).backgroundImage")); } voir('trois pages, trois fonds différents', new Set(fondsVus).size === 3, fondsVus.join(' | '));
     await theme('light');
     for (const x of [320, 390, 768, 1024, 1280, 1366, 1920]) { await taille(x, 850); const trop = []; let barre; for (const c of ['bleue', 'blanche', 'rouge']) { await poser({ 'fws-reglages': { couleur: c } }); const d = await ev('document.documentElement.scrollWidth - document.documentElement.clientWidth'); if (d > 0) trop.push(c + ' ' + d); barre = await ev("Math.round(document.querySelector('#barre').getBoundingClientRect().height)"); if (x === 390 || x === 1366) await photo(`large-${x}-${c}.png`); } voir(`${x} px sans débordement`, !trop.length, `${trop.join(' ')} barre ${barre} px`); }
