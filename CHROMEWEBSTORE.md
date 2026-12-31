@@ -54,7 +54,9 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
   - Chrome interdit aux extensions d'agir sur les pages du Chrome Web Store : Claude in Chrome n'y lit ni n'y clique rien, le dépôt se fera à la main.
 - [x] Compte addons.mozilla.org (31/12/2026) : ancien compte Mozilla de Julien repris, profil vérifié en ligne
   - Nom affiché : **JulienWeb**, site https://julienweb.fr. Le contrat de distribution s'accepte au premier dépôt.
-- [ ] Page de confidentialité en ligne, reprenant « Données »
+- [x] Page de confidentialité en ligne (31/12/2026) : https://julienweb.fr/demo/fast-web-start-k7m2qd/confidentialite/
+  - Source : `confidentialite/`. Elle décrit la version en finition : la relire contre le code avant le dépôt, et à chaque changement de données ou d'autorisation.
+  - Dépôt depuis Julienweb.fr : `node ops/scripts/_sftp_op.js --no-mirror put demo/fast-web-start-k7m2qd/confidentialite/index.html <source>` (`MSYS_NO_PATHCONV=1`).
 - [ ] Captures en 1280 × 800
 - [x] Essai dans Firefox 162 (31/12/2026)
 - [ ] Marques citées dans les liens livrés : à garder dans la page, jamais dans le nom ni le résumé
