@@ -173,6 +173,8 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
   [data-style="bleu"]:not([data-foxy="non"]) #foxy { display: block; } [data-style="bleu"]:not([data-foxy="non"]) #page { padding-top: 32px; }
   [data-style="nuit"] #page { max-width: 1500px; width: 100%; margin-inline: auto; }
 }
+/* Écran moyen : colonnes plus étroites, pour que la septième carte ne parte pas seule à la ligne */
+@media (min-width: 860px) and (max-width: 1310px) { .zone { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 16px 8px; } [data-style="nuit"] .carte { padding: 10px 2px; } }
 @media (max-width: 760px) {
   #barre { padding: 8px 12px; } #outils { margin: 0; order: 3; } #styles { border: 0; padding: 0; order: 4; } #barre nav { margin-left: auto; } #heure { order: 5; } #page { padding: 4px 12px 24px; }
   #outils, #styles { flex-wrap: wrap; } #outils button { padding-inline: 7px; } .zone { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } #ok { padding: 0 14px; } #q { font-size: 18px; padding: 0 48px 0 10px; }

@@ -14,8 +14,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 #montre { position: fixed; inset: 0; overflow: hidden; }
 #montre canvas, #montre div { position: absolute; left: 0; top: 0; }
 #ombre, #cadran, .tranche, #verre, #reflet, #brillance, #trait { will-change: transform; }
-.tranche, #verre, #disque-trait { border-radius: 50%; }
-#verre, #disque-trait { overflow: hidden; }
+.tranche { border-radius: 50%; }
+/* mask, ni overflow ni clip-path : Chrome laisse alors dépasser le reflet en carré autour du cadran. */
+#verre, #disque-trait { -webkit-mask: radial-gradient(circle closest-side, #000 calc(100% - .5px), transparent); mask: radial-gradient(circle closest-side, #000 calc(100% - .5px), transparent); }
 #verre[hidden] { display: none; }
 </style>
 <div id="montre" role="img" aria-label="Flat Clock 3D">
