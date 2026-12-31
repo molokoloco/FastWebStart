@@ -1,0 +1,39 @@
+# Changelog de Fast Web Start
+
+La plus récente en haut. À compléter à chaque version, avant de fabriquer l'extension.
+
+## À venir, après la 2.0.0
+
+- Réglages : une seule densité, quatre crans, à la place des cinq mesures au pixel. « Aérée » au départ ; les anciennes mesures passent à la densité la plus proche.
+- Titres en Poppins, plus grands que les liens.
+- Foxy ne se pose plus sur un nom de site, dans aucune mise en page.
+- Petite fenêtre ou grandes lettres : le champ de recherche est à l'écran dès l'ouverture.
+
+## 2.0.0, sur GitHub depuis le 31/12/2026
+
+Réécriture complète, en HTML, CSS et JavaScript natifs. Pour la première fois, une extension pour Chrome et pour Firefox,
+en plus de la page en ligne.
+
+### Ajouté
+- Extension : la page remplace le nouvel onglet, et un bouton du navigateur ajoute le site ouvert à vos liens.
+- Trois pages, bleue, blanche et rouge : 488 liens livrés en 51 cartes.
+- Collage de liens depuis une page web, des marque-pages, du JSON, du XML, du CSV, du Markdown ou un mail.
+- Un champ de texte par carte, une adresse et son titre par ligne.
+- Quatre mises en page : colonnes, couronne, côtés, lignes.
+- Page de réglages : couleurs, neuf polices pour les liens, cinq mesures au pixel, apparences à garder et à échanger.
+- Widgets sur les bords de la page, à créer, importer et exporter. Le premier est l'horloge Flat Clock 3D.
+- Raccourcis de recherche (`yt miles davis`), articles de Wikipédia proposés pendant la frappe, au choix.
+- Guide en quatre étapes au premier lancement.
+- Copie de sauvegarde des liens dans l'extension.
+
+### Gardé de 2011
+- Un champ de recherche au milieu, tous les sites autour : un clic sur un site y cherche le texte tapé.
+- La lettre tapée qui allume les sites.
+- Foxy, qui suit la souris et ne se laisse pas attraper.
+
+### Retiré
+- PHP, jQuery et leurs extensions : la page n'a plus besoin de serveur.
+
+## Version 1, février 2011
+
+Première version, en PHP et jQuery. Elle reste dans `v1-2011/`, sous l'étiquette `v1-2011`.
