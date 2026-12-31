@@ -27,4 +27,6 @@ Extension en français seulement pour commencer. Accord de Julien avant chaque m
 - [x] **Un seul accueil** (31/12) : plus de parties Accueil et Code, la page est bleue, blanche ou rouge ; toutes les cartes y sont.
 - [x] **Noms des sites** (31/12) : capitales pour les sigles seulement (SNCF, EFF) ; un sigle long qui se lit comme un mot n'en garde qu'une (Chatons, Gimp).
 - [x] **Médias alternatifs** (31/12) : 33 choisis par Julien, en deux cartes rouges, « Actus » et « Enquêtes et revues ».
+- [x] **Quatre mises en page** (31/12), à la place des styles 2011, Nuit et Répertoire : colonnes, couronne, côtés, lignes, un gros champ toujours au milieu. Avis de Julien attendu.
+- [x] **Trait blanc près de l'horloge** (31/12) : curseur de texte masqué dans les widgets. Pas reproduit en contrôle ; cause probable, la navigation au curseur de Chrome (touche F7). À confirmer par Julien.
 - [ ] Jitsi Meet (`meet.jit.si`) en erreur 400 le 31/12 : la page rouge mène à `jitsi.org`, à réessayer en janvier.
