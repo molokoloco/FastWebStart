@@ -20,6 +20,8 @@ const FWS = (() => {
     oter(k) { try { localStorage.removeItem(k); EXT?.garder(); } catch { /* rien à ôter */ } },
   };
   const copie = (v) => JSON.parse(JSON.stringify(v));
+  // Relevé avant toute écriture : rien de gardé, c'est le premier lancement
+  const NEUF = (() => { try { return !Object.keys(localStorage).some((k) => k.startsWith('fws-') && k !== 'fws-bords'); } catch { return false; } })();
 
   // ---------------------------------------------------------------- état
   /** La liste de la personne, complétée si elle date d'avant les trois pages, sinon celle d'origine. */
@@ -101,13 +103,17 @@ const FWS = (() => {
     if (e.target.closest('[data-agir="modifier"]')) ouvrirEditeur({ id: e.target.closest('.carte').dataset.id });
   });
 
-  /** Pendant la frappe : les sites sans recherche s'estompent (CSS), ceux dont le nom commence pareil ressortent. */
+  /** Pendant la frappe : les sites sans recherche s'estompent (CSS), ceux dont le nom commence pareil s'allument, dès la première lettre comme en 2011. */
   const plat = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  function marquer() {
-    const texte = plat(q.value.trim());
-    html.toggleAttribute('data-saisie', texte !== '');
+  function marquer(lettre = '') {
+    const texte = plat(lettre || q.value.trim());
+    html.toggleAttribute('data-saisie', q.value.trim() !== '');
     for (const a of $$('.carte a.pareil')) a.classList.remove('pareil');
-    if (texte.length > 1) for (const a of $$('.carte li a')) if (plat(a.textContent).startsWith(texte)) a.classList.add('pareil');
+    if (!texte) return;
+    for (const a of liensVus().filter((a) => plat(a.textContent).startsWith(texte))) a.classList.add('pareil'); // la page affichée seulement
+    // Agrandi de 35 % s'il y a la place dans la colonne, moins sinon ; un nom sur deux lignes ne grandit presque pas. Tout est lu avant d'écrire.
+    const la = $$('.carte a.pareil').filter((a) => a.offsetParent), ligne = parseFloat(getComputedStyle(document.body).fontSize) * 2.6;
+    la.map((a) => [a, a.offsetHeight > ligne ? 1.06 : (a.parentNode.offsetWidth + 6) / a.offsetWidth]).forEach(([a, k]) => a.style.setProperty('--zoom', Math.min(1.35, Math.max(1.06, k)).toFixed(3)));
   }
 
   // ---------------------------------------------------------------- recherche
@@ -165,10 +171,10 @@ const FWS = (() => {
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (!choix.length && !q.value.trim()) proposer(historique('').slice(0, 8));
-      if (choix.length) { e.preventDefault(); pointer(actif + (e.key === 'ArrowDown' ? 1 : -1)); } else if (e.key === 'ArrowDown') { e.preventDefault(); liensVus()[0]?.focus(); }
+      if (choix.length) { e.preventDefault(); pointer(actif + (e.key === 'ArrowDown' ? 1 : -1)); } else if (e.key === 'ArrowDown') { e.preventDefault(); const v = liensVus(); (v.find((a) => a.classList.contains('pareil')) || v[0])?.focus(); }
     } else if (e.key === 'Enter' && actif >= 0) { e.preventDefault(); suivre(choix[actif]); } else if (e.key === 'Escape') { if (choix.length) proposer([]); else if (q.value) vider(); } else if (e.key === 'Tab' && !e.shiftKey && placeSuivante(q.selectionEnd)) e.preventDefault();
   });
-  q.addEventListener('blur', () => proposer([]));
+  q.addEventListener('blur', () => proposer([])); q.addEventListener('focus', () => marquer());
   liste.addEventListener('pointerdown', (e) => { e.preventDefault(); const li = e.target.closest('li'); if (li) suivre(choix[[...liste.children].indexOf(li)]); });
   $('#chercher').addEventListener('submit', (e) => {
     e.preventDefault(); const texte = q.value.trim().replace(/[{}]/g, ''); if (!texte) { q.focus(); return; }
@@ -208,14 +214,17 @@ const FWS = (() => {
   $('#page').addEventListener('keydown', (e) => {
     const a = e.target.closest?.('.carte li a'); if (!a || e.ctrlKey || e.metaKey) return;
     if (e.altKey) { const sens = { ArrowUp: 'monter', ArrowDown: 'descendre', Home: 'premier', End: 'dernier', ArrowLeft: 'avant', ArrowRight: 'apres' }[e.key]; if (sens) { e.preventDefault(); deplacer(...place(a), sens); } return; }
-    if (/^Arrow/.test(e.key)) { e.preventDefault(); const v = voisin(a, e.key); if (v) v.focus(); else if (e.key === 'ArrowUp') q.focus(); } else if (/^[\p{L}\p{N}]$/u.test(e.key)) {
-      const t = liensVus(), i = t.indexOf(a), v = [...t.slice(i + 1), ...t.slice(0, i)].find((b) => plat(b.textContent)[0] === plat(e.key)); if (v) v.focus();
-    }
+    if (/^Arrow/.test(e.key)) { e.preventDefault(); const v = voisin(a, e.key); if (v) v.focus(); else if (e.key === 'ArrowUp') q.focus(); }
   });
   addEventListener('keydown', (e) => {
     if (document.querySelector('dialog[open]')) return;
     const champ = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
     if (e.key === '/' && !champ) { e.preventDefault(); q.focus(); q.select(); }
+    // Hors d'un champ, une lettre allume tous les sites qui commencent ainsi et va au premier ; la même lettre passe au suivant
+    if (!champ && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && /^[\p{L}\p{N}]$/u.test(e.key) && !$('[popover]:popover-open:not(#guide)')) {
+      marquer(e.key); const t = liensVus(), i = t.indexOf(document.activeElement);
+      [...t.slice(i + 1), ...t.slice(0, i + 1)].find((b) => b.classList.contains('pareil'))?.focus();
+    }
     if (e.key === 'Escape' && !champ) { if (html.dataset.organiser === '1') organiser(false); q.focus(); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && passe.length && (!champ || (document.activeElement === q && !q.value))) { e.preventDefault(); annuler(); }
   });
@@ -443,7 +452,7 @@ const FWS = (() => {
   }
   function appliquer() {
     if (!MOTEURS[reg.moteur]) reg.moteur = EXT?.reglages.moteur || 'Google';
-    window.FWSPoser(reg); masquer();
+    window.FWSPoser(reg); masquer(); marquer(); // les sites allumés sont ceux de la page affichée
     $$('[data-style-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.styleChoix === reg.style)));
     $$('[data-couleur-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.couleurChoix === reg.couleur)));
     $$('nav [data-onglet]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.onglet === reg.onglet)));
@@ -470,15 +479,26 @@ const FWS = (() => {
     if (quoi === 'aide') ouvrirAide();
   }
 
-  const AIDE = [['/', 'Revenir au champ de recherche'], ['Alt + B, W, R', 'Page bleue, blanche (« white »), rouge'], ['Flèches', 'Passer d\'un lien à l\'autre'], ['Une lettre', 'Sauter au lien suivant qui commence ainsi'], ['Alt + haut, bas', 'Monter ou descendre le lien'], ['Alt + Début, Fin', 'Le mettre en premier, en dernier'], ['Alt + gauche, droite', 'L\'envoyer dans la carte voisine'], ['Ctrl + Z', 'Annuler le dernier changement'], ['Ctrl + V', 'Coller des liens, n\'importe où dans la page'], ['Glisser', 'Déplacer un lien, ou en déposer un depuis un autre onglet']];
+  const AIDE = [['/', 'Revenir au champ de recherche'], ['Alt + B, W, R', 'Page bleue, blanche (« white »), rouge'], ['Flèches', 'Passer d\'un lien à l\'autre'], ['Une lettre', 'Allumer tous les sites qui commencent ainsi'], ['Alt + haut, bas', 'Monter ou descendre le lien'], ['Alt + Début, Fin', 'Le mettre en premier, en dernier'], ['Alt + gauche, droite', 'L\'envoyer dans la carte voisine'], ['Ctrl + Z', 'Annuler le dernier changement'], ['Ctrl + V', 'Coller des liens, n\'importe où dans la page'], ['Glisser', 'Déplacer un lien, ou en déposer un depuis un autre onglet']];
   function ouvrirAide() {
     $('#ai-liste').innerHTML = AIDE.map(([k, t]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(t)}</dd>`).join('');
     $('#ai-alias').innerHTML = Object.entries(ALIAS).map(([k, t]) => `<li><kbd>${k}</kbd> ${esc(t)}</li>`).join(''); $('#aide').showModal();
   }
 
+  /** Prise en main (guide.js), chargée seulement quand elle sert. fws-guide : [étape, ouvertures], ou 0 une fois finie ; ignorée trois fois, elle ne revient plus. */
+  function guide(etape = 1) {
+    if (window.FWSGuide) { window.FWSGuide(etape); return; }
+    const s = document.createElement('script'); s.src = 'guide.js'; s.onload = () => window.FWSGuide(etape); document.body.append(s);
+  }
+  async function premierLancement() {
+    if (APERCU || EXT?.repart || await EXT?.prete) return; // la page repart, ou reprend sa copie de sauvegarde
+    const [etape, vues = 0] = [].concat(memoire.lire('fws-guide', NEUF ? 1 : 0));
+    if (etape > 0 && vues < 3 && !$('dialog[open]')) { memoire.ecrire('fws-guide', [etape, vues + 1]); guide(etape); }
+  }
+
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.onglet) regler('onglet', b.dataset.onglet); else if (b.dataset.styleChoix) regler('style', b.dataset.styleChoix); else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = `${reg.onglet} ${b.parentNode.id}`; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
+    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.onglet) regler('onglet', b.dataset.onglet); else if (b.dataset.styleChoix) { reg.fond = Commun.fondDe(b.dataset.styleChoix); regler('style', b.dataset.styleChoix); } else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = `${reg.onglet} ${b.parentNode.id}`; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, guide: () => { $('#aide').close(); guide(); }, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
   });
   // Clic à côté d'une fenêtre : elle se ferme (l'éditeur propose de reprendre ce qui n'était pas enregistré)
   for (const d of $$('dialog')) { let hors = false; const dehors = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }; d.addEventListener('pointerdown', (e) => { hors = dehors(e); }); d.addEventListener('pointerup', (e) => { if (hors && dehors(e)) d.close(); }); }
@@ -489,13 +509,28 @@ const FWS = (() => {
     t.innerHTML = `<b>${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</b> <span>${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>`;
     setTimeout(heure, 60050 - (Date.now() % 60000));
   }
+  /** Comme en 2011 : il se tient à une demi-page de la souris, part lentement, un trajet à la fois. Approché, il file ; coincé au bord, il passe de l'autre côté. */
   function foxy() {
-    const f = $('#foxy'); let x = innerWidth * 0.8, y = 300, prevu = 0, repos;
-    addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || !reg.foxy) return; x = e.clientX; y = e.clientY;
-      prevu ||= requestAnimationFrame(() => { prevu = 0; const r = f.getBoundingClientRect(), dx = x - r.left - r.width / 2, dy = y - r.top - 50, n = Math.hypot(dx, dy) || 1; f.style.setProperty('--ox', (dx / n * 3.5).toFixed(2) + 'px'); f.style.setProperty('--oy', (dy / n * 3).toFixed(2) + 'px'); });
-      clearTimeout(repos); if (!sobre.matches) repos = setTimeout(() => f.style.setProperty('--x', Math.round(Math.max(120, Math.min(innerWidth - 120, x))) + 'px'), 350);
-    }, { passive: true });
+    const f = $('#foxy'); let x = innerWidth * 0.8, y = 300, prevu = 0, libre = 0, fuite = 0, but = 0;
+    const borner = (v) => Math.round(Math.max(120, Math.min(innerWidth - 120, v)));
+    const filer = (v, ms, courbe) => { but = v; libre = performance.now() + ms; f.style.transition = `transform ${Math.round(ms)}ms ${courbe}`; f.style.setProperty('--x', v + 'px'); };
+    function vivre() {
+      prevu = 0; const r = f.getBoundingClientRect(); if (!r.width) return;
+      const c = r.left + r.width / 2, dx = x - c, dy = y - r.top - 50, n = Math.hypot(dx, dy) || 1, t = performance.now(), L = innerWidth;
+      f.style.setProperty('--ox', (dx / n * 3.5).toFixed(2) + 'px'); f.style.setProperty('--oy', (dy / n * 3).toFixed(2) + 'px');
+      if (sobre.matches) return;
+      if (Math.abs(dx) < 150 && y < r.bottom + 60) {
+        if (t < fuite) return;
+        const saut = Math.max(320, L * 0.3) * (dx > 0 ? -1 : 1), loin = c + saut; fuite = t + 450;
+        filer(borner(loin < 120 || loin > L - 120 ? x - saut : loin), 650, 'cubic-bezier(.2, .7, .3, 1)');
+      } else if (t >= libre) {
+        const v = borner(x < L / 2 ? x + L / 2 : x - L / 2), trajet = Math.abs(v - c);
+        if (trajet > 60 && v !== but) filer(v, 1400 + trajet, 'cubic-bezier(.6, .05, .5, 1)');
+      }
+    }
+    const bientot = () => { prevu ||= requestAnimationFrame(vivre); };
+    addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !reg.foxy) return; x = e.clientX; y = e.clientY; bientot(); }, { passive: true });
+    f.addEventListener('transitionend', bientot);
   }
 
   if (perso) dessiner();
@@ -503,9 +538,10 @@ const FWS = (() => {
   delete html.dataset.attente;
   appliquer(); heure(); foxy(); consigne(); addEventListener('hashchange', consigne);
   addEventListener('storage', (e) => {
-    if (e.key === 'fws-cartes') { cartes = lireCartes(); dessiner(); }
+    if (e.key === 'fws-cartes') { cartes = lireCartes(); passe.length = 0; dessiner(); } // annuler ici effacerait un lien ajouté ailleurs
     if (e.key === 'fws-reglages') { Object.assign(reg, Commun.REGLAGES, EXT?.reglages, Commun.lireReglages(memoire.lire('fws-reglages', {}))); appliquer(); }
   });
+  premierLancement();
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   return { $, $$, esc, memoire, avis, choisirFichier, telecharger, html, sobre };
 })();

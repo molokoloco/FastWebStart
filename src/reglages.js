@@ -14,7 +14,7 @@
   };
   let reg = {};
   const relire = () => { reg = { ...ORIGINE, ...lireReglages(memoire.lire('fws-reglages', {})) }; };
-  const cartes = () => { const v = memoire.lire('fws-cartes', null); return valides(v) ? v : FWS_DEFAUT; };
+  const cartes = () => { const v = memoire.lire('fws-cartes', null); return valides(v) ? Commun.completer(v, FWS_DEFAUT) : FWS_DEFAUT; };
   const styles = () => { const v = memoire.lire('fws-styles', []); return (Array.isArray(v) ? v : []).filter((s) => s && typeof s.n === 'string').map((s) => ({ n: s.n.slice(0, 30), r: { ...apparence(ORIGINE), ...lireReglages(s.r, APPARENCE) } })); };
   const apparence = (r) => Object.fromEntries(APPARENCE.map((k) => [k, r[k]]));
 
@@ -34,10 +34,10 @@
   function regler(changements) { Object.assign(reg, changements); memoire.ecrire('fws-reglages', reg); montrer(); }
 
   // ---------------------------------------------------------------- construire les choix
-  const NOMS = { bleu: 'Bleu 2011', nuit: 'Nuit', clair: 'Répertoire' }, FONDS = [['#14213d', 'Marine'], ['#17392f', 'Forêt'], ['#3b1f3f', 'Prune'], ['#5a2a22', 'Brique'], ['#2f3a45', 'Ardoise'], ['#f1e7d6', 'Sable'], ['#e1ebf2', 'Brume']];
+  const NOMS = { bleu: '2011', nuit: 'Nuit', clair: 'Répertoire' }, FONDS = [['#14213d', 'Marine'], ['#17392f', 'Forêt'], ['#3b1f3f', 'Prune'], ['#5a2a22', 'Brique'], ['#2f3a45', 'Ardoise'], ['#f1e7d6', 'Sable'], ['#e1ebf2', 'Brume']];
   const rang = '<span class="rang"><i></i><i></i><i></i><i></i></span>', mini = (s) => `<span class="mini" data-style="${s}" aria-hidden="true">${s === 'bleu' ? rang : ''}<span class="champ"></span>${rang}</span>`;
   $('#styles').innerHTML = Object.entries(NOMS).map(([k, n]) => `<label><input type="radio" name="style" value="${k}">${mini(k)}<b>${n}</b></label>`).join('');
-  $('#fonds').innerHTML = `<label title="Couleur d'origine du style"><input type="radio" name="fond" value="" aria-label="Couleur d'origine du style"><i class="origine"></i></label>` + FONDS.map(([c, n]) => `<label title="${n}"><input type="radio" name="fond" value="${c}" aria-label="${n}"><i style="--c:${c}"></i></label>`).join('') + '<label class="libre"><input type="color" id="fond-libre"> Autre couleur</label>';
+  $('#fonds').innerHTML = `<label title="Couleurs du style"><input type="radio" name="fond" value="" aria-label="Couleurs du style"><i class="origine"></i></label>` + FONDS.map(([c, n]) => `<label title="${n}"><input type="radio" name="fond" value="${c}" aria-label="${n}"><i style="--c:${c}"></i></label>`).join('') + '<label class="libre"><input type="color" id="fond-libre"> Autre couleur</label>';
   for (const s of $$('.segments')) s.innerHTML = s.dataset.options.split('|').map((o) => { const [v, n] = o.split(':'); return `<label><input type="radio" name="${s.dataset.choix}" value="${v}"><span>${esc(n)}</span></label>`; }).join('');
   $('#moteur').innerHTML = [...(EXT ? [NAV] : []), 'Google', 'Mode IA Google', ...Commun.MOTEURS].map((n) => `<option>${esc(n)}</option>`).join('');
   $('#p-curseur').hidden = !EXT;
@@ -48,10 +48,10 @@
     for (const x of $$('input[type="radio"][name]')) x.checked = x.value === reg[x.name];
     for (const x of $$('[data-reg]')) if (x.type === 'checkbox') x.checked = reg[x.dataset.reg]; else x.value = reg[x.dataset.reg];
     if ($('#moteur').selectedIndex < 0) $('#moteur').value = ORIGINE.moteur;
-    for (const m of $$('#styles .mini')) window.FWSPoser({ style: m.dataset.style, theme: reg.theme }, m);
-    const vraie = getComputedStyle($(`#styles .mini[data-style="${reg.style}"]`)); $('#fonds').style.setProperty('--o1', vraie.getPropertyValue('--fond')); $('#fonds').style.setProperty('--o2', vraie.getPropertyValue('--fond2'));
+    for (const m of $$('#styles .mini')) window.FWSPoser({ style: m.dataset.style, theme: reg.theme, fond: Commun.fondDe(m.dataset.style) }, m);
+    window.FWSPoser({ style: reg.style, theme: reg.theme }, $('#fonds .origine'));
     const libre = $('#fond-libre'); if (document.activeElement !== libre) libre.value = reg.fond || '#2c5f7c';
-    $$('[name="theme"]').forEach((x) => { x.disabled = Boolean(reg.fond); }); $('#n-theme').hidden = !reg.fond;
+    $('#n-theme').hidden = !reg.fond; $('#n-fond').hidden = reg.couleur === 'bleue';
     montrerStyles(); montrerCartes(); montrerWidgets();
   }
   function montrerStyles() {
@@ -60,14 +60,14 @@
     $$('#miens .mini').forEach((m, i) => window.FWSPoser(v[i].r, m)); $('[data-agir="styles-exporter"]').hidden = !v.length;
   }
   function montrerCartes() {
-    const liste = (o) => cartes().filter((c) => c.o === o).map((c) => `<li><label class="coche"><input type="checkbox" data-carte="${esc(c.id)}"${reg.cachees.includes(c.id) ? '' : ' checked'}> ${esc(c.n)}</label><small>${c.l.length} lien${c.l.length > 1 ? 's' : ''}</small><button type="button" data-demande="modifier=${esc(c.id)}" aria-label="Modifier la carte ${esc(c.n)}">Modifier</button></li>`).join('');
+    const liste = (p) => cartes().filter((c) => (c.p || 'toutes') === p).sort((a, b) => (a.o === 'code') - (b.o === 'code')).map((c) => `<li><label class="coche"><input type="checkbox" data-carte="${esc(c.id)}"${reg.cachees.includes(c.id) ? '' : ' checked'}> ${esc(c.n)}${c.o === 'code' ? ' (partie Code)' : ''}</label><small>${c.l.length} lien${c.l.length > 1 ? 's' : ''}</small><button type="button" data-demande="modifier=${esc(c.id)}" aria-label="Modifier la carte ${esc(c.n)}${c.p && c.p !== 'toutes' ? `, page ${c.p}` : ''}">Modifier</button></li>`).join('');
     const garde = document.activeElement?.dataset?.carte;
-    $('#cartes').innerHTML = [['accueil', 'Page Accueil'], ['code', 'Page Code']].map(([o, n]) => { const l = liste(o); return l && `<div><h3>${n}</h3><ul>${l}</ul></div>`; }).join('');
+    $('#cartes').innerHTML = [['bleue', 'Page bleue'], ['blanche', 'Page blanche'], ['rouge', 'Page rouge'], ['toutes', 'Sur les trois pages']].sort(([a], [b]) => (b === reg.couleur) - (a === reg.couleur)).map(([p, n]) => { const l = liste(p); return l && `<div><h3>${n}</h3><ul>${l}</ul></div>`; }).join('');
     if (garde) $(`[data-carte="${CSS.escape(garde)}"]`)?.focus();
   }
   const BORDS = { haut: 'en haut', droite: 'à droite', bas: 'en bas', gauche: 'à gauche' }, noms = new Map();
   async function montrerWidgets() {
-    const e = memoire.lire('fws-widgets', null), poses = Array.isArray(e?.poses) ? e.poses : [{ k: 'w0', id: 'flat-clock-3d', bord: 'droite' }];
+    const e = memoire.lire('fws-widgets', null), poses = Array.isArray(e?.poses) ? e.poses : Commun.WIDGETS.poses;
     for (const m of Array.isArray(e?.miens) ? e.miens : []) noms.set(m.id, String(m.nom || m.id));
     for (const p of poses) if (!noms.has(p.id)) noms.set(p.id, await fetch(`widgets/${p.id}.widget.json`).then((r) => r.json()).then((x) => x.nom).catch(() => p.id));
     $('#poses').innerHTML = poses.map((p) => `<li><b>${esc(noms.get(p.id))}</b><small>${esc(BORDS[p.bord] || '')}</small><button type="button" data-demande="widgets=${esc(p.k)}" aria-label="Régler ${esc(noms.get(p.id))}">Régler</button></li>`).join('');
@@ -76,7 +76,7 @@
   // ---------------------------------------------------------------- changer
   document.addEventListener('change', (e) => {
     const x = e.target;
-    if (x.name === 'style') regler({ style: x.value, fond: '' });
+    if (x.name === 'style') regler({ style: x.value, fond: Commun.fondDe(x.value) });
     else if (x.type === 'radio' && x.name) regler({ [x.name]: x.value });
     else if (x.dataset.reg) { regler({ [x.dataset.reg]: x.type === 'checkbox' ? x.checked : x.value }); if (x.dataset.reg === 'histo' && !x.checked) memoire.oter('fws-histo'); }
     else if (x.dataset.carte) regler({ cachees: x.checked ? reg.cachees.filter((i) => i !== x.dataset.carte) : [...reg.cachees, x.dataset.carte] });
@@ -93,7 +93,7 @@
   let fichierPour = null;
   const choisirFichier = (f) => { fichierPour = f; const x = $('#fichier'); x.value = ''; x.click(); };
   $('#fichier').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) fichierPour(await f.text()); });
-  const carteLue = (c) => ({ id: c.id, n: String(c.n), o: c.o === 'code' ? 'code' : 'accueil', z: c.z === 'bas' ? 'bas' : 'haut', l: c.l.filter((l) => Extraire.adresse(l.u)).map((l) => ({ u: Extraire.adresse(l.u), t: String(l.t), r: Extraire.adresse(l.r || '') })) });
+  const carteLue = (c) => ({ id: c.id, n: String(c.n), o: c.o === 'code' ? 'code' : 'accueil', z: c.z === 'bas' ? 'bas' : 'haut', ...(/^(bleue|blanche|rouge|toutes)$/.test(c.p) && { p: c.p }), l: c.l.filter((l) => Extraire.adresse(l.u)).map((l) => ({ u: Extraire.adresse(l.u), t: String(l.t), r: Extraire.adresse(l.r || '') })) });
   const stylesLus = (v) => (Array.isArray(v) ? v : []).filter((s) => s && typeof s.n === 'string' && s.r).map((s) => ({ n: s.n.slice(0, 30), r: lireReglages(s.r, APPARENCE) }));
   function ajouterStyles(neufs) { const v = styles(); for (const s of neufs) { const i = v.findIndex((x) => x.n === s.n); if (i < 0) v.push(s); else v[i] = s; } memoire.ecrire('fws-styles', v); }
 
@@ -117,7 +117,7 @@
     oublier() { avecRetour('Recherches effacées.', () => memoire.oter('fws-histo')); },
     'reglages-origine'() { avecRetour("Réglages d'origine rétablis.", () => memoire.oter('fws-reglages')); },
     'liens-origine'() { avecRetour("Liens d'origine rétablis.", () => memoire.oter('fws-cartes')); },
-    async copier() { try { await navigator.clipboard.writeText(cartes().map((c) => `# ${c.n}\n${Extraire.enTexte(c.l, true)}`).join('\n\n')); avis('Tous vos liens sont copiés, une adresse et un titre par ligne.'); } catch { avis('Copie refusée par le navigateur.'); } },
+    async copier() { try { await navigator.clipboard.writeText(cartes().map((c) => `# ${c.n}${c.p && c.p !== 'toutes' ? ` (page ${c.p})` : ''}\n${Extraire.enTexte(c.l, true)}`).join('\n\n')); avis('Tous vos liens sont copiés, une adresse et un titre par ligne.'); } catch { avis('Copie refusée par le navigateur.'); } },
   };
   function importerStyles(x) { const v = stylesLus(x?.styles); if (!v.length) { avis('Aucun style dans ce fichier.'); return; } avecRetour(v.length > 1 ? `${v.length} styles importés.` : `Style « ${v[0].n} » importé.`, () => ajouterStyles(v)); }
 

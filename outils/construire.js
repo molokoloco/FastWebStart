@@ -22,7 +22,8 @@ const ecrits = cartes.flatMap((c) => c.l).filter((l) => l.u);
 for (const c of cartes) c.l = c.l.map((l) => { const x = l.u ? l : ecrits.find((e) => e.t === l); if (!x) throw new Error(`${c.n} : lien inconnu « ${l} »`); return x; });
 
 const sortie = {};
-const init = lire('init.js').trim(), empreinte = createHash('sha256').update(init).digest('base64');
+const FOND = /fond: '(#[0-9a-f]{6})'/.exec(lire('commun.js'))[1]; // le même avant et après le premier affichage
+const init = lire('init.js').trim().replaceAll('/*FOND*/', FOND), empreinte = createHash('sha256').update(init).digest('base64');
 const serrer = (x) => x.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replace(/\s*([{};,])\s*/g, '$1').replace(/;}/g, '}');
 const poser = (s, repere, v) => { if (!s.includes(repere)) throw new Error('Repère absent : ' + repere); return s.replace(repere, () => v); };
 let page = lire('gabarit.html');
@@ -38,15 +39,17 @@ sortie['app.js'] = tete + '\n' + lire('app.js');
 // La page des réglages reprend les couleurs de style.css : ses vignettes suivent les vrais styles
 const couleurs = lire('style.css').split('/* ---------- base */')[0];
 sortie['reglages.html'] = poser(lire('reglages.html'), '/*CSS*/', serrer(couleurs + lire('reglages.css')));
+sortie['guide.js'] = lire('guide.js');
 sortie['reglages.js'] = tete + '\n' + lire('reglages.js'); sortie['init.js'] = init;
 for (const f of ['widgets.js', 'bac.html', 'icone.svg', 'manifeste.webmanifest']) sortie[f] = lire(f);
 for (const f of fs.readdirSync(path.join(SRC, 'widgets')).filter((x) => x.endsWith('.widget.json'))) sortie['widgets/' + f] = JSON.stringify(JSON.parse(lire('widgets/' + f)));
 for (const f of fs.readdirSync(path.join(SRC, 'polices'))) sortie['polices/' + f] = fs.readFileSync(path.join(SRC, 'polices', f));
 
 const version = createHash('sha256'); for (const [f, c] of Object.entries(sortie)) version.update(f).update(c);
-const copies = ['./', ...Object.keys(sortie).filter((f) => f !== 'index.html' && !f.endsWith('.txt'))];
+const copies = ['./', ...Object.keys(sortie).filter((f) => f !== 'index.html' && !f.endsWith('.txt') && !f.startsWith('polices/liens-'))];
 sortie['sw.js'] = poser(poser(lire('sw.js'), '/*VERSION*/', version.digest('hex').slice(0, 10)), '/*FICHIERS*/', copies.map((f) => `'${f}'`).join(', '));
 
 for (const [f, c] of Object.entries(sortie)) { const p = path.join(SITE, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, c); }
 const ko = (c) => (gzipSync(c).length / 1024).toFixed(1) + ' Ko';
 console.log(`site/ : ${cartes.length} cartes, ${cartes.reduce((n, c) => n + c.l.length, 0)} liens · compressé : index.html ${ko(sortie['index.html'])}, app.js ${ko(sortie['app.js'])}, widgets.js ${ko(sortie['widgets.js'])}`);
+module.exports = { tete, couleurs, serrer, lire }; // repris par construire-extension.js

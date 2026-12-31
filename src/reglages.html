@@ -25,12 +25,13 @@
 <main id="corps">
 <section id="apparence" aria-labelledby="h-apparence"><h2 class="cache" id="h-apparence">Apparence</h2>
 <div class="bloc"><h3 id="l-style">Style</h3><div id="styles" class="vignettes" role="radiogroup" aria-labelledby="l-style"></div></div>
-<div class="ligne"><h3 id="l-fond">Couleur de fond</h3><div><div id="fonds" role="radiogroup" aria-labelledby="l-fond"></div></div></div>
-<div class="ligne"><h3 id="l-theme">Clair ou sombre</h3><div><div class="segments" data-choix="theme" role="radiogroup" aria-labelledby="l-theme" data-options="auto:Comme l'appareil|clair:Clair|sombre:Sombre"></div><p class="note" id="n-theme" hidden>La couleur de fond choisie en décide.</p></div></div>
+<div class="ligne"><h3 id="l-fond">Couleur de fond</h3><div><div id="fonds" role="radiogroup" aria-labelledby="l-fond"></div><p class="note" id="n-fond" hidden>Elle se voit sur la page bleue. Les pages blanche et rouge gardent leur couleur.</p></div></div>
+<div class="ligne"><h3 id="l-theme">Clair ou sombre</h3><div><div class="segments" data-choix="theme" role="radiogroup" aria-labelledby="l-theme" data-options="auto:Comme l'appareil|clair:Clair|sombre:Sombre"></div><p class="note" id="n-theme" hidden>Sur la page bleue, la couleur de fond choisie en décide.</p></div></div>
 <div class="ligne"><h3 id="l-taille">Taille du texte</h3><div class="segments" data-choix="taille" role="radiogroup" aria-labelledby="l-taille" data-options="petite:Petite|normale:Normale|grande:Grande|tres-grande:Très grande"></div></div>
+<div class="ligne"><h3 id="l-police">Police des liens</h3><div class="segments" data-choix="police" role="radiogroup" aria-labelledby="l-police" data-options="systeme:Système|orbitron:Orbitron|montserrat:Montserrat|bebas:Bebas Neue|playfair:Playfair Display|squada:Squada One"></div></div>
 <div class="ligne"><h3 id="l-air">Espace entre les liens</h3><div class="segments" data-choix="air" role="radiogroup" aria-labelledby="l-air" data-options="serre:Serré|normal:Normal|large:Large"></div></div>
 <div class="ligne"><h3 id="l-largeur">Largeur de la page</h3><div class="segments" data-choix="largeur" role="radiogroup" aria-labelledby="l-largeur" data-options="etroite:Étroite|normale:Normale|pleine:Tout l'écran"></div></div>
-<div class="ligne"><h3>À montrer</h3><div class="coches"><label class="coche"><input type="checkbox" data-reg="heure"> L'heure et la date</label><label class="coche"><input type="checkbox" data-reg="foxy"> <span>Foxy, qui suit la souris <small>dans le style Bleu 2011, sur grand écran</small></span></label></div></div>
+<div class="ligne"><h3>À montrer</h3><div class="coches"><label class="coche"><input type="checkbox" data-reg="heure"> L'heure et la date</label><label class="coche"><input type="checkbox" data-reg="foxy"> <span>Foxy, qui fuit la souris <small>dans le style 2011, sur grand écran</small></span></label></div></div>
 <div class="bloc"><h3>Mes styles</h3><p class="note">Gardez l'apparence du moment pour la retrouver en un clic, ou l'envoyer à quelqu'un.</p>
 <div id="miens" class="vignettes"></div>
 <form id="garder" class="actions"><label class="cache" for="nom-style">Nom du style</label><input id="nom-style" type="text" maxlength="30" autocomplete="off" placeholder="Nom du style" required><button type="submit" class="principal">Garder ce style</button></form>

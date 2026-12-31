@@ -4,7 +4,7 @@
  * extension/chrome/ et extension/firefox/ se chargent tels quels ; les .zip sont les fichiers à déposer sur les boutiques.
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
-require('./construire.js');
+const { tete, couleurs, serrer, lire } = require('./construire.js');
 const RACINE = path.join(__dirname, '..'), SITE = path.join(RACINE, 'site'), EXT = path.join(RACINE, 'src', 'extension'), SORTIE = path.resolve(process.argv[2] || path.join(RACINE, 'extension'));
 const VERSION = '2.0.0';
 
@@ -30,7 +30,8 @@ const commun = {
   icons: Object.fromEntries([16, 32, 48, 128].map((n) => [n, `icones/${n}.png`])),
   chrome_url_overrides: { newtab: 'index.html' },
   options_ui: { page: 'reglages.html', open_in_tab: true },
-  permissions: ['search', 'storage'],
+  action: { default_title: 'Ajouter cette page à mes liens', default_popup: 'ajouter.html', default_icon: Object.fromEntries([16, 32, 48].map((n) => [n, `icones/${n}.png`])) },
+  permissions: ['activeTab', 'search', 'storage'], // activeTab : l'adresse et le titre de l'onglet, au clic sur le bouton seulement
   // Les widgets tournent dans une page sans accès à l'extension, au réseau ni aux liens
   sandbox: { pages: ['bac.html'] },
   content_security_policy: { sandbox: "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:" },
@@ -39,6 +40,7 @@ const MANIFESTES = {
   chrome: { ...commun, author: undefined, minimum_chrome_version: '123' },
   firefox: {
     ...commun,
+    action: { ...commun.action, default_area: 'navbar' },
     chrome_settings_overrides: { homepage: 'index.html' },
     browser_specific_settings: { gecko: { id: 'fast-web-start@julienweb.fr', strict_min_version: '154.0', data_collection_permissions: { required: ['none'], optional: ['searchTerms'] } } },
   },
@@ -46,6 +48,8 @@ const MANIFESTES = {
 if (commun.description.length > 132) throw new Error('Description trop longue pour le Chrome Web Store : ' + commun.description.length);
 
 const fichiers = { 'index.html': Buffer.from(page), 'reglages.html': Buffer.from(reglages), 'pont.js': fs.readFileSync(path.join(EXT, 'pont.js')) };
+fichiers['ajouter.html'] = Buffer.from(remplacer(lire('extension/ajouter.html'), '/*CSS*/', serrer(couleurs + lire('extension/ajouter.css'))));
+fichiers['ajouter.js'] = Buffer.from(tete + '\n' + lire('extension/ajouter.js'));
 for (const f of fs.readdirSync(SITE, { recursive: true }).map((x) => x.replaceAll('\\', '/'))) {
   if (['index.html', 'reglages.html', 'sw.js', 'manifeste.webmanifest'].includes(f) || !fs.statSync(path.join(SITE, f)).isFile()) continue;
   fichiers[f] = fs.readFileSync(path.join(SITE, f));

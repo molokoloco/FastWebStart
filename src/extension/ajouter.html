@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr" data-style="bleu">
+<head>
+<meta charset="utf-8">
+<title>Ajouter cette page à mes liens</title>
+<meta name="color-scheme" content="light dark">
+<script src="pont.js"></script>
+<script src="init.js"></script>
+<style>/*CSS*/</style>
+</head>
+<body>
+<h1>Ajouter à mes liens</h1>
+<form id="ajout" hidden>
+<p><label for="titre">Titre</label><input id="titre" type="text" maxlength="120" autocomplete="off" aria-describedby="site"><small id="site"></small></p>
+<p><label for="carte">Carte</label><select id="carte"></select></p>
+<p id="p-nom" hidden><label for="nom">Nom de la nouvelle carte</label><input id="nom" type="text" maxlength="40" autocomplete="off"></p>
+<p id="deja" role="status"></p>
+<button type="submit" class="principal">Ajouter</button>
+</form>
+<div id="fait" hidden><p role="status" id="dit"></p><p class="suite"><button type="button" id="annuler">Annuler</button><a id="voir" href="index.html?saisie" target="_blank" title="Voir ma page : ouvre Fast Web Start dans un nouvel onglet">Voir ma page</a></p></div>
+<script src="ajouter.js"></script>
+</body>
+</html>

@@ -18,11 +18,13 @@ Mise à jour : 31/12/2026, version 2.0.0.
 >
 > Vos liens se modifient dans un champ de texte, une adresse et son titre par ligne. Collez une page web, des marque-pages, du JSON ou un mail : les liens et leurs titres sont retrouvés.
 >
+> Un bouton du navigateur ajoute la page ouverte à vos liens, dans la carte de votre choix.
+>
 > L'ordre se change à la souris ou au clavier, et chaque changement s'annule.
 >
 > Des widgets se placent sur les bords de la page. Une horloge est fournie, vous pouvez en importer ou en créer d'autres.
 >
-> Trois styles, en clair et en sombre. La page des réglages montre la vôtre à côté : couleur de fond, taille du texte, largeur, chaque changement se voit aussitôt. Une apparence se garde sous un nom.
+> Trois styles, en clair et en sombre. La page des réglages montre la vôtre à côté : couleur de fond, police des liens, taille du texte, largeur, chaque changement se voit aussitôt. Une apparence se garde sous un nom.
 >
 > Vos liens et vos réglages s'exportent dans un fichier.
 
@@ -32,13 +34,15 @@ Mise à jour : 31/12/2026, version 2.0.0.
 |---|---|
 | Remplacer la page « nouvel onglet » | C'est la fonction de l'extension. |
 | `search` | La touche Entrée lance la recherche avec le moteur choisi par la personne dans son navigateur. |
+| `activeTab` | Lit l'adresse et le titre de l'onglet ouvert, seulement au clic sur le bouton de l'extension, pour ajouter cette page aux liens. |
 | `storage` | Garde une copie des liens et des réglages, pour les retrouver après un nettoyage du navigateur. |
 | Page d'accueil (Firefox seulement) | Au lancement, Firefox ouvre la page d'accueil et non un nouvel onglet : la même page s'y affiche. |
 
-Aucun accès aux sites visités, aucun code chargé à distance.
+Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 
 ## Données
 
+- Bouton « Ajouter cette page » : l'adresse et le titre de l'onglet sont lus au clic, puis gardés sur l'appareil avec les autres liens.
 - Liens, réglages et historique de recherche restent sur l'appareil. Rien n'est envoyé à JulienWeb.
 - Suggestions de Wikipédia : éteintes au départ. Si la personne les allume, le texte tapé est envoyé à fr.wikipedia.org. Firefox demande alors son accord (`searchTerms`).
 - Un widget s'exécute dans un cadre isolé, sans accès au réseau, aux liens ni aux recherches.
