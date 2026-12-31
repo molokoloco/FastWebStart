@@ -1,60 +1,117 @@
-# Fast Web Start
+# Fast Web Start 2
 
 Une page de démarrage qui s'affiche tout de suite : vos liens rangés en cartes, un seul champ pour chercher partout.
 Première version en 2011, réécrite fin 2026 en HTML, CSS et JavaScript natifs, sans dépendance ni serveur.
 
+![La page bleue : le champ de recherche au milieu, les cartes de liens autour, l'horloge en bas à droite](boutiques/captures/1-page.png "La page bleue, celle du premier lancement")
+
+**[Essayer la page en ligne](https://julienweb.fr/demo/fast-web-start-k7m2qd/ "Essayer la page en ligne : démo sur julienweb.fr, sans installation")**
+ou [installer l'extension](#installer-lextension "Installer l'extension : plus bas dans cette page") pour Chrome et Firefox.
+
+> **In English:** a fast new tab page. One search field for every site, your links as plain text cards, paste links in
+> any format, widgets, no server, no tracker. The interface is in French for now.
+> Files for Chrome and Firefox are in the [releases](https://github.com/molokoloco/FastWebStart/releases "Releases: extension files for Chrome and Firefox").
+
 ## Ce qu'elle fait
 
-- **Un champ, tous les sites.** Tapez, puis cliquez sur un site : la recherche s'ouvre chez lui. Entrée cherche sur le moteur de votre choix.
+- **Un champ, tous les sites.** Tapez, puis cliquez sur un site : la recherche s'ouvre chez lui. Entrée cherche avec le moteur de votre choix.
 - **Raccourcis.** `yt miles davis` cherche sur YouTube. Une adresse tapée s'ouvre directement.
+- **Une lettre allume les sites.** Tapez `t` : tous les liens qui commencent par T grossissent, comme en 2011. `tw` resserre la sélection.
 - **Vos liens, en texte.** Chaque carte se modifie dans un champ de texte : une adresse et son titre par ligne.
 - **Collez n'importe quoi.** Page web, marque-pages, JSON, XML, CSV, Markdown, mail : les liens et leurs titres sont retrouvés.
-- **Une lettre allume les sites.** Tapez `t` : tous les liens qui commencent par T grossissent, comme en 2011. `tw` resserre la sélection.
 - **L'ordre à la souris ou au clavier.** Glisser-déposer, menu par lien, `Alt` + flèches, `Alt` + `Début` ou `Fin`, `Ctrl` + `Z`.
-- **Widgets sur les bords.** Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d).
-- **Trois pages, un bouton.** Bleue : les sites les plus officiels. Rouge : l'alternative, médias indépendants, Linux et logiciels libres, aucun lien Google. Blanche : un peu des deux, en plus court. `Alt` + `B`, `W` ou `R`. Chaque carte peut être sur une page ou sur les trois.
-- **Quatre mises en page**, un gros champ de recherche toujours au milieu : colonnes, couronne, côtés, lignes. Clair et sombre, avec la couleur de fond, celle des titres et la police des liens (neuf) au choix.
-- **Au pixel.** Taille des liens (dès 9 px), taille des titres, hauteur des lignes, largeur des colonnes, écart entre les cartes : un curseur et deux boutons pour chacun, ou quatre densités toutes prêtes.
-- **Une page de réglages** à côté de la vôtre : chaque changement se voit aussitôt. Une apparence se garde sous un nom, s'exporte et s'importe.
-- **Prise en main.** Un guide en quatre étapes au premier lancement, à revoir par « Raccourcis et aide ».
-- **Ajouter cette page à mes liens.** Dans l'extension : un bouton du navigateur range la page ouverte dans une carte, avec annulation.
+- **Ajouter cette page à mes liens.** Dans l'extension, un bouton du navigateur range la page ouverte dans une carte, avec annulation.
+- **Widgets sur les bords.** Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d "Flat Clock 3D : dépôt de l'appli Android dont vient l'horloge").
 
-Liens, réglages et historique restent dans le navigateur. La seule requête extérieure est la suggestion Wikipédia, désactivable dans les réglages.
+![La lettre W tapée dans le champ : Wikipédia, WhatsApp, WordPress et Windy grossissent, les noms sans W pâlissent](boutiques/captures/2-chercher.png "Une lettre allume les sites")
+
+![Un mail collé dans la fenêtre « Ajouter des liens » : cinq liens retrouvés avec leur titre](boutiques/captures/3-coller.png "Un mail collé, cinq liens retrouvés")
+
+## Trois pages, quatre mises en page
+
+- **Bleue** : les sites les plus officiels. **Rouge** : médias indépendants, Linux et logiciels libres, aucun lien Google. **Blanche** : un peu des deux, en plus court. On passe de l'une à l'autre par `Alt` + `B`, `W` ou `R`.
+- **Colonnes, couronne, côtés, lignes** : quatre mises en page autour d'un gros champ de recherche.
+
+![La page rouge : médias indépendants, logiciels libres et outils sans Google](images/page-rouge.png "La page rouge")
+
+![La page blanche en couronne : les cartes font le tour du champ de recherche](boutiques/captures/5-couronne.png "La page blanche, en couronne")
+
+## Réglages
+
+Clair ou sombre, couleur du fond et des titres, neuf polices pour les liens. Tailles, hauteur des lignes, largeur des
+colonnes et écarts se règlent au pixel, dès 9 px. Chaque changement se voit aussitôt sur la page, à gauche. Une apparence
+se garde sous un nom, s'exporte et s'importe.
+
+![Les réglages à droite, la page à gauche avec un fond vert](boutiques/captures/4-reglages.png "Les réglages, à côté de la page")
+
+## Installer l'extension
+
+L'extension n'est pas encore sur les boutiques de Chrome et de Firefox. Les deux fichiers sont dans la
+[dernière version publiée](https://github.com/molokoloco/FastWebStart/releases/latest "Dernière version publiée : fichiers pour Chrome et Firefox").
+
+**Chrome 125 ou plus récent**
+1. Téléchargez `fast-web-start-2.0.0-chrome.zip` et décompressez-le dans un dossier que vous garderez : Chrome y relit l'extension à chaque démarrage.
+2. Ouvrez `chrome://extensions` et activez le mode développeur, en haut à droite.
+3. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier.
+4. Ouvrez un nouvel onglet. Si Chrome demande une confirmation, gardez la page.
+
+**Firefox 154 ou plus récent**, pour un essai : Firefox retire à sa fermeture une extension que Mozilla n'a pas encore signée.
+1. Téléchargez `fast-web-start-2.0.0-firefox.zip`.
+2. Ouvrez `about:debugging`, puis « Ce Firefox ».
+3. Cliquez sur « Charger un module complémentaire temporaire » et choisissez le fichier.
+
+Avant de changer de version, exportez vos liens depuis les réglages, partie « Données ».
+
+## Vie privée
+
+Liens, réglages et historique restent dans le navigateur, sans compte, publicité ni mesure d'audience. La page n'appelle
+qu'un service extérieur : Wikipédia, qui reçoit le texte tapé pour proposer des articles. Cette option est éteinte au
+départ dans l'extension, allumée dans la page en ligne, et se change dans les réglages.
+
+L'extension demande trois autorisations : `storage` pour garder vos liens, `search` pour chercher avec le moteur du
+navigateur, `activeTab` pour lire l'adresse et le titre de l'onglet quand vous cliquez sur son bouton.
 
 ## Travailler dessus
 
+Il faut Node.js 24, et Chrome pour les contrôles. Rien à installer d'autre.
+
 ```
-node outils/construire.js        # fabrique site/
-node outils/tester-extraire.js   # teste la lecture des liens collés
-node outils/verifier-liens.js    # teste les adresses de src/liens.txt
-node outils/tester-reglages.js <dossier de travail>   # teste la page des réglages dans un navigateur invisible
-node outils/tester-couleurs.js <dossier de travail>   # teste les pages bleue, blanche et rouge de la même façon
+node outils/construire.js             # fabrique site/
+node outils/construire-extension.js   # fabrique extension/chrome, extension/firefox et leurs .zip
 python -m http.server 8811 --directory site
 ```
 
 - `src/liens.txt` : les cartes livrées avec la page. `# Nom [haut rouge]` ouvre une carte de la page rouge, sans couleur elle est sur les trois ; `= Gmail, Drive` reprend des liens déjà écrits ailleurs.
 - `src/commun.js` : les réglages de départ (fond, police, widgets).
 - `src/guide.js` : le guide de prise en main.
-- `outils/polices.py` : prépare les polices des liens, `src/polices/liens-*.woff2`, d'après Flat Clock 3D. Une police n'est lue que si elle est choisie.
-- `src/widgets/FORMAT.md` : le format d'un widget.
-- `v1-2011/` : la version d'origine, en PHP et jQuery, gardée telle quelle (étiquette `v1-2011`).
-
-## L'extension
-
-```
-node outils/construire-extension.js [dossier de sortie]   # fabrique chrome, firefox et leurs .zip, dans extension/ par défaut
-node outils/tester-extension.js <dossier de travail> [dossier de l'extension]   # teste celle de Chrome dans un navigateur invisible
-node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe> [dossier de l'extension]   # la même chose dans Firefox (C:/Program Files/Mozilla Firefox/firefox.exe, jamais celui du Store)
-```
-
 - `src/extension/pont.js` : ce que l'extension ajoute, moteur du navigateur, curseur dans le champ, copie de sauvegarde.
 - `src/extension/ajouter.html`, `.css`, `.js` : la fenêtre du bouton « Ajouter cette page à mes liens ».
-- Chrome : `chrome://extensions`, mode développeur, « Charger l'extension non empaquetée », dossier `extension/chrome`.
-- Firefox 154 ou plus récent : `about:debugging`, « Ce Firefox », module temporaire, `extension/firefox/manifest.json`.
-- Textes et autorisations pour les boutiques : `CHROMEWEBSTORE.md`.
+- `src/widgets/FORMAT.md` : le format d'un widget.
+- `outils/polices.py` : prépare les polices des liens, `src/polices/liens-*.woff2`, d'après Flat Clock 3D. Une police n'est lue que si elle est choisie.
+- `boutiques/captures.js` : refait les captures de cette page.
+- `v1-2011/` : la version d'origine, en PHP et jQuery, gardée telle quelle (étiquette `v1-2011`).
 
-## Licence des polices
+Contrôles, à lancer après `construire.js`. Le dossier de travail reçoit les profils jetables des navigateurs.
 
-Geo, Squada One, Orbitron, Montserrat, Bebas Neue et Playfair Display, licence SIL Open Font (voir `src/polices/`).
+```
+node outils/tester-extraire.js                       # lecture des liens collés
+node outils/verifier-liens.js                        # adresses de src/liens.txt
+node outils/tester-reglages.js <dossier de travail>  # page des réglages
+node outils/tester-couleurs.js <dossier de travail>  # pages bleue, blanche et rouge
+node outils/tester-clavier.js <dossier de travail>   # lettre qui allume les sites
+node outils/tester-pertes.js <dossier de travail>    # aucun lien perdu
+node outils/tester-extension.js <dossier de travail> [dossier de l'extension]
+node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe> [dossier de l'extension]
+```
 
-Par [JulienWeb](https://julienweb.fr/).
+Le contrôle de Firefox attend celui de `C:/Program Files/Mozilla Firefox/`, pas celui du Microsoft Store.
+
+Versions : [CHANGELOG.md](CHANGELOG.md "CHANGELOG.md : ce qui change à chaque version"). Textes et autorisations pour les boutiques : [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md "CHROMEWEBSTORE.md : fiche pour les boutiques Chrome et Firefox").
+
+## Licence
+
+Code sous [licence MIT](LICENSE "Licence MIT : texte complet"). Les polices Geo, Squada One, Orbitron, Montserrat, Bebas Neue
+et Playfair Display sont sous licence SIL Open Font, textes dans [src/polices](src/polices "src/polices : les polices et leurs licences").
+Dans `v1-2011/`, jQuery et ses extensions gardent la licence de leurs auteurs. Les noms des sites cités appartiennent à leurs propriétaires.
+
+Par [JulienWeb](https://julienweb.fr/ "JulienWeb : site de l'auteur").
