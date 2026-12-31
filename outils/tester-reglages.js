@@ -95,10 +95,10 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     await ev("addEventListener('pointermove', () => { window.t0 = performance.now(); }, { once: true }); document.querySelector('#foxy').addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') window.t1 ||= performance.now(); }); true");
     const f0 = await ou(); await souris(1420, 400); await jusqua('window.t1', 6000); const f2 = await ou(), duree = Math.round(await ev('window.t1 - window.t0'));
     voir('Foxy lent : deux secondes pour se poser à une demi-page', duree > 1800 && duree < 2600 && Math.abs(f2 - 620) < 5, `départ ${f0}, arrivé ${f2} en ${duree} ms`);
-    // Écart relevé par la page à l'arrivée de Foxy, pas après un délai fixe : son trajet prend 650 ms, une machine chargée le retarde. S'il ne fuit pas, l'écart reste à 60 px et le contrôle échoue
+    // Écart relevé par la page à l'arrivée de Foxy, pas après un délai fixe : son trajet prend 650 ms, une machine chargée le retarde. Seul un trajet court compte : le trajet lent dure au moins 1,4 s. Sans fuite, 0 et le contrôle échoue
     const approcher = async (sens) => {
-      const sx = await ou() + sens * 60; await ev("window.pose = 0; document.querySelector('#foxy').addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') window.pose = 1; }, { once: true, capture: true }); true");
-      await souris(sx, 110); await jusqua('window.pose', 2500); return Math.abs(await ou() - sx);
+      const sx = await ou() + sens * 60; await ev("window.pose = 0; document.querySelector('#foxy').addEventListener('transitionend', (e) => { if (e.propertyName === 'transform' && e.elapsedTime < 1) window.pose = 1; }); true");
+      await souris(sx, 110); return await jusqua('window.pose', 2500) ? Math.abs(await ou() - sx) : 0;
     };
     const ecarts = []; for (let i = 0; i < 10; i++) ecarts.push(await approcher(i % 2 ? 1 : -1));
     voir('Foxy insaisissable : dix approches', Math.min(...ecarts) >= 150, ecarts.join(' '));
