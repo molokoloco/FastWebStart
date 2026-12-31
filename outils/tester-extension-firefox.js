@@ -5,6 +5,8 @@
  */
 const { spawn } = require('child_process'), fs = require('fs'), http = require('http'), net = require('net'), path = require('path');
 const [travail, FIREFOX, DOSSIER] = process.argv.slice(2); if (!travail || !FIREFOX) { console.error('Attendu : <dossier de travail> <firefox.exe>'); process.exit(2); }
+// Celui du Microsoft Store est le Firefox personnel de Julien, soupçonné dans cinq écrans bleus le 31/12/2026 : jamais lancé en automatique
+if (/WindowsApps/i.test(FIREFOX)) { console.error('Firefox du Store refusé. Prendre C:/Program Files/Mozilla Firefox/firefox.exe'); process.exit(2); }
 const PORT = 2900 + (process.pid % 900), ext = path.resolve(DOSSIER || path.join(__dirname, '..', 'extension', 'firefox')), profil = fs.mkdtempSync(path.join(travail, 'profil-ff-'));
 const PREFS = { 'marionette.port': PORT, 'browser.shell.checkDefaultBrowser': false, 'datareporting.policy.dataSubmissionEnabled': false, 'browser.aboutwelcome.enabled': false, 'browser.startup.homepage_override.mstone': 'ignore', 'app.update.enabled': false, 'toolkit.telemetry.reportingpolicy.firstRun': false };
 fs.writeFileSync(path.join(profil, 'user.js'), Object.entries(PREFS).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
