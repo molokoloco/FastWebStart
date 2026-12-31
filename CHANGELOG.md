@@ -9,6 +9,7 @@ La plus récente en haut. À compléter à chaque version, avant de fabriquer l'
 - Foxy ne se pose plus sur un nom de site, dans aucune mise en page.
 - Petite fenêtre ou grandes lettres : le champ de recherche est à l'écran dès l'ouverture.
 - Page montrée dans le cadre d'un autre site : les liens s'ouvrent dans un nouvel onglet, pas dans le cadre.
+- Premier lancement dans Firefox : le guide s'affiche même si le stockage du navigateur tarde à répondre.
 
 ## 2.0.0, sur GitHub depuis le 31/12/2026
 

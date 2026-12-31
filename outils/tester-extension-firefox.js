@@ -47,7 +47,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
 
     // Prise en main au premier lancement
     const guide = "const g = document.querySelector('#guide'); return g?.matches(':popover-open') ? g.querySelector('small').textContent : '';";
-    const t0 = Date.now(), g1 = await jusqua(() => page(guide), (v) => v === '1 sur 4');
+    const t0 = Date.now(), g1 = await jusqua(() => page(guide), (v) => v === '1 sur 4', 30000); // il attend la première lecture de storage.local, lente sur un profil neuf
     voir('guide au premier lancement', g1 === '1 sur 4', g1 === '1 sur 4' ? `${g1}, attendu ${Date.now() - t0} ms` : g1 + ' ' + JSON.stringify(await page("return { cles: Object.entries(localStorage).map(([k, v]) => k + '=' + v.slice(0, 40)), scripts: [...document.scripts].map((x) => x.src.split('/').pop()), bulle: !!document.querySelector('#guide') };")));
     await page("for (let i = 0; i < 4; i++) document.querySelector('[data-g=apres]').click();"); voir('guide terminé', await jusqua(async () => await page(guide) === '' && await page("return localStorage.getItem('fws-guide');") === '0', Boolean, 5000) === true);
 

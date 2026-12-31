@@ -35,7 +35,8 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const recharger = async (mise = 'colonnes') => { await ev('window.ancienne = true'); await dire('Page.reload', {}, sessionId); if (!await jusqua(`!window.ancienne && document.readyState === 'complete' && document.querySelector('#heure b') && document.documentElement.dataset.mise === '${mise}'`, 15000)) throw new Error(`page non rechargée en 15 s (${mise}) : ` + await Promise.race([ev("JSON.stringify({ ancienne: Boolean(window.ancienne), etat: document.readyState, heure: Boolean(document.querySelector('#heure b')), mise: document.documentElement.dataset.mise, adresse: location.href })").catch((e) => e.message), w(3000).then(() => 'la page ne répond pas')])); };
     await dire('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
     await dire('Page.navigate', { url: base + 'index.html' }, sessionId); await jusqua("document.querySelectorAll('.carte li a').length > 100");
-    await jusqua("document.querySelector('#guide')?.matches(':popover-open')"); const anneau = () => ev("getComputedStyle(document.querySelector('.g-cible')).outlineColor"), a0 = await anneau();
+    // Profil neuf, machine chargée : le guide peut tarder. Absent au bout de 30 s, c'est un échec
+    if (!await jusqua("document.querySelector('#guide')?.matches(':popover-open')", 30000)) throw new Error('guide absent au premier lancement'); const anneau = () => ev("getComputedStyle(document.querySelector('.g-cible')).outlineColor"), a0 = await anneau();
     await ev("document.querySelector('#q').focus()"); await touche('t', 't'); const a1 = await anneau();
     voir('pendant la frappe, la prise en main s\'efface avec son cadre', a0 !== 'rgba(0, 0, 0, 0)' && a1 === 'rgba(0, 0, 0, 0)' && await ev("getComputedStyle(document.querySelector('#guide')).visibility === 'hidden'"), `${a0} puis ${a1}`);
     await ev("localStorage.setItem('fws-guide', '0')"); await recharger();
@@ -103,6 +104,11 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
       await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ mise: '${mise}' }))`); await recharger(mise);
       await ev("document.querySelector('#q').focus()"); await touche('t', 't'); voir(`mise en page ${mise} : sites en T allumés`, await allumes() === await attendus('t')); await photo(`lettre-${mise}.png`);
     }
+    // Extension dont le stockage ne répond jamais : le guide vient quand même
+    const { result: { browserContextId } } = await dire('Target.createBrowserContext'), neuf = (await dire('Target.createTarget', { url: 'about:blank', browserContextId })).result.targetId, s2 = (await dire('Target.attachToTarget', { targetId: neuf, flatten: true })).result.sessionId;
+    await dire('Page.enable', {}, s2); await dire('Page.addScriptToEvaluateOnNewDocument', { source: 'window.FWS_EXT = { reglages: {}, garder() {}, chercher() {}, repart: false, prete: new Promise(() => {}) };' }, s2); await dire('Page.navigate', { url: base + 'index.html' }, s2);
+    let tard = 0; for (const t = Date.now(); Date.now() - t < 30000 && !tard; await w(100)) tard = (await dire('Runtime.evaluate', { expression: "document.querySelector('#guide')?.matches(':popover-open') ? Math.round(performance.now()) : 0", returnByValue: true }, s2)).result?.result?.value || 0;
+    voir('stockage muet : le guide vient quand même, après 3 s', tard >= 3000, `${tard} ms`); await dire('Target.disposeBrowserContext', { browserContextId });
     voir('aucune erreur dans la console', !journal.length, journal.join(' | '));
   } catch (e) { voir('déroulement', false, e.message); } finally { p.kill(); srv.close(); }
   console.log(echecs ? `${echecs} échec(s)` : 'tout est bon'); process.exit(echecs ? 1 : 0);

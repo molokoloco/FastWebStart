@@ -530,7 +530,8 @@ const FWS = (() => {
     const s = document.createElement('script'); s.src = 'guide.js'; s.onload = () => window.FWSGuide(etape); document.body.append(s);
   }
   async function premierLancement() {
-    if (APERCU || EXT?.repart || await EXT?.prete) return; // la page repart, ou reprend sa copie de sauvegarde
+    // La page repart, ou reprend sa copie de sauvegarde. Firefox laisse parfois la première lecture sans réponse : le guide ne l'attend que 3 s
+    if (APERCU || EXT?.repart || await Promise.race([EXT?.prete, new Promise((r) => setTimeout(r, 3000))])) return;
     const [etape, vues = 0] = [].concat(memoire.lire('fws-guide', NEUF ? 1 : 0));
     if (etape > 0 && vues < 3 && !$('dialog[open]')) { memoire.ecrire('fws-guide', [etape, vues + 1]); guide(etape); }
   }
