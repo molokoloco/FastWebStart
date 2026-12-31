@@ -33,10 +33,12 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const garde = (k) => ev(`JSON.parse(localStorage.getItem('${k}'))`);
 
     await taille(1536, 900); voir('page affichée', await aller()); await poser({});
-    const defaut = await ev('FWS_DEFAUT'), attendues = (c) => defaut.filter((x) => x.o === 'accueil' && (x.p === c || x.p === 'toutes')).map((x) => x.id).sort().join();
+    const defaut = await ev('FWS_DEFAUT'), attendues = (c, o = 'tout') => defaut.filter((x) => (o === 'tout' || x.o === o) && (x.p === c || x.p === 'toutes')).map((x) => x.id).sort().join();
     voir('première ouverture : bleue', await ev(couleur) === 'bleue' && (await ev(vues)).sort().join() === attendues('bleue'));
     await ev("document.querySelector('#q')?.focus()"); const saisie = await ev("document.activeElement.value");
     for (const [k, code, c] of [['r', 'KeyR', 'rouge'], ['w', 'KeyW', 'blanche'], ['b', 'KeyB', 'bleue'], ['®', 'KeyR', 'rouge']]) { await touche(k, code); voir(`Alt + ${k} : ${c}`, await ev(couleur) === c && (await ev(vues)).sort().join() === attendues(c) && await ev(`document.querySelector('[data-couleur-choix=${c}]').getAttribute('aria-pressed') === 'true' && document.querySelectorAll('#couleurs [aria-pressed=true]').length === 1`)); }
+    for (const o of ['accueil', 'code', 'tout']) { await ev(`document.querySelector('nav [data-onglet=${o}]').click()`); await w(80); const v = (await ev(vues)).sort().join(); voir(`page rouge, partie ${o}`, v.length > 0 && v === attendues('rouge', o), v.split(',').length); }
+    await ev("document.querySelector('#q')?.focus()");
     voir('champ de recherche inchangé par les raccourcis', await ev('document.activeElement.value') === saisie);
     await aller(); voir('couleur retenue au retour', await ev(couleur) === 'rouge');
     const google = await ev("[...document.querySelectorAll('.carte')].filter((c) => c.offsetWidth).flatMap((c) => [...c.querySelectorAll('a')]).filter((a) => /(^|\\.)(google|youtube|gmail)\\./.test(new URL(a.href).hostname)).map((a) => a.href)");
