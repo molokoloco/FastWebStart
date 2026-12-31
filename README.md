@@ -33,6 +33,7 @@ python -m http.server 8811 --directory site
 ```
 node outils/construire-extension.js                    # fabrique extension/chrome, extension/firefox et leurs .zip
 node outils/tester-extension.js <dossier de travail>   # teste celle de Chrome dans un navigateur invisible
+node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe>   # la même chose dans Firefox
 ```
 
 - `src/extension/pont.js` : ce que l'extension ajoute, moteur du navigateur, curseur dans le champ, copie de sauvegarde.

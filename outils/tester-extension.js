@@ -37,7 +37,9 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     voir('style Bleu 2011', await o.ev('document.documentElement.dataset.style') === 'bleu');
     voir('champ prêt à la frappe', await o.ev("document.activeElement.id === 'q' && document.hasFocus()"));
     voir('moteur du navigateur par défaut', (await o.ev("document.querySelector('#indice').textContent")).includes('moteur du navigateur'));
-    voir('horloge affichée', await o.ev("!!document.querySelector('.widget iframe:not(.attend)')"));
+    // Attente bornée : sur un ordinateur chargé, l'horloge arrive après les cartes
+    const delai = await o.ev("(async () => { const fin = Date.now() + 15000; while (Date.now() < fin) { if (document.querySelector('.widget iframe:not(.attend)') && performance.getEntriesByName('first-contentful-paint')[0]) return Math.round(performance.now()); await new Promise((r) => setTimeout(r, 100)); } return 0; })()");
+    voir('horloge affichée', delai > 0, `vue ${delai} ms après l'ouverture, attente du test comprise`);
     voir('cadre sans accès à la page', await o.ev("(() => { try { return document.querySelector('.widget iframe').contentWindow.document === null; } catch { return true; } })()"));
     voir('Wikipédia éteinte au départ', await o.ev("(() => { document.querySelector('[data-agir=preferences]').click(); return !document.querySelector('[data-reg=wiki]').checked && document.querySelector('[data-reg=curseur]').checked; })()"));
     await o.ev("document.querySelector('#preferences').close()");

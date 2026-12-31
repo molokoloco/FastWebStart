@@ -46,7 +46,7 @@ Aucun accès aux sites visités, aucun code chargé à distance.
 - [ ] Compte développeur Chrome Web Store et compte addons.mozilla.org
 - [ ] Page de confidentialité en ligne, reprenant « Données »
 - [ ] Captures en 1280 × 800
-- [ ] Essai dans Firefox 154 ou plus récent
+- [x] Essai dans Firefox 162 (31/12/2026)
 - [ ] Marques citées dans les liens livrés : à garder dans la page, jamais dans le nom ni le résumé
 
 ## Versions
