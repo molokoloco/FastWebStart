@@ -66,6 +66,8 @@ const FWS = (() => {
     const n = s.gridTemplateColumns.split(' ').length, col = parseFloat(s.gridTemplateColumns), trou = Math.ceil(440 / (col + parseFloat(s.columnGap))), autour = Math.max(0, Math.min(2, Math.floor((n - trou) / 2)));
     const v = $$('.carte').filter((c) => c.offsetWidth).length; p.style.setProperty('--autour', autour);
     for (let r = Math.max(1, Math.ceil((v / n + 1 - 2 * autour / n) / 2)); r; r--) { p.style.setProperty('--rangee', r); if ($('#cadre').getBoundingClientRect().bottom + scrollY <= innerHeight) break; }
+    // Quelques pixels de trop pour l'écran : les rangées se resserrent, si cela suffit à éviter le défilement
+    p.style.removeProperty('--rang'); if (html.scrollHeight > innerHeight) { p.style.setProperty('--rang', 'var(--ecart)'); if (html.scrollHeight > innerHeight) p.style.removeProperty('--rang'); }
   }
   new ResizeObserver(() => entourer()).observe($('#page'));
   function sauver() { perso = cartes; return memoire.ecrire('fws-cartes', cartes); }
@@ -526,6 +528,19 @@ const FWS = (() => {
     const f = $('#foxy'); let x = innerWidth * 0.8, y = 300, prevu = 0, libre = 0, fuite = 0, but = 0;
     const borner = (v) => Math.round(Math.max(120, Math.min(innerWidth - 120, v)));
     const filer = (v, ms, courbe) => { but = v; libre = performance.now() + ms; f.style.transition = `transform ${Math.round(ms)}ms ${courbe}`; f.style.setProperty('--x', v + 'px'); };
+    // Couronne et Côtés : les liens montent jusqu'en haut de la page, Foxy se pose à l'endroit libre le plus proche, jamais sous la souris
+    const serre = () => reg.mise === 'couronne' || reg.mise === 'cotes'; let pris = [], lu = -1e4, venu = false;
+    const couverts = (v) => pris.filter(([g, d]) => v > g && v < d).length;
+    function degager(v, loin = 200) {
+      if (!serre()) { pris = []; return v; }
+      if (performance.now() - lu > 500) {
+        lu = performance.now(); const r = f.getBoundingClientRect(), t = document.createRange(); pris = [];
+        for (const c of $$('.carte')) if (c.offsetWidth && c.getBoundingClientRect().top < r.bottom) for (const a of c.querySelectorAll('h2, li a')) { t.selectNodeContents(a); const b = t.getBoundingClientRect(); if (b.width && b.top < r.bottom && b.bottom > r.top) pris.push([b.left - 24, b.right + 38]); }
+      }
+      let mieux = v, note = Infinity;
+      for (let e = 0; e < innerWidth && note; e += 6) for (const c of [v - e, v + e]) if (c === borner(c) && Math.abs(c - x) >= loin) { const k = couverts(c); if (k < note) { note = k; mieux = c; } }
+      return mieux;
+    }
     function vivre() {
       prevu = 0; const r = f.getBoundingClientRect(); if (!r.width) return;
       const c = r.left + r.width / 2, dx = x - c, dy = y - r.top - 50, n = Math.hypot(dx, dy) || 1, t = performance.now(), L = innerWidth;
@@ -534,15 +549,16 @@ const FWS = (() => {
       if (Math.abs(dx) < 150 && y < r.bottom + 60) {
         if (t < fuite) return;
         const saut = Math.max(320, L * 0.3) * (dx > 0 ? -1 : 1), loin = c + saut; fuite = t + 450;
-        filer(borner(loin < 120 || loin > L - 120 ? x - saut : loin), 650, 'cubic-bezier(.2, .7, .3, 1)');
+        filer(degager(borner(loin < 120 || loin > L - 120 ? x - saut : loin)), 650, 'cubic-bezier(.2, .7, .3, 1)');
       } else if (t >= libre) {
-        const v = borner(x < L / 2 ? x + L / 2 : x - L / 2), trajet = Math.abs(v - c);
-        if (trajet > 60 && v !== but) filer(v, 1400 + trajet, 'cubic-bezier(.6, .05, .5, 1)');
+        const v = degager(borner(x < L / 2 ? x + L / 2 : x - L / 2)), trajet = Math.abs(v - c);
+        if ((trajet > 60 || couverts(c) > couverts(v)) && v !== but) filer(v, 1400 + trajet, 'cubic-bezier(.6, .05, .5, 1)');
       }
     }
     const bientot = () => { prevu ||= requestAnimationFrame(vivre); };
-    addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !reg.foxy) return; x = e.clientX; y = e.clientY; bientot(); }, { passive: true });
+    addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !reg.foxy) return; venu = true; x = e.clientX; y = e.clientY; bientot(); }, { passive: true });
     f.addEventListener('transitionend', bientot);
+    new ResizeObserver(() => { if (!serre() || !f.offsetWidth) return; lu = -1e4; if (venu) bientot(); else { f.style.transition = 'none'; f.style.setProperty('--x', degager(borner(innerWidth * 0.78), 0) + 'px'); } }).observe($('#page'));
   }
 
   if (perso) dessiner();

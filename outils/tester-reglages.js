@@ -93,7 +93,18 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const f0 = await ou(); await souris(1420, 400); await jusqua('window.t1', 6000); const f2 = await ou(), duree = Math.round(await ev('window.t1 - window.t0'));
     voir('Foxy lent : deux secondes pour se poser à une demi-page', duree > 1800 && duree < 2600 && Math.abs(f2 - 620) < 5, `départ ${f0}, arrivé ${f2} en ${duree} ms`);
     const ecarts = []; for (let i = 0; i < 10; i++) { const c = await ou(); await souris(c + (i % 2 ? 60 : -60), 110); await w(700); ecarts.push(Math.abs(await ou() - (c + (i % 2 ? 60 : -60)))); }
-    voir('Foxy insaisissable : dix approches', Math.min(...ecarts) >= 150, ecarts.join(' ')); await taille(1863, 960);
+    voir('Foxy insaisissable : dix approches', Math.min(...ecarts) >= 150, ecarts.join(' '));
+    // Couronne et Côtés : les liens montent jusqu'en haut, Foxy n'en cache aucun au repos et fuit toujours la souris. Son corps va de 34 px à gauche à 20 px à droite de son centre
+    const caches = () => ev("(() => { const b = document.querySelector('#foxy').getBoundingClientRect(), x = b.left + b.width / 2; return [...document.querySelectorAll('.carte li a, .carte h2')].filter((a) => { const r = document.createRange(); r.selectNodeContents(a); const t = r.getBoundingClientRect(); return t.width && t.left < x + 20 && t.right > x - 34 && t.top < b.bottom && t.bottom > b.top; }).map((a) => a.textContent.trim()).join(', '); })()");
+    for (const mise of ['couronne', 'cotes']) {
+      await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ mise: '${mise}' }))`); await taille(1600, 850); await aller('index.html', "document.querySelector('#foxy')?.offsetWidth && document.querySelector('#heure b')"); await w(300);
+      const depart = await caches(); await ev('scrollTo(0, 0)'); const defile = await ev('document.documentElement.scrollHeight - innerHeight'), pres = [], vus = [];
+      for (let i = 0; i < 5; i++) { const c = await ou(), sx = c + (i % 2 ? 60 : -60); await souris(sx, 110); await w(700); pres.push(Math.abs(await ou() - sx)); }
+      // Posé : plus aucun trajet en cours, deux relevés de suite
+      for (const x of [480, 1120]) { await souris(x, 500); let n = 0; for (let k = 0; k < 60 && n < 3; k++) { await w(150); n = await ev("document.querySelector('#foxy').getAnimations().length") ? 0 : n + 1; } vus.push(await caches()); }
+      voir(`${mise}, 1600 x 850 : Foxy ne cache aucun nom, pas de défilement`, !depart && !vus.join('') && defile <= 0, `${depart} | ${vus.join(' | ')} | défile de ${defile} px`); voir(`${mise} : Foxy insaisissable`, Math.min(...pres) >= 150, pres.join(' '));
+    }
+    await ev("localStorage.removeItem('fws-reglages')"); await taille(1863, 960);
 
     voir('« Réglages » depuis la page', (await aller('index.html', "document.querySelector('[data-agir=reglages]')")) && (await clic('[data-agir="reglages"]'), await jusqua("location.pathname.endsWith('reglages.html')")));
     for (const x of [390, 1024, 1280, 1920, 2560]) {

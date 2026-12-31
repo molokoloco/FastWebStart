@@ -213,7 +213,7 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
   [data-mise="colonnes"] #haut .carte { display: flex; flex-direction: column-reverse; } [data-mise="colonnes"] #haut .tete { align-items: end; } [data-mise="colonnes"] #haut .mod { top: auto; bottom: 2px; }
   /* Couronne : une seule grille de huit colonnes, le champ prend le milieu de la deuxième rangée et les cartes en font le tour */
   [data-mise="couronne"] body { --n: 8; } [data-mise="couronne"] .zone { display: contents; }
-  [data-mise="couronne"] #page { display: grid; grid-template-columns: repeat(auto-fill, var(--col)); justify-content: center; align-content: center; gap: calc(var(--ecart) * 1.5) round(var(--ecart) / 2, 1px); max-width: min(8 * var(--pas) + 32px, 100vw - 32px); }
+  [data-mise="couronne"] #page { display: grid; grid-template-columns: repeat(auto-fill, var(--col)); justify-content: center; align-content: center; gap: var(--rang, calc(var(--ecart) * 1.5)) round(var(--ecart) / 2, 1px); max-width: min(8 * var(--pas) + 32px, 100vw - 32px); }
   [data-mise="couronne"] #chercher { grid-row: var(--rangee, 2); grid-column: calc(var(--autour, 2) + 1) / calc(-1 - var(--autour, 2)); align-self: center; padding-inline: 16px; }
   /* Côtés : les cartes à gauche et à droite, le champ reste à mi-hauteur de l'écran */
   [data-mise="cotes"] body { --besoin: calc(6 * var(--pas) + 600px); }
