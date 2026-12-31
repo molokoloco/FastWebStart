@@ -51,6 +51,9 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     voir('guide au premier lancement', g1 === '1 sur 4', g1 === '1 sur 4' ? `${g1}, attendu ${Date.now() - t0} ms` : g1 + ' ' + JSON.stringify(await page("return { cles: Object.entries(localStorage).map(([k, v]) => k + '=' + v.slice(0, 40)), scripts: [...document.scripts].map((x) => x.src.split('/').pop()), bulle: !!document.querySelector('#guide') };")));
     await page("for (let i = 0; i < 4; i++) document.querySelector('[data-g=apres]').click();"); voir('guide terminé', await jusqua(async () => await page(guide) === '' && await page("return localStorage.getItem('fws-guide');") === '0', Boolean, 5000) === true);
 
+    // Profil neuf : Firefox met parfois plus de dix secondes à ouvrir son stockage. La page attend avant de toucher aux liens, la suite aussi
+    voir('stockage ouvert, copie des liens en place', await jusqua(() => page("return localStorage.getItem('FWS-vie') === '1';"), (v) => v === true, 60000) === true, `${Date.now() - t0} ms`);
+
     // Bouton de la barre d'outils : la fenêtre s'ouvre sur une vraie page, Entrée ajoute le lien
     const accueil = await dire('WebDriver:GetWindowHandle'); await onglet(); await dire('Marionette:SetContext', { value: 'content' }); await dire('WebDriver:Navigate', { url: jardin });
     const visible = await nav("return !!document.querySelector('#nav-bar [id^=\"fast-web-start_julienweb_fr\"]');"); voir('bouton : présent dans la barre d\'outils', visible);
