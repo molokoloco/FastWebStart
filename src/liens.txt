@@ -1,4 +1,4 @@
-# IA [accueil haut]
+# IA [accueil haut bleue]
 https://chatgpt.com/ ChatGPT
     https://chatgpt.com/?q={R}
 https://claude.ai/ Claude
@@ -21,7 +21,25 @@ https://huggingface.co/chat/ HuggingChat
     https://huggingface.co/chat/?q={R}
 https://notebooklm.google.com/ NotebookLM
 
-# IA création [accueil haut]
+# IA [accueil haut blanche]
+= ChatGPT, Claude, Gemini, Le Chat, Perplexity, Duck.ai, Ollama
+
+# IA [accueil haut rouge]
+https://chat.mistral.ai/ Le Chat
+    https://chat.mistral.ai/chat?q={R}
+https://duck.ai/ Duck.ai
+    https://duck.ai/chat?q={R}&ia=chat
+https://lumo.proton.me/ Lumo
+https://euria.infomaniak.com/ Euria
+https://huggingface.co/chat/ HuggingChat
+    https://huggingface.co/chat/?q={R}
+https://comparia.beta.gouv.fr/ compar:IA
+https://ollama.com/ Ollama
+    https://ollama.com/search?q={R}
+https://jan.ai/ Jan
+https://openwebui.com/ Open WebUI
+
+# IA création [accueil haut bleue]
 https://www.midjourney.com/ Midjourney
 https://suno.com/ Suno
     https://suno.com/search?q={R}
@@ -35,7 +53,20 @@ https://civitai.com/ Civitai
 https://huggingface.co/ Hugging Face
     https://huggingface.co/search/full-text?q={R}
 
-# Recherche [accueil haut]
+# Création libre [accueil haut rouge]
+https://krita.org/fr/ Krita
+https://www.gimp.org/ GIMP
+https://inkscape.org/fr/ Inkscape
+https://www.blender.org/ Blender
+https://kdenlive.org/fr/ Kdenlive
+https://www.audacityteam.org/ Audacity
+https://penpot.app/ Penpot
+https://www.darktable.org/ darktable
+https://www.comfy.org/ ComfyUI
+https://obsproject.com/fr OBS Studio
+https://godotengine.org/ Godot
+
+# Recherche [accueil haut bleue]
 https://duckduckgo.com/ DuckDuckGo
     https://duckduckgo.com/?q={R}
 https://search.brave.com/ Brave Search
@@ -59,7 +90,34 @@ https://archive.org/ Internet Archive
 https://marginalia-search.com/ Marginalia
     https://marginalia-search.com/search?query={R}
 
-# Google [accueil haut]
+# Recherche [accueil haut blanche]
+= DuckDuckGo, Qwant, Startpage, Ecosia, Bing, Wikipédia, Internet Archive
+
+# Recherche [accueil haut rouge]
+https://duckduckgo.com/ DuckDuckGo
+    https://duckduckgo.com/?q={R}
+https://www.qwant.com/ Qwant
+    https://www.qwant.com/?q={R}
+https://www.startpage.com/ Startpage
+    https://www.startpage.com/do/search?q={R}
+https://www.ecosia.org/ Ecosia
+    https://www.ecosia.org/search?q={R}
+https://www.mojeek.com/ Mojeek
+https://searx.space/ SearXNG
+https://www.lilo.org/ Lilo
+    https://search.lilo.org/?q={R}
+https://marginalia-search.com/ Marginalia
+    https://marginalia-search.com/search?query={R}
+https://wiby.me/ Wiby
+    https://wiby.me/?q={R}
+https://fr.wikipedia.org/ Wikipédia
+    https://fr.wikipedia.org/w/index.php?search={R}
+https://archive.org/ Internet Archive
+    https://archive.org/search?query={R}
+https://hal.science/ HAL
+    https://hal.science/search/index?q={R}
+
+# Google [accueil haut bleue]
 https://mail.google.com/ Gmail
     https://mail.google.com/mail/u/0/#search/{R}
 https://calendar.google.com/ Agenda
@@ -85,7 +143,27 @@ https://books.google.fr/ Livres
 https://www.google.com/alerts Alertes
     https://www.google.com/alerts?q={R}
 
-# Réseaux sociaux [accueil haut]
+# Google [accueil haut blanche]
+https://www.google.com/ Google
+    https://www.google.com/search?q={R}
+= Gmail, Agenda, Drive, Photos, Maps, Traduction, Images
+
+# Sans Google [accueil haut rouge]
+https://mail.proton.me/ Proton Mail
+https://drive.proton.me/ Proton Drive
+https://calendar.proton.me/ Proton Agenda
+https://tuta.com/fr Tuta
+https://www.infomaniak.com/fr/ksuite kSuite
+https://nextcloud.com/fr/ Nextcloud
+https://ente.com/ Ente
+https://www.openstreetmap.org/ OpenStreetMap
+    https://www.openstreetmap.org/search?query={R}
+https://www.comaps.app/fr/ CoMaps
+https://libretranslate.com/ LibreTranslate
+    https://libretranslate.com/?source=auto&target=fr&q={R}
+https://www.chatons.org/ CHATONS
+
+# Réseaux sociaux [accueil haut bleue]
 https://www.facebook.com/ Facebook
     https://www.facebook.com/search/top?q={R}
 https://www.instagram.com/ Instagram
@@ -116,7 +194,28 @@ https://www.tumblr.com/ Tumblr
     https://www.tumblr.com/search/{R}
 https://web.snapchat.com/ Snapchat
 
-# Vidéo [accueil haut]
+# Réseaux sociaux [accueil haut blanche]
+= Facebook, Instagram, LinkedIn, X, Reddit, Mastodon, Bluesky, WhatsApp, Signal
+
+# Réseaux sociaux [accueil haut rouge]
+https://mastodon.social/ Mastodon
+    https://mastodon.social/search?q={R}
+https://piaille.fr/ Piaille
+https://mamot.fr/ Mamot
+https://bsky.app/ Bluesky
+    https://bsky.app/search?q={R}
+https://pixelfed.social/ Pixelfed
+https://jlai.lu/ Lemmy
+    https://jlai.lu/search?q={R}
+https://mobilizon.fr/ Mobilizon
+    https://mobilizon.fr/search?search={R}
+https://loops.video/ Loops
+https://seenthis.net/ Seenthis
+https://signal.org/fr/ Signal
+https://app.element.io/ Element
+https://olvid.io/fr/ Olvid
+
+# Vidéo [accueil haut bleue]
 https://www.youtube.com/ YouTube
     https://www.youtube.com/results?search_query={R}
 https://www.dailymotion.com/fr Dailymotion
@@ -137,7 +236,23 @@ https://www.justwatch.com/fr JustWatch
 https://www.allocine.fr/ AlloCiné
     https://www.allocine.fr/rechercher/?q={R}
 
-# Musique [accueil haut]
+# Vidéo [accueil haut blanche]
+= YouTube, PeerTube, Arte, France.tv, Imago TV, Netflix, JustWatch, AlloCiné
+
+# Vidéo [accueil haut rouge]
+https://sepiasearch.org/ PeerTube
+    https://sepiasearch.org/search?search={R}
+https://framatube.org/ Framatube
+https://www.arte.tv/fr/ Arte
+    https://www.arte.tv/fr/search/?q={R}
+https://www.imagotv.fr/ Imago TV
+https://www.on-tenk.com/fr/ Tënk
+https://www.lacinetek.com/fr/ LaCinetek
+https://www.cinemutins.com/ CinéMutins
+https://www.sooner.fr/ Sooner
+https://archive.org/details/movies Films d'archive
+
+# Musique [accueil haut bleue]
 https://www.deezer.com/fr/ Deezer
     https://www.deezer.com/search/{R}
 https://open.spotify.com/ Spotify
@@ -158,12 +273,37 @@ https://www.di.fm/ DI.FM
     https://www.di.fm/search?q={R}
 https://everynoise.com/ Every Noise
 
-# Actus [accueil bas]
+# Musique [accueil haut blanche]
+= Deezer, Spotify, Bandcamp, SoundCloud, Jamendo, Radio France, Nova, SomaFM
+
+# Musique [accueil haut rouge]
+https://bandcamp.com/ Bandcamp
+    https://bandcamp.com/search?q={R}
+https://www.jamendo.com/ Jamendo
+    https://www.jamendo.com/search?q={R}
+https://freemusicarchive.org/ Free Music Archive
+    https://freemusicarchive.org/search?quicksearch={R}
+https://mirlo.space/ Mirlo
+https://listenbrainz.org/ ListenBrainz
+    https://listenbrainz.org/search/?search_term={R}
+https://www.radiofrance.fr/fip FIP
+https://www.nova.fr/ Nova
+    https://www.nova.fr/?s={R}
+https://www.radiocampus.fr/ Radio Campus
+https://radioparleur.net/ Radio Parleur
+https://radio.garden/ Radio Garden
+https://somafm.com/ SomaFM
+
+# Actus [accueil bas bleue]
 https://www.lemonde.fr/ Le Monde
     https://www.lemonde.fr/recherche/?search_keywords={R}
 https://www.liberation.fr/ Libération
-https://www.mediapart.fr/ Mediapart
-    https://www.mediapart.fr/search?search_word={R}
+https://www.lefigaro.fr/ Le Figaro
+    https://recherche.lefigaro.fr/recherche/{R}/
+https://www.lesechos.fr/ Les Échos
+    https://www.lesechos.fr/recherche?q={R}
+https://www.lepoint.fr/ Le Point
+https://www.leparisien.fr/ Le Parisien
 https://www.ouest-france.fr/ Ouest-France
 https://www.franceinfo.fr/ Franceinfo
     https://www.franceinfo.fr/recherche/?request={R}
@@ -175,13 +315,67 @@ https://www.courrierinternational.com/ Courrier international
     https://www.courrierinternational.com/recherche?search_keywords={R}
 https://www.slate.fr/ Slate
     https://www.slate.fr/recherche?q={R}
-https://reporterre.net/ Reporterre
-https://www.arretsurimages.net/ Arrêt sur images
-    https://www.arretsurimages.net/recherche/{R}
 https://www.lindependant.fr/ L'Indépendant
     https://www.lindependant.fr/recherche/?q={R}
 
-# Tech [accueil bas]
+# Actus [accueil bas blanche]
+= Le Monde, Franceinfo, Libération, Le Figaro, Courrier international, Mediapart, Basta!, Reporterre, StreetPress, Blast
+
+# Actus [accueil bas rouge]
+https://basta.media/ Basta!
+    https://basta.media/spip.php?page=recherche&recherche={R}
+https://reporterre.net/ Reporterre
+https://www.streetpress.com/ StreetPress
+https://www.mediapart.fr/ Mediapart
+    https://www.mediapart.fr/search?search_word={R}
+https://www.arretsurimages.net/ Arrêt sur images
+https://www.blast-info.fr/ Blast
+https://www.lemediatv.fr/ Le Média
+https://www.politis.fr/ Politis
+    https://www.politis.fr/?s={R}
+https://disclose.ngo/fr Disclose
+https://lesjours.fr/ Les Jours
+https://www.acrimed.org/ Acrimed
+    https://www.acrimed.org/spip.php?page=recherche&recherche={R}
+https://www.monde-diplomatique.fr/ Le Monde diplomatique
+    https://www.monde-diplomatique.fr/recherche?s={R}
+https://vert.eco/ Vert
+    https://vert.eco/?s={R}
+https://auposte.media/ Au Poste
+https://orientxxi.info/ Orient XXI
+https://www.humanite.fr/ L'Humanité
+    https://www.humanite.fr/?s={R}
+
+# Enquêtes et revues [accueil bas rouge]
+https://rapportsdeforce.fr/ Rapports de force
+    https://rapportsdeforce.fr/?s={R}
+https://splann.org/ Splann!
+    https://splann.org/?s={R}
+https://multinationales.org/fr/ Observatoire des multinationales
+https://www.alternatives-economiques.fr/ Alternatives économiques
+https://www.off-investigation.fr/ Off Investigation
+    https://www.off-investigation.fr/?s={R}
+https://www.bondyblog.fr/ Bondy Blog
+    https://www.bondyblog.fr/?s={R}
+https://bonpote.com/ Bon Pote
+https://lareleveetlapeste.fr/ La Relève et la Peste
+    https://lareleveetlapeste.fr/?s={R}
+https://www.socialter.fr/ Socialter
+https://integrale.fr/ L'Intégrale
+    https://integrale.fr/?s={R}
+https://www.fakirpresse.info/ Fakir
+https://cqfd-journal.org/ CQFD
+https://lundi.am/ lundimatin
+    https://lundi.am/spip.php?page=recherche&recherche={R}
+https://frustrationmagazine.fr/ Frustration
+    https://frustrationmagazine.fr/?s={R}
+https://contre-attaque.net/ Contre Attaque
+    https://contre-attaque.net/?s={R}
+https://www.regards.fr/ Regards
+    https://www.regards.fr/?s={R}
+https://lempaille.fr/ L'Empaillé
+
+# Tech [accueil bas bleue]
 https://korben.info/ Korben
     https://korben.info/recherche/?q={R}
 https://next.ink/ Next
@@ -199,7 +393,31 @@ https://www.theverge.com/ The Verge
 https://arstechnica.com/ Ars Technica
     https://arstechnica.com/search/?q={R}
 
-# Culture [accueil bas]
+# Tech [accueil bas blanche]
+= Korben, Next, Numerama, Frandroid, LinuxFr.org, Framablog, Hacker News
+
+# Tech [accueil bas rouge]
+https://linuxfr.org/ LinuxFr.org
+https://framablog.org/ Framablog
+    https://framablog.org/?s={R}
+https://www.laquadrature.net/ La Quadrature du Net
+    https://www.laquadrature.net/?s={R}
+https://www.april.org/ April
+https://next.ink/ Next
+    https://next.ink/?s={R}
+https://korben.info/ Korben
+    https://korben.info/recherche/?q={R}
+https://goodtech.info/ Goodtech
+    https://goodtech.info/?s={R}
+https://news.ycombinator.com/ Hacker News
+    https://hn.algolia.com/?q={R}
+https://lobste.rs/ Lobsters
+    https://lobste.rs/search?q={R}&what=stories&order=newest
+https://www.404media.co/ 404 Media
+https://lwn.net/ LWN.net
+https://www.eff.org/ EFF
+
+# Culture [accueil bas bleue]
 https://www.telerama.fr/ Télérama
     https://www.telerama.fr/recherche?q={R}
 https://www.lesinrocks.com/ Les Inrocks
@@ -220,7 +438,32 @@ https://www.thisiscolossal.com/ Colossal
 https://www.flickr.com/ Flickr
     https://www.flickr.com/search/?text={R}
 
-# Achats [accueil bas]
+# Culture [accueil bas blanche]
+= Télérama, SensCritique, Babelio, Gallica, Open Library, Wikimedia Commons, Behance
+
+# Culture [accueil bas rouge]
+https://gallica.bnf.fr/ Gallica
+https://fr.wikisource.org/ Wikisource
+    https://fr.wikisource.org/w/index.php?search={R}
+https://commons.wikimedia.org/wiki/Accueil Wikimedia Commons
+    https://commons.wikimedia.org/w/index.php?search={R}
+https://openverse.org/fr Openverse
+    https://openverse.org/fr/search?q={R}
+https://openlibrary.org/ Open Library
+    https://openlibrary.org/search?q={R}
+https://www.gutenberg.org/ Projet Gutenberg
+    https://www.gutenberg.org/ebooks/search/?query={R}
+https://inventaire.io/ Inventaire
+    https://inventaire.io/search?q={R}
+https://www.revue-ballast.fr/ Ballast
+    https://www.revue-ballast.fr/?s={R}
+https://diacritik.com/ Diacritik
+    https://diacritik.com/?s={R}
+https://www.en-attendant-nadeau.fr/ En attendant Nadeau
+    https://www.en-attendant-nadeau.fr/?s={R}
+https://ubu.com/ UbuWeb
+
+# Achats [accueil bas bleue]
 https://www.leboncoin.fr/ Leboncoin
     https://www.leboncoin.fr/recherche?text={R}
 https://www.vinted.fr/ Vinted
@@ -242,7 +485,28 @@ https://www.idealo.fr/ idealo
 https://www.ldlc.com/ LDLC
     https://www.ldlc.com/recherche/{R}/
 
-# Voyage [accueil bas]
+# Achats [accueil bas blanche]
+= Leboncoin, Vinted, Back Market, Amazon, Label Emmaüs, Librairies indépendantes, iFixit
+
+# Achats [accueil bas rouge]
+https://www.label-emmaus.co/fr/ Label Emmaüs
+    https://www.label-emmaus.co/fr/catalogue/?q={R}
+https://www.recyclivre.com/ RecycLivre
+https://www.librairiesindependantes.com/ Librairies indépendantes
+https://www.placedeslibraires.fr/ Place des Libraires
+https://donnons.org/ Donnons
+https://www.geev.com/fr Geev
+https://www.leboncoin.fr/ Leboncoin
+    https://www.leboncoin.fr/recherche?text={R}
+https://www.backmarket.fr/ Back Market
+    https://www.backmarket.fr/fr-fr/search?q={R}
+https://commown.coop/ Commown
+https://www.fairphone.com/fr/ Fairphone
+https://fr.ifixit.com/ iFixit
+    https://fr.ifixit.com/Search?query={R}
+https://fr.openfoodfacts.org/ Open Food Facts
+
+# Voyage [accueil bas bleue]
 https://www.openstreetmap.org/ OpenStreetMap
     https://www.openstreetmap.org/search?query={R}
 https://www.geoportail.gouv.fr/ Géoportail
@@ -256,6 +520,25 @@ https://www.booking.com/ Booking
 https://meteofrance.com/ Météo-France
 https://www.windy.com/ Windy
 https://www.bison-fute.gouv.fr/ Bison Futé
+
+# Voyage [accueil bas blanche]
+= OpenStreetMap, Géoportail, SNCF Connect, BlaBlaCar, Mobicoop, Airbnb, Météo-France
+
+# Voyage [accueil bas rouge]
+https://www.openstreetmap.org/ OpenStreetMap
+    https://www.openstreetmap.org/search?query={R}
+https://umap.openstreetmap.fr/fr/ uMap
+    https://umap.openstreetmap.fr/fr/search/?q={R}
+https://www.mobicoop.fr/ Mobicoop
+https://www.blablacar.fr/ BlaBlaCar
+https://www.sncf-connect.com/ SNCF Connect
+https://geovelo.app/fr/ Geovelo
+https://fairbnb.coop/fr/ Fairbnb
+https://wwoof.fr/ WWOOF France
+https://www.bewelcome.org/ BeWelcome
+https://transiscope.org/ Transiscope
+https://www.infoclimat.fr/ Infoclimat
+https://www.seat61.com/ Seat 61
 
 # Démarches [accueil bas]
 https://www.service-public.gouv.fr/ Service-Public
@@ -277,7 +560,7 @@ https://www.doctolib.fr/ Doctolib
 https://www.laposte.fr/ La Poste
     https://www.laposte.fr/outils/suivre-vos-envois?code={R}
 
-# Outils [accueil bas]
+# Outils [accueil bas bleue]
 https://www.deepl.com/fr/translator DeepL
     https://www.deepl.com/fr/translator#auto/fr/{R}
 https://languagetool.org/fr LanguageTool
@@ -294,6 +577,65 @@ https://haveibeenpwned.com/ Have I Been Pwned
 https://www.speedtest.net/fr Speedtest
 https://tineye.com/ TinEye
 
+# Outils [accueil bas blanche]
+= DeepL, LanguageTool, Photopea, Canva, Framasoft, CryptPad, SwissTransfer, VirusTotal
+
+# Outils [accueil bas rouge]
+https://framasoft.org/fr/ Framasoft
+https://framapad.org/abc/fr/ Framapad
+https://framaforms.org/abc/fr/ Framaforms
+https://framadate.org/ Framadate
+https://cryptpad.fr/ CryptPad
+https://jitsi.org/ Jitsi Meet
+https://bitwarden.com/fr-fr/ Bitwarden
+https://keepassxc.org/ KeePassXC
+https://languagetool.org/fr LanguageTool
+https://www.stirling.com/ Stirling PDF
+https://app.diagrams.net/ draw.io
+https://exodus-privacy.eu.org/ Exodus Privacy
+
+# Systèmes [accueil bas bleue]
+https://www.apple.com/fr/macos/ macOS
+https://www.apple.com/fr/iphone/ iPhone
+https://www.icloud.com/ iCloud
+https://apps.apple.com/fr/ App Store
+https://support.apple.com/fr-fr Assistance Apple
+    https://support.apple.com/kb/index?page=search&q={R}&locale=fr_FR
+https://www.microsoft.com/fr-fr/windows Windows
+https://apps.microsoft.com/ Microsoft Store
+    https://apps.microsoft.com/search?query={R}
+https://support.microsoft.com/fr-fr Assistance Microsoft
+    https://support.microsoft.com/fr-fr/search/results?query={R}
+https://outlook.live.com/ Outlook
+https://onedrive.live.com/ OneDrive
+https://www.android.com/intl/fr_fr/ Android
+https://play.google.com/store Google Play
+    https://play.google.com/store/search?q={R}
+
+# Systèmes [accueil bas blanche]
+= Windows, macOS, iPhone, Android, Ubuntu, Linux Mint, LibreOffice, F-Droid
+
+# Systèmes [accueil bas rouge]
+https://www.ubuntu-fr.org/ Ubuntu
+https://linuxmint.com/ Linux Mint
+https://www.debian.org/ Debian
+https://fedoraproject.org/fr/ Fedora
+https://wiki.archlinux.org/ ArchWiki
+    https://wiki.archlinux.org/index.php?search={R}
+https://www.openbsd.org/ OpenBSD
+https://distrowatch.com/ DistroWatch
+https://e.foundation/fr/ /e/OS
+https://grapheneos.org/ GrapheneOS
+https://lineageos.org/ LineageOS
+https://f-droid.org/fr/ F-Droid
+    https://search.f-droid.org/?q={R}&lang=fr
+https://flathub.org/fr Flathub
+    https://flathub.org/fr/apps/search?q={R}
+https://fr.libreoffice.org/ LibreOffice
+https://framalibre.org/ Framalibre
+https://alternativeto.net/ AlternativeTo
+    https://alternativeto.net/browse/search/?q={R}
+
 # Doc web [code haut]
 https://developer.mozilla.org/fr/ MDN
     https://developer.mozilla.org/fr/search?q={R}
@@ -308,7 +650,7 @@ https://web.dev/ web.dev
 https://devdocs.io/ DevDocs
     https://devdocs.io/#q={R}
 
-# Code et entraide [code haut]
+# Code et entraide [code haut bleue]
 https://github.com/ GitHub
     https://github.com/search?q={R}&type=repositories
 https://stackoverflow.com/ Stack Overflow
@@ -318,6 +660,21 @@ https://www.npmjs.com/ npm
 https://codepen.io/ CodePen
     https://codepen.io/search/pens?q={R}
 
+# Code et entraide [code haut blanche]
+= GitHub, Codeberg, GitLab, Stack Overflow, npm, CodePen
+
+# Code et entraide [code haut rouge]
+https://codeberg.org/ Codeberg
+    https://codeberg.org/explore/repos?q={R}
+https://framagit.org/ Framagit
+https://gitlab.com/ GitLab
+    https://gitlab.com/explore/projects?name={R}
+https://sourcehut.org/ SourceHut
+https://www.softwareheritage.org/ Software Heritage
+    https://archive.softwareheritage.org/browse/search/?q={R}&with_visit=true
+https://stackoverflow.com/ Stack Overflow
+    https://stackoverflow.com/search?q={R}
+
 # Contrôles [code bas]
 https://pagespeed.web.dev/ PageSpeed
     https://pagespeed.web.dev/analysis?url={R}
@@ -325,9 +682,20 @@ https://regex101.com/ regex101
 https://validator.w3.org/ W3C Validator
     https://validator.w3.org/nu/?doc={R}
 
-# Polices et icônes [code bas]
+# Polices et icônes [code bas bleue]
 https://fonts.google.com/ Google Fonts
     https://fonts.google.com/?query={R}
 https://icon-sets.iconify.design/ Iconify
     https://icon-sets.iconify.design/?query={R}
 
+# Polices et icônes [code bas blanche]
+= Google Fonts, Bunny Fonts, Velvetyne, Iconify
+
+# Polices et icônes [code bas rouge]
+https://fonts.bunny.net/ Bunny Fonts
+https://velvetyne.fr/ Velvetyne
+https://fontsource.org/ Fontsource
+https://usemodify.com/ Use & Modify
+https://www.collletttivo.it/ Collletttivo
+https://icon-sets.iconify.design/ Iconify
+    https://icon-sets.iconify.design/?query={R}

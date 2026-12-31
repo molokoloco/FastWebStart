@@ -19,11 +19,7 @@ Extension en français seulement pour commencer. Accord de Julien avant chaque m
 
 ## Idées de Julien, session « page bleue, page rouge »
 
-- [ ] **Page bleue, page rouge** (31/12) : toute la page a deux versions. Bleue : officielle, médias installés, macOS, iPhone, Windows.
-  Rouge : alternative, plus à gauche, Linux, logiciels libres. Plan à faire valider avant d'écrire.
-- [ ] **Liste bleue, liste rouge** (31/12) : la carte Actus garde ses liens actuels en liste bleue, et reçoit une liste rouge
-  avec les médias alternatifs qu'il préfère. Cités par lui : Basta!, Reporterre, StreetPress ; il doit retrouver les autres.
-  À trier avec lui (propositions de Claude, adresses à vérifier) : Blast, Le Média, Politis, Disclose, Les Jours, Acrimed,
-  Le Monde diplomatique, Frustration, Contre-Attaque, Rapports de force, Splann!, Au Poste, Orient XXI, Alternatives économiques,
-  Fakir, CQFD, lundimatin, Vert, Bon Pote, Le Vent Se Lève, La Relève et la Peste. Mediapart, Reporterre et Arrêt sur images
-  sont aujourd'hui dans la liste bleue : à déplacer ou à laisser, selon lui.
+- [x] **Pages bleue, blanche et rouge** (31/12) : 51 cartes, bascule en haut, `Alt` + `B`, `W`, `R`. Sur la rouge, pas de Google,
+  Entrée cherche avec DuckDuckGo si le moteur réglé est Google.
+- [x] **Médias alternatifs** (31/12) : 33 choisis par Julien, en deux cartes rouges, « Actus » et « Enquêtes et revues ».
+- [ ] Jitsi Meet (`meet.jit.si`) en erreur 400 le 31/12 : la page rouge mène à `jitsi.org`, à réessayer en janvier.

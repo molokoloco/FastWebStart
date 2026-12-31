@@ -21,8 +21,10 @@ async function voir(url) {
 }
 
 (async () => {
-  const texte = fs.readFileSync(path.join(__dirname, '..', 'src', 'liens.txt'), 'utf8').replace(/\r\n/g, '\n').replace(/^# .*$/gm, '');
-  const essais = Extraire.lire(texte).liens.flatMap((l) => [[l.t, 'accueil', l.u], ...(l.r ? [[l.t, 'recherche', l.r.replaceAll('{R}', MOT)]] : [])]);
+  const texte = fs.readFileSync(path.join(__dirname, '..', 'src', 'liens.txt'), 'utf8').replace(/\r\n/g, '\n');
+  const vus = new Set(); // carte par carte, comme construire.js : un même site peut être dans plusieurs cartes
+  const liens = texte.split(/^# .*$/m).flatMap((b) => Extraire.lire(b.replace(/^= .*$/gm, '')).liens);
+  const essais = liens.flatMap((l) => [[l.t, 'accueil', l.u], ...(l.r ? [[l.t, 'recherche', l.r.replaceAll('{R}', MOT)]] : [])]).filter(([, , u]) => !vus.has(u) && vus.add(u));
   const bilan = {}, graves = []; let i = 0;
   await Promise.all(Array.from({ length: 24 }, async () => {
     while (i < essais.length) {

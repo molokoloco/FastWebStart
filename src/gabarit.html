@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-style="bleu" data-onglet="accueil">
+<html lang="fr" data-style="bleu" data-onglet="accueil" data-couleur="bleue">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://fr.wikipedia.org; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action https:">
@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Une page de démarrage qui s'affiche en quelques millisecondes : un champ, 170 sites, et vos propres liens en un collage.">
+<meta name="description" content="Une page de démarrage qui s'affiche en quelques millisecondes : un champ, trois pages de sites au choix, et vos propres liens en un collage.">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="manifest" href="manifeste.webmanifest">
 <script src="init.js"></script>
@@ -30,10 +30,11 @@
 <g clip-path="url(#tete)"><path class="f2" d="m61 71 8-9 0 13Z"/><ellipse class="f2" cx="53.500" cy="51" rx="12.500" ry="11.500"/><ellipse class="f2" cx="24" cy="44" rx="8" ry="8"/><g class="pupilles"><circle class="f3" cx="54" cy="50" r="7"/><circle class="f3" cx="24" cy="43" r="4.500"/><circle class="f4" cx="58.500" cy="47" r="2.800"/></g></g>
 <path class="f3" d="m34.500 40 3.200.4-1.700 1.600ZM34 46c1-2 3-2 4-1"/></svg></div>
 <h1>Fast Web Start</h1>
+<div id="couleurs" role="group" aria-label="Choix des liens"><button type="button" data-couleur-choix="bleue" aria-pressed="true" title="Page bleue, la plus officielle (Alt + B)">Bleue</button><button type="button" data-couleur-choix="blanche" aria-pressed="false" title="Page blanche, un peu des deux (Alt + W)">Blanche</button><button type="button" data-couleur-choix="rouge" aria-pressed="false" title="Page rouge, l'alternative (Alt + R)">Rouge</button></div>
 <nav aria-label="Pages"><button type="button" data-onglet="accueil" aria-pressed="true">Accueil</button><button type="button" data-onglet="code" aria-pressed="false">Code</button></nav>
 <p id="heure"><time></time></p>
 <div id="outils"><button type="button" data-agir="ajouter">Ajouter des liens</button><button type="button" data-agir="organiser" aria-pressed="false">Organiser</button><button type="button" data-agir="widgets">Widgets</button><button type="button" data-agir="reglages">Réglages</button></div>
-<div id="styles" role="group" aria-label="Style de la page"><button type="button" data-style-choix="bleu" aria-pressed="true">Bleu 2011</button><button type="button" data-style-choix="nuit" aria-pressed="false">Nuit</button><button type="button" data-style-choix="clair" aria-pressed="false">Répertoire</button></div>
+<div id="styles" role="group" aria-label="Style de la page"><button type="button" data-style-choix="bleu" aria-pressed="true">2011</button><button type="button" data-style-choix="nuit" aria-pressed="false">Nuit</button><button type="button" data-style-choix="clair" aria-pressed="false">Répertoire</button></div>
 </header>
 
 <div class="bord" id="bord-haut"></div>
@@ -64,7 +65,8 @@
 <div class="d-tete"><h1 id="ed-titre">Modifier la carte</h1><button type="button" class="fermer" data-fermer title="Fermer" aria-label="Fermer"><svg><use href="#i-oter"/></svg></button></div>
 <div class="d-champs"><p id="ed-p-nom"><label for="ed-nom">Nom de la carte</label><input id="ed-nom" type="text" maxlength="40" autocomplete="off"></p>
 <p id="ed-p-dest"><label for="ed-dest">Ranger les liens dans</label><select id="ed-dest"></select></p>
-<p id="ed-p-page"><label for="ed-page">Emplacement</label><select id="ed-page"><option value="accueil haut">Accueil, première partie</option><option value="accueil bas">Accueil, deuxième partie</option><option value="code haut">Code, première partie</option><option value="code bas">Code, deuxième partie</option></select></p></div>
+<p id="ed-p-page"><label for="ed-page">Emplacement</label><select id="ed-page"><option value="accueil haut">Accueil, première partie</option><option value="accueil bas">Accueil, deuxième partie</option><option value="code haut">Code, première partie</option><option value="code bas">Code, deuxième partie</option></select></p>
+<p id="ed-p-couleur"><label for="ed-couleur">Page</label><select id="ed-couleur"><option value="bleue">Bleue</option><option value="blanche">Blanche</option><option value="rouge">Rouge</option><option value="toutes">Les trois</option></select></p></div>
 <div class="ed-corps"><div class="ed-gauche"><label for="ed-texte">Une adresse et son titre par ligne</label>
 <textarea id="ed-texte" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="ed-aide" placeholder="https://exemple.fr Mon site"></textarea>
 <p id="ed-aide">Collez ce que vous voulez : une page web, des marque-pages, du JSON, du XML, du Markdown, un tableau, un mail. Les liens et leurs titres sont retrouvés. Un fichier se dépose ici aussi.</p>

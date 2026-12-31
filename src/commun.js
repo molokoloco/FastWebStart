@@ -1,10 +1,10 @@
 /* commun.js : ce que la page de démarrage et la page des réglages partagent. construire.js le met devant app.js et reglages.js. */
 const Commun = (() => {
   'use strict';
-  const REGLAGES = { style: 'bleu', theme: 'auto', fond: '', taille: 'normale', air: 'normal', largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], onglet: 'accueil' };
+  const REGLAGES = { style: 'bleu', theme: 'auto', fond: '', taille: 'normale', air: 'normal', largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], onglet: 'accueil', couleur: 'bleue' };
   /** Ce qu'un style enregistré retient ; le reste (recherche, données) ne change pas quand on l'applique. */
   const APPARENCE = ['style', 'theme', 'fond', 'taille', 'air', 'largeur', 'heure', 'foxy'];
-  const CHOIX = { style: ['bleu', 'nuit', 'clair'], theme: ['auto', 'clair', 'sombre'], taille: ['petite', 'normale', 'grande', 'tres-grande'], air: ['serre', 'normal', 'large'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], onglet: ['accueil', 'code'] };
+  const CHOIX = { style: ['bleu', 'nuit', 'clair'], theme: ['auto', 'clair', 'sombre'], taille: ['petite', 'normale', 'grande', 'tres-grande'], air: ['serre', 'normal', 'large'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], onglet: ['accueil', 'code'], couleur: ['bleue', 'blanche', 'rouge'] };
   const NAV = 'Moteur du navigateur', MOTEURS = ['DuckDuckGo', 'Brave Search', 'Qwant', 'Ecosia', 'Startpage', 'Bing', 'Perplexity', 'ChatGPT'];
 
   /** Ne garde d'un objet lu (stockage, fichier importé) que des réglages valables. */
@@ -17,5 +17,19 @@ const Commun = (() => {
     return r;
   }
   const valides = (v) => Array.isArray(v) && v.every((c) => c && typeof c.id === 'string' && Array.isArray(c.l));
-  return { REGLAGES, APPARENCE, NAV, MOTEURS, lireReglages, valides };
+  /**
+   * Une carte est sur une page (p : bleue, blanche, rouge) ou sur les trois (toutes). Une liste gardée avant ces pages n'a pas de p :
+   * les cartes d'origine restent à leur page, celles de la personne valent partout, les cartes ajoutées depuis viennent à leur place.
+   */
+  function completer(v, defaut) {
+    if (v.some((c) => c.p)) return v.map((c) => (c.p ? c : { ...c, p: 'toutes' }));
+    const r = v.map((c) => ({ ...c, p: defaut.find((x) => x.id === c.id)?.p || 'toutes' })), rang = (id) => r.findIndex((x) => x.id === id);
+    defaut.forEach((c, i) => {
+      if (rang(c.id) >= 0 || !(c.p === 'blanche' || c.p === 'rouge' || c.id === 'systemes')) return; // absente et ancienne : la personne l'a supprimée
+      let j = -1; for (let k = i - 1; k >= 0 && j < 0; k--) j = rang(defaut[k].id);
+      r.splice(j < 0 ? r.length : j + 1, 0, JSON.parse(JSON.stringify(c)));
+    });
+    return r;
+  }
+  return { completer, REGLAGES, APPARENCE, NAV, MOTEURS, lireReglages, valides };
 })();

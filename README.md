@@ -11,6 +11,7 @@ Première version en 2011, réécrite fin 2026 en HTML, CSS et JavaScript natifs
 - **Collez n'importe quoi.** Page web, marque-pages, JSON, XML, CSV, Markdown, mail : les liens et leurs titres sont retrouvés.
 - **L'ordre à la souris ou au clavier.** Glisser-déposer, menu par lien, `Alt` + flèches, `Alt` + `Début` ou `Fin`, `Ctrl` + `Z`.
 - **Widgets sur les bords.** Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d).
+- **Trois pages, un bouton.** Bleue : les sites les plus officiels. Rouge : l'alternative, médias indépendants, Linux et logiciels libres, sans Google. Blanche : un peu des deux, en plus court. `Alt` + `B`, `W` ou `R`. Chaque carte peut être sur une page ou sur les trois.
 - **Trois styles**, clair et sombre, avec la couleur de fond, la taille du texte et la largeur au choix.
 - **Une page de réglages** à côté de la vôtre : chaque changement se voit aussitôt. Une apparence se garde sous un nom, s'exporte et s'importe.
 
@@ -23,10 +24,11 @@ node outils/construire.js        # fabrique site/
 node outils/tester-extraire.js   # teste la lecture des liens collés
 node outils/verifier-liens.js    # teste les adresses de src/liens.txt
 node outils/tester-reglages.js <dossier de travail>   # teste la page des réglages dans un navigateur invisible
+node outils/tester-couleurs.js <dossier de travail>   # teste les pages bleue, blanche et rouge de la même façon
 python -m http.server 8811 --directory site
 ```
 
-- `src/liens.txt` : les cartes livrées avec la page.
+- `src/liens.txt` : les cartes livrées avec la page. `# Nom [accueil haut rouge]` ouvre une carte de la page rouge, sans couleur elle est sur les trois ; `= Gmail, Drive` reprend des liens déjà écrits ailleurs.
 - `src/widgets/FORMAT.md` : le format d'un widget.
 - `v1-2011/` : la version d'origine, en PHP et jQuery, gardée telle quelle (étiquette `v1-2011`).
 

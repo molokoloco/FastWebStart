@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+/*
+ * Contrôle des pages bleue, blanche et rouge dans un Chrome invisible au profil neuf.
+ * node outils/tester-couleurs.js <dossier de travail> : le profil et les captures y sont écrits.
+ */
+const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
+const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', SITE = path.join(__dirname, '..', 'site');
+const travail = process.argv[2] && path.resolve(process.argv[2]); if (!travail) { console.error('Dossier de travail attendu.'); process.exit(2); }
+const w = (ms) => new Promise((r) => setTimeout(r, ms)), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+const srv = http.createServer((q, r) => { const f = path.join(SITE, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); r.end(d); }); });
+let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; console.log(ok ? 'ok   ' : 'ÉCHEC', nom, detail); };
+
+(async () => {
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/`, port = 9800 + (process.pid % 150);
+  const p = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${fs.mkdtempSync(path.join(travail, 'profil-coul-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  try {
+    let v; for (let i = 0; i < 80 && !v; i++) { await w(250); v = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.json()).catch(() => null); }
+    const s = new WebSocket(v.webSocketDebuggerUrl); await new Promise((r) => { s.onopen = r; });
+    let n = 0; const att = new Map(), journal = [];
+    s.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id) { att.get(m.id)?.(m); att.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') journal.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); else if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') journal.push(m.params.entry.text + ' ' + (m.params.entry.url || '')); };
+    const dire = (method, params = {}, sessionId) => new Promise((r) => { const id = ++n; att.set(id, r); s.send(JSON.stringify({ id, method, params, sessionId })); });
+    const { result: { targetId } } = await dire('Target.createTarget', { url: 'about:blank' }), { result: { sessionId } } = await dire('Target.attachToTarget', { targetId, flatten: true });
+    for (const d of ['Page', 'Runtime', 'Log']) await dire(d + '.enable', {}, sessionId);
+    const ev = async (expression) => { const r = (await dire('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }, sessionId)).result; if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description + ' ← ' + expression.slice(0, 90)); return r.result.value; };
+    const jusqua = async (expression, ms = 5000) => { for (const t = Date.now(); Date.now() - t < ms; await w(80)) if (await ev(expression).catch(() => false)) return true; return false; };
+    const taille = (width, height) => dire('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }, sessionId);
+    const theme = (value) => dire('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] }, sessionId);
+    const photo = async (nom) => { await w(300); fs.writeFileSync(path.join(travail, nom), Buffer.from((await dire('Page.captureScreenshot', { format: 'png' }, sessionId)).result.data, 'base64')); };
+    const aller = async () => { await dire('Page.navigate', { url: base + 'index.html' }, sessionId); await w(150); return jusqua("typeof FWS_DEFAUT !== 'undefined' && document.querySelectorAll('.carte').length > 10 && document.readyState === 'complete'"); };
+    const poser = async (cles) => { await ev(`localStorage.clear(); Object.entries(${JSON.stringify(cles)}).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)))`); await aller(); };
+    const touche = async (key, code) => { const o = { key, code, modifiers: 1, windowsVirtualKeyCode: code.charCodeAt(3) }; await dire('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...o }, sessionId); await dire('Input.dispatchKeyEvent', { type: 'keyUp', ...o }, sessionId); await w(80); };
+    const vues = "[...document.querySelectorAll('.carte')].filter((c) => c.offsetWidth).map((c) => c.dataset.id)", couleur = 'document.documentElement.dataset.couleur';
+    const garde = (k) => ev(`JSON.parse(localStorage.getItem('${k}'))`);
+
+    await taille(1536, 900); voir('page affichée', await aller()); await poser({});
+    const defaut = await ev('FWS_DEFAUT'), attendues = (c) => defaut.filter((x) => x.o === 'accueil' && (x.p === c || x.p === 'toutes')).map((x) => x.id).sort().join();
+    voir('première ouverture : bleue', await ev(couleur) === 'bleue' && (await ev(vues)).sort().join() === attendues('bleue'));
+    await ev("document.querySelector('#q')?.focus()"); const saisie = await ev("document.activeElement.value");
+    for (const [k, code, c] of [['r', 'KeyR', 'rouge'], ['w', 'KeyW', 'blanche'], ['b', 'KeyB', 'bleue'], ['®', 'KeyR', 'rouge']]) { await touche(k, code); voir(`Alt + ${k} : ${c}`, await ev(couleur) === c && (await ev(vues)).sort().join() === attendues(c) && await ev(`document.querySelector('[data-couleur-choix=${c}]').getAttribute('aria-pressed') === 'true' && document.querySelectorAll('#couleurs [aria-pressed=true]').length === 1`)); }
+    voir('champ de recherche inchangé par les raccourcis', await ev('document.activeElement.value') === saisie);
+    await aller(); voir('couleur retenue au retour', await ev(couleur) === 'rouge');
+    const google = await ev("[...document.querySelectorAll('.carte')].filter((c) => c.offsetWidth).flatMap((c) => [...c.querySelectorAll('a')]).filter((a) => /(^|\\.)(google|youtube|gmail)\\./.test(new URL(a.href).hostname)).map((a) => a.href)");
+    voir('page rouge sans Google', !google.length, google.join(' '));
+    const indice = () => ev("document.querySelector('#indice').textContent"); voir('page rouge : Entrée sans Google', /sur DuckDuckGo/.test(await indice()), await indice());
+    await ev("document.querySelector('[data-couleur-choix=blanche]').click()"); voir('page blanche : Entrée sur Google', /sur Google/.test(await indice()), await indice()); voir('page blanche avec Google', await ev("[...document.querySelectorAll('.carte')].some((c) => c.offsetWidth && c.querySelector('a[href^=\"https://www.google.com/\"]'))"));
+
+    // Une liste gardée avant les trois pages : rien de ce que la personne a changé ne se perd
+    const vieille = defaut.filter((c) => (c.p === 'bleue' || c.p === 'toutes') && c.id !== 'systemes' && c.id !== 'voyage').map(({ p: _, ...c }) => ({ ...c })); vieille[0].n = 'Mes IA'; vieille[1].l = vieille[1].l.slice(0, 2); vieille.splice(3, 0, { id: 'c-perso', n: 'Perso', o: 'accueil', z: 'haut', l: [{ u: 'https://exemple.fr/', t: 'Exemple', r: '' }] });
+    await poser({ 'fws-cartes': vieille }); const neuve = await garde('fws-cartes'), par = (id) => neuve.find((c) => c.id === id);
+    voir('ancienne liste : changements gardés', par(vieille[0].id).n === 'Mes IA' && par(vieille[1].id).l.length === 2 && par('c-perso')?.p === 'toutes' && !par('voyage') && neuve.filter((c) => vieille.some((x) => x.id === c.id)).map((c) => c.id).join() === vieille.map((c) => c.id).join());
+    voir('ancienne liste : pages ajoutées une fois', ['blanche', 'rouge'].every((c) => neuve.filter((x) => x.p === c).length === defaut.filter((x) => x.p === c).length) && !!par('systemes') && new Set(neuve.map((c) => c.id)).size === neuve.length);
+    await aller(); voir('ancienne liste : stable au second passage', JSON.stringify(await garde('fws-cartes')) === JSON.stringify(neuve));
+
+    // Contrastes : texte des cartes, titres, barre et champ, sur les deux bouts du fond
+    const contraste = `(() => { const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = (c, f = [255, 255, 255]) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = 'rgb(' + f + ')'; cv.fillRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const lum = (c) => { const [r, g, b] = c.map((x) => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; }, k = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+      const sonde = document.createElement('i'); document.body.append(sonde); const lire = (nom) => { sonde.style.color = ''; sonde.style.color = 'var(' + nom + ')'; return getComputedStyle(sonde).color; }, fonds = ['--fond', '--fond2'].map((x) => rgb(lire(x)));
+      const pire = [];
+      for (const e of document.querySelectorAll('h1, h2, #barre button, .carte a, .carte li, #q, footer *')) { if (!e.offsetWidth || ![...e.childNodes].some((x) => x.nodeType === 3 && x.data.trim())) continue;
+        const couches = []; let plein = false; for (let x = e; x && x !== document.body && !plein; x = x.parentElement) { const b = getComputedStyle(x).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)') { couches.unshift(b); plein = !/rgba|\\/ /.test(b); } }
+        const enHaut = !!e.closest('#barre'), st = getComputedStyle(e), seuil = parseFloat(st.fontSize) >= 24 ? 3 : 4.5; for (const f of enHaut ? fonds.slice(0, 1) : [fonds[0].map((x, i) => x + (fonds[1][i] - x) * Math.min(1, (e.getBoundingClientRect().bottom + scrollY) / document.documentElement.scrollHeight))]) { const fond = couches.reduce((a, b) => rgb(b, a), f), r = k(rgb(st.color, fond), fond); if (r < seuil) pire.push(e.tagName + (e.id ? '#' + e.id : '') + ' « ' + e.textContent.trim().slice(0, 14) + ' » ' + r.toFixed(2)); } }
+      const bord = Math.min(...fonds.map((f) => k(rgb(lire('--champ-bord'), f), f))); sonde.remove(); return { pire: [...new Set(pire)], bord: +bord.toFixed(2) }; })()`;
+    for (const t of ['light', 'dark']) { await theme(t); for (const style of ['bleu', 'nuit', 'clair']) for (const c of ['bleue', 'blanche', 'rouge']) {
+      await poser({ 'fws-reglages': { style, couleur: c } }); const r = await ev(contraste); voir(`contraste ${style} ${c} ${t}`, !r.pire.length, `${r.pire.slice(0, 4).join(' ; ')} (bord du champ ${r.bord})`); await photo(`${style}-${c}-${t}.png`);
+    } }
+    await theme('light');
+    for (const x of [320, 390, 768, 1024, 1280, 1366, 1920]) { await taille(x, 850); const trop = []; let barre; for (const c of ['bleue', 'blanche', 'rouge']) { await poser({ 'fws-reglages': { couleur: c } }); const d = await ev('document.documentElement.scrollWidth - document.documentElement.clientWidth'); if (d > 0) trop.push(c + ' ' + d); barre = await ev("Math.round(document.querySelector('#barre').getBoundingClientRect().height)"); if (x === 390 || x === 1366) await photo(`large-${x}-${c}.png`); } voir(`${x} px sans débordement`, !trop.length, `${trop.join(' ')} barre ${barre} px`); }
+
+    // Éditeur : une carte neuve naît sur la page ouverte, une carte existante peut en changer
+    await taille(1536, 900); await poser({ 'fws-reglages': { couleur: 'rouge' } }); await ev("(document.querySelector('.carte[data-id=actus-rouge] [data-agir=modifier]') || document.querySelector('.carte[data-id=actus-rouge] button')).click()"); await w(300);
+    const ouvert = await ev("document.querySelector('#editeur').open"); voir('éditeur ouvert, page rouge choisie', ouvert && await ev("document.querySelector('#ed-couleur').value === 'rouge'")); if (ouvert) await photo('editeur.png');
+    if (ouvert) { await ev("document.querySelector('#ed-couleur').value = 'toutes'; document.querySelector('#editeur form').requestSubmit()"); await w(300); voir('carte passée sur les trois pages', (await garde('fws-cartes'))?.find((c) => c.id === 'actus-rouge')?.p === 'toutes'); await touche('b', 'KeyB'); voir('elle apparaît sur la page bleue', (await ev(vues)).includes('actus-rouge')); }
+    voir('journal vide', !journal.length, [...new Set(journal)].slice(0, 4).join(' | '));
+  } finally { p.kill(); srv.close(); }
+})().then(() => { console.log(echecs ? `${echecs} échec(s)` : 'tout est bon'); process.exit(echecs ? 1 : 0); }, (e) => { console.error(e); process.exit(1); });

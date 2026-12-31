@@ -22,17 +22,27 @@ const FWS = (() => {
   const copie = (v) => JSON.parse(JSON.stringify(v));
 
   // ---------------------------------------------------------------- état
-  let perso = memoire.lire('fws-cartes', null);
-  let cartes = valides(perso) ? perso : copie(FWS_DEFAUT);
+  /** La liste de la personne, complétée si elle date d'avant les trois pages, sinon celle d'origine. */
+  function lireCartes() {
+    perso = memoire.lire('fws-cartes', null); if (!valides(perso)) { perso = null; return copie(FWS_DEFAUT); }
+    const avant = perso; perso = Commun.completer(perso, FWS_DEFAUT); if (!avant.every((c) => c.p)) memoire.ecrire('fws-cartes', perso);
+    return perso;
+  }
+  let perso, cartes = lireCartes();
   const reg = { ...Commun.REGLAGES, ...EXT?.reglages, ...Commun.lireReglages(memoire.lire('fws-reglages', {})) };
   const CONNUS = FWS_DEFAUT.flatMap((c) => c.l);
   const MOTEURS = { ...(EXT && { [NAV]: 'navigateur:{R}' }), Google: 'https://www.google.com/search?q={R}', 'Mode IA Google': 'https://www.google.com/search?udm=50&q={R}' };
   for (const n of Commun.MOTEURS) MOTEURS[n] = CONNUS.find((l) => l.t === n)?.r;
+  /** Pas de Google sur la page rouge : DuckDuckGo y prend sa place. Tout autre moteur choisi est gardé. */
+  const moteur = () => (reg.couleur === 'rouge' && /Google/.test(reg.moteur) ? 'DuckDuckGo' : reg.moteur);
   const ALIAS = { yt: 'YouTube', w: 'Wikipédia', m: 'Maps', im: 'Images', tr: 'Traduction', dl: 'DeepL', gm: 'Gmail', gd: 'Drive', gpt: 'ChatGPT', cl: 'Claude', px: 'Perplexity', dd: 'DuckDuckGo', br: 'Brave Search', x: 'X', bs: 'Bluesky', rd: 'Reddit', li: 'LinkedIn', fb: 'Facebook', ig: 'Instagram', dz: 'Deezer', sp: 'Spotify', sc: 'SoundCloud', az: 'Amazon', lbc: 'Leboncoin', vt: 'Vinted', osm: 'OpenStreetMap', gh: 'GitHub', so: 'Stack Overflow', mdn: 'MDN', npm: 'npm', lg: 'Légifrance', hn: 'Hacker News' };
 
   const q = $('#q'), zones = { haut: $('#haut'), bas: $('#bas') };
   const trouver = (id) => cartes.find((c) => c.id === id);
-  const tous = () => cartes.flatMap((c) => c.l);
+  const ici = (c) => c.p === 'toutes' || c.p === reg.couleur, visibles = () => cartes.filter(ici);
+  const nommer = (c) => (ici(c) ? c.n : `${c.n} (page ${c.p})`);
+  /** Tous les liens, ceux de la page ouverte d'abord, sans doublon. */
+  const tous = () => { const vus = new Set(); return [...visibles(), ...cartes.filter((c) => !ici(c))].flatMap((c) => c.l).filter((l) => !vus.has(l.u) && vus.add(l.u)); };
   const nouvelId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
   function dessiner() {
@@ -109,7 +119,7 @@ const FWS = (() => {
       if (l?.r) return { l, mots: m[2], url: remplir(l.r, m[2]), dit: `Entrée cherche « ${m[2]} » sur ${l.t}.` };
     }
     if (RE_ADRESSE.test(texte) && Extraire.adresse(texte)) { const u = Extraire.adresse(texte); return { url: u, direct: true, dit: `Entrée ouvre ${Rendu.site(u)}.` }; }
-    return { mots: texte, url: remplir(MOTEURS[reg.moteur] || MOTEURS.Google, texte), dit: `Entrée cherche ${reg.moteur === NAV ? 'avec le moteur du navigateur' : `sur ${reg.moteur}`}. Un clic sur un site y cherche votre texte.` };
+    return { mots: texte, url: remplir(MOTEURS[moteur()] || MOTEURS.Google, texte), dit: `Entrée cherche ${moteur() === NAV ? 'avec le moteur du navigateur' : `sur ${moteur()}`}. Un clic sur un site y cherche votre texte.` };
   }
   function partir(url) { if (url.startsWith('navigateur:')) EXT.chercher(decodeURIComponent(url.slice(11)), reg.ouvrir === 'toujours'); else if (reg.ouvrir === 'toujours') window.open(url, '_blank', 'noopener'); else location.assign(url); }
   function retenir(texte) {
@@ -217,10 +227,10 @@ const FWS = (() => {
   function deplacer(id, i, ou, garderFocus = true) {
     const c = trouver(id), l = c?.l[i]; if (!l) return null;
     let but = c, j = i; const n = c.l.length;
-    if (typeof ou === 'object') { but = trouver(ou.id); j = ou.i; if (but === c && j > i) j--; } else if (ou === 'premier') j = 0; else if (ou === 'dernier') j = n - 1; else if (ou === 'monter') j = Math.max(0, i - 1); else if (ou === 'descendre') j = Math.min(n - 1, i + 1); else { const ici = cartes.filter((x) => x.o === c.o).sort((a, b) => (a.z === b.z ? 0 : a.z === 'haut' ? -1 : 1)), k = ici.indexOf(c) + (ou === 'avant' ? -1 : 1); if (!ici[k]) return null; but = ici[k]; j = Math.min(i, but.l.length); }
+    if (typeof ou === 'object') { but = trouver(ou.id); j = ou.i; if (but === c && j > i) j--; } else if (ou === 'premier') j = 0; else if (ou === 'dernier') j = n - 1; else if (ou === 'monter') j = Math.max(0, i - 1); else if (ou === 'descendre') j = Math.min(n - 1, i + 1); else { const rang = visibles().filter((x) => x.o === c.o).sort((a, b) => (a.z === b.z ? 0 : a.z === 'haut' ? -1 : 1)), k = rang.indexOf(c) + (ou === 'avant' ? -1 : 1); if (!rang[k]) return null; but = rang[k]; j = Math.min(i, but.l.length); }
     if (but === c && j === i) return { id, i };
     j = Math.min(j, but === c ? n - 1 : but.l.length);
-    changer(but === c ? `${l.t} : place ${j + 1} sur ${n} dans ${c.n}.` : `${l.t} est maintenant dans ${but.n}.`, () => { c.l.splice(i, 1); but.l.splice(j, 0, l); });
+    changer(but === c ? `${l.t} : place ${j + 1} sur ${n} dans ${c.n}.` : `${l.t} est maintenant dans ${nommer(but)}.`, () => { c.l.splice(i, 1); but.l.splice(j, 0, l); });
     if (garderFocus) montrer(but.id, j);
     return { id: but.id, i: j };
   }
@@ -230,7 +240,7 @@ const FWS = (() => {
     const [id, i] = place(a), c = trouver(id), l = c.l[i]; vise = { id, i };
     const b = (agir, nom, icone, off) => `<button type="button" data-m="${agir}"${off ? ' disabled' : ''}><svg aria-hidden="true"><use href="#i-${icone}"/></svg>${nom}</button>`;
     menu.innerHTML = `<p>${esc(l.t)}</p>${b('premier', 'En premier', 'premier', !i)}${b('monter', 'Plus haut', 'monter', !i)}${b('descendre', 'Plus bas', 'descendre', i === c.l.length - 1)}${b('dernier', 'En dernier', 'dernier', i === c.l.length - 1)}`
-      + `<label for="m-carte">Vers une autre carte</label><select id="m-carte">${cartes.map((x) => `<option value="${esc(x.id)}"${x === c ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select>${b('supprimer', 'Supprimer le lien', 'oter')}`;
+      + `<label for="m-carte">Vers une autre carte</label><select id="m-carte">${[...visibles(), ...cartes.filter((x) => !ici(x))].map((x) => `<option value="${esc(x.id)}"${x === c ? ' selected' : ''}>${esc(nommer(x))}</option>`).join('')}</select>${b('supprimer', 'Supprimer le lien', 'oter')}`;
     for (const x of $$('.carte a.vise')) x.classList.remove('vise'); a.classList.add('vise');
     if (!menu.matches(':popover-open')) menu.showPopover();
     const r = a.getBoundingClientRect(), m = menu.getBoundingClientRect();
@@ -238,7 +248,7 @@ const FWS = (() => {
     menu.style.top = (r.bottom + m.height + 12 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - m.height - 6)) + 'px';
   }
   menu.addEventListener('toggle', (e) => { if (e.newState === 'closed') for (const x of $$('.carte a.vise')) x.classList.remove('vise'); });
-  function suite(p, agir) { if (!p) return; const a = montrer(p.id, p.i); if (a) { menuLien(a); ($(`[data-m="${agir}"]:not(:disabled)`, menu) || $('button:not(:disabled)', menu))?.focus(); } }
+  function suite(p, agir) { if (!p) return; const a = montrer(p.id, p.i); if (!a?.offsetParent) menu.hidePopover(); else { menuLien(a); ($(`[data-m="${agir}"]:not(:disabled)`, menu) || $('button:not(:disabled)', menu))?.focus(); } }
   menu.addEventListener('click', (e) => {
     const agir = e.target.closest('[data-m]')?.dataset.m; if (!agir || !vise) return; const { id, i } = vise;
     if (agir === 'supprimer') { const c = trouver(id), l = c.l[i]; menu.hidePopover(); changer(`${l.t} supprimé de ${c.n}.`, () => c.l.splice(i, 1)); montrer(id, Math.min(i, c.l.length - 1)); } else suite(deplacer(id, i, agir, false), agir);
@@ -322,17 +332,18 @@ const FWS = (() => {
     edR.checked = brouillon?.rech ?? false;
     const nouveau = !c && !edition.ajout;
     $('#ed-titre').textContent = edition.ajout ? 'Ajouter des liens' : nouveau ? 'Nouvelle carte' : `Modifier la carte ${c.n}`;
-    $('#ed-p-nom').hidden = edition.ajout; $('#ed-p-dest').hidden = !edition.ajout; $('#ed-p-page').hidden = edition.ajout;
+    $('#ed-p-nom').hidden = edition.ajout; $('#ed-p-dest').hidden = !edition.ajout; $('#ed-p-page').hidden = $('#ed-p-couleur').hidden = edition.ajout;
     $('#ed-nom').value = brouillon?.nom ?? c?.n ?? ''; $('#ed-page').value = brouillon?.page ?? (c ? `${c.o} ${c.z}` : `${reg.onglet} haut`);
+    $('#ed-couleur').value = brouillon?.couleur ?? c?.p ?? reg.couleur;
     $('[data-ed="supprimer"]').hidden = !c || edition.ajout; $('[data-ed="origine"]').hidden = !FWS_DEFAUT.some((x) => x.id === edition.id);
     edT.value = brouillon?.texte ?? (texte || Extraire.enTexte(edition.liens));
-    edition.depart = brouillon?.depart ?? $('#ed-nom').value + '\n' + $('#ed-page').value + '\n' + (texte ? '' : edT.value);
+    edition.depart = brouillon?.depart ?? $('#ed-nom').value + '\n' + $('#ed-page').value + $('#ed-couleur').value + '\n' + (texte ? '' : edT.value);
     ed.returnValue = ''; ed.showModal(); destinations(); apercu();
     if (nouveau) $('#ed-nom').focus(); else { edT.focus(); edT.setSelectionRange(edT.value.length, edT.value.length); edT.scrollTop = texte || edition.ajout ? edT.scrollHeight : 0; }
   }
   function destinations(dossiers = 0) {
     if (!edition.ajout) return; const s = $('#ed-dest'), garde = s.value;
-    s.innerHTML = (dossiers > 1 ? `<option value="+">Une carte par dossier trouvé (${dossiers})</option>` : '') + '<option value="">Une nouvelle carte</option>' + cartes.map((c) => `<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('');
+    s.innerHTML = (dossiers > 1 ? `<option value="+">Une carte par dossier trouvé (${dossiers})</option>` : '') + '<option value="">Une nouvelle carte</option>' + visibles().map((c) => `<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('');
     if ([...s.options].some((o) => o.value === garde)) s.value = garde; if (dossiers > 1 && !edition.dossiersVus) { edition.dossiersVus = true; s.value = '+'; }
   }
   function apercu() {
@@ -396,20 +407,20 @@ const FWS = (() => {
       if (dest === '+') liens.forEach((l) => { const g = l.g || 'Autres liens'; groupes.set(g, [...(groupes.get(g) || []), l]); }); else groupes.set(dest ? null : (liens.find((l) => l.g)?.g || 'Mes liens'), liens);
       let premier = null;
       changer(`${liens.length} lien${liens.length > 1 ? 's' : ''} enregistré${liens.length > 1 ? 's' : ''}.`, () => groupes.forEach((l, g) => {
-        let c = g === null ? trouver(dest) : cartes.find((x) => plat(x.n) === plat(g) && x.o === reg.onglet);
-        if (!c) { c = { id: nouvelId(), n: g.slice(0, 40), o: reg.onglet, z: 'bas', l: [] }; cartes.push(c); }
+        let c = g === null ? trouver(dest) : visibles().find((x) => plat(x.n) === plat(g) && x.o === reg.onglet);
+        if (!c) { c = { id: nouvelId(), n: g.slice(0, 40), o: reg.onglet, z: 'bas', p: reg.couleur, l: [] }; cartes.push(c); }
         fusion(c.l, l.map(({ u, t, r }) => ({ u, t, r }))); premier ??= c.id;
       }));
       $(`.carte[data-id="${CSS.escape(premier)}"]`)?.scrollIntoView({ block: 'nearest' });
     } else {
-      const c = trouver(edition.id), [o, z] = $('#ed-page').value.split(' '), n = $('#ed-nom').value.trim() || c?.n || 'Sans nom', l = liens.map(({ u, t, r }) => ({ u, t, r }));
-      changer(`Carte ${n} enregistrée.`, () => { if (c) Object.assign(c, { n, o, z, l }); else cartes.push({ id: nouvelId(), n, o, z, l }); });
+      const c = trouver(edition.id), [o, z] = $('#ed-page').value.split(' '), n = $('#ed-nom').value.trim() || c?.n || 'Sans nom', p = $('#ed-couleur').value, l = liens.map(({ u, t, r }) => ({ u, t, r }));
+      changer(`Carte ${nommer({ n, p })} enregistrée.`, () => { if (c) Object.assign(c, { n, o, z, p, l }); else cartes.push({ id: nouvelId(), n, o, z, p, l }); });
     }
   });
   ed.addEventListener('close', () => {
     const fait = ed.returnValue; ed.returnValue = ''; if (fait) return;
-    const ici = $('#ed-nom').value + '\n' + $('#ed-page').value + '\n' + edT.value; if (ici === edition.depart || (edition.ajout && !edT.value.trim())) return;
-    const b = { ...edition, nom: $('#ed-nom').value, page: $('#ed-page').value, texte: edT.value, rech: edR.checked };
+    const fin = $('#ed-nom').value + '\n' + $('#ed-page').value + $('#ed-couleur').value + '\n' + edT.value; if (fin === edition.depart || (edition.ajout && !edT.value.trim())) return;
+    const b = { ...edition, nom: $('#ed-nom').value, page: $('#ed-page').value, couleur: $('#ed-couleur').value, texte: edT.value, rech: edR.checked };
     avis('Changements non enregistrés.', 'Les reprendre', () => ouvrirEditeur({ id: b.id, brouillon: b }));
   });
 
@@ -434,10 +445,19 @@ const FWS = (() => {
     if (!MOTEURS[reg.moteur]) reg.moteur = EXT?.reglages.moteur || 'Google';
     window.FWSPoser(reg); masquer();
     $$('[data-style-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.styleChoix === reg.style)));
+    $$('[data-couleur-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.couleurChoix === reg.couleur)));
     $$('nav [data-onglet]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.onglet === reg.onglet)));
     if (!q.value) $('#indice').textContent = comprendre('').dit;
     document.dispatchEvent(new Event('fws-theme'));
   }
+  /** Bleue, blanche ou rouge : les trois jeux sont déjà dans la page, seul l'affichage change. */
+  function changerCouleur(c) { if (c === reg.couleur) return; if (menu.matches(':popover-open')) menu.hidePopover(); regler('couleur', c); }
+  $('#couleurs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) changerCouleur(b.dataset.couleurChoix); });
+  addEventListener('keydown', (e) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || document.querySelector('dialog[open]')) return;
+    const c = { b: 'bleue', w: 'blanche', r: 'rouge' }[/^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.slice(3).toLowerCase()]; // Mac : Option change la lettre
+    if (c) { e.preventDefault(); changerCouleur(c); }
+  });
   const ouvrirReglages = () => { if (!APERCU) location.assign('reglages.html'); };
   /** Demandes venues de la page des réglages : index.html?saisie#modifier=ia, #ajouter, #arrivee, #widgets=w0, #aide. */
   function consigne() {
@@ -450,7 +470,7 @@ const FWS = (() => {
     if (quoi === 'aide') ouvrirAide();
   }
 
-  const AIDE = [['/', 'Revenir au champ de recherche'], ['Flèches', 'Passer d\'un lien à l\'autre'], ['Une lettre', 'Sauter au lien suivant qui commence ainsi'], ['Alt + haut, bas', 'Monter ou descendre le lien'], ['Alt + Début, Fin', 'Le mettre en premier, en dernier'], ['Alt + gauche, droite', 'L\'envoyer dans la carte voisine'], ['Ctrl + Z', 'Annuler le dernier changement'], ['Ctrl + V', 'Coller des liens, n\'importe où dans la page'], ['Glisser', 'Déplacer un lien, ou en déposer un depuis un autre onglet']];
+  const AIDE = [['/', 'Revenir au champ de recherche'], ['Alt + B, W, R', 'Page bleue, blanche (« white »), rouge'], ['Flèches', 'Passer d\'un lien à l\'autre'], ['Une lettre', 'Sauter au lien suivant qui commence ainsi'], ['Alt + haut, bas', 'Monter ou descendre le lien'], ['Alt + Début, Fin', 'Le mettre en premier, en dernier'], ['Alt + gauche, droite', 'L\'envoyer dans la carte voisine'], ['Ctrl + Z', 'Annuler le dernier changement'], ['Ctrl + V', 'Coller des liens, n\'importe où dans la page'], ['Glisser', 'Déplacer un lien, ou en déposer un depuis un autre onglet']];
   function ouvrirAide() {
     $('#ai-liste').innerHTML = AIDE.map(([k, t]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(t)}</dd>`).join('');
     $('#ai-alias').innerHTML = Object.entries(ALIAS).map(([k, t]) => `<li><kbd>${k}</kbd> ${esc(t)}</li>`).join(''); $('#aide').showModal();
@@ -466,7 +486,7 @@ const FWS = (() => {
   // ---------------------------------------------------------------- heure, Foxy
   function heure() {
     const d = new Date(), t = $('#heure time'); t.dateTime = d.toISOString();
-    t.innerHTML = `<b>${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</b> ${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+    t.innerHTML = `<b>${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</b> <span>${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>`;
     setTimeout(heure, 60050 - (Date.now() % 60000));
   }
   function foxy() {
@@ -483,7 +503,7 @@ const FWS = (() => {
   delete html.dataset.attente;
   appliquer(); heure(); foxy(); consigne(); addEventListener('hashchange', consigne);
   addEventListener('storage', (e) => {
-    if (e.key === 'fws-cartes') { perso = memoire.lire('fws-cartes', null); cartes = valides(perso) ? perso : copie(FWS_DEFAUT); dessiner(); }
+    if (e.key === 'fws-cartes') { cartes = lireCartes(); dessiner(); }
     if (e.key === 'fws-reglages') { Object.assign(reg, Commun.REGLAGES, EXT?.reglages, Commun.lireReglages(memoire.lire('fws-reglages', {}))); appliquer(); }
   });
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
