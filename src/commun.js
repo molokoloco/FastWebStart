@@ -1,10 +1,10 @@
 /* commun.js : ce que la page de démarrage et la page des réglages partagent. construire.js le met devant app.js et reglages.js. */
 const Commun = (() => {
   'use strict';
-  const REGLAGES = { style: 'bleu', theme: 'auto', fond: '#14213d', police: 'systeme', taille: 'normale', air: 'normal', largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], onglet: 'accueil', couleur: 'bleue' };
+  const REGLAGES = { style: 'bleu', theme: 'auto', fond: '#14213d', police: 'systeme', taille: 'normale', air: 'normal', largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], couleur: 'bleue' };
   /** Ce qu'un style enregistré retient ; le reste (recherche, données) ne change pas quand on l'applique. */
   const APPARENCE = ['style', 'theme', 'fond', 'police', 'taille', 'air', 'largeur', 'heure', 'foxy'];
-  const CHOIX = { style: ['bleu', 'nuit', 'clair'], theme: ['auto', 'clair', 'sombre'], police: ['systeme', 'orbitron', 'montserrat', 'bebas', 'playfair', 'squada'], taille: ['petite', 'normale', 'grande', 'tres-grande'], air: ['serre', 'normal', 'large'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], onglet: ['accueil', 'code'], couleur: ['bleue', 'blanche', 'rouge'] };
+  const CHOIX = { style: ['bleu', 'nuit', 'clair'], theme: ['auto', 'clair', 'sombre'], police: ['systeme', 'orbitron', 'montserrat', 'bebas', 'playfair', 'squada'], taille: ['petite', 'normale', 'grande', 'tres-grande'], air: ['serre', 'normal', 'large'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], couleur: ['bleue', 'blanche', 'rouge'] };
   const NAV = 'Moteur du navigateur', MOTEURS = ['DuckDuckGo', 'Brave Search', 'Qwant', 'Ecosia', 'Startpage', 'Bing', 'Perplexity', 'ChatGPT'];
 
   /** Le style de départ a son fond sombre ; les autres gardent leurs couleurs. */
@@ -25,8 +25,10 @@ const Commun = (() => {
   /**
    * Une carte est sur une page (p : bleue, blanche, rouge) ou sur les trois (toutes). Une liste gardée avant ces pages n'a pas de p :
    * les cartes d'origine restent à leur page, celles de la personne valent partout, les cartes ajoutées depuis viennent à leur place.
+   * Les anciennes parties Accueil et Code (o) n'existent plus : toutes les cartes sont sur la même page.
    */
   function completer(v, defaut) {
+    v = v.map(({ o, ...c }) => c);
     if (v.some((c) => c.p)) return v.map((c) => (c.p ? c : { ...c, p: 'toutes' }));
     const r = v.map((c) => ({ ...c, p: defaut.find((x) => x.id === c.id)?.p || 'toutes' })), rang = (id) => r.findIndex((x) => x.id === id);
     defaut.forEach((c, i) => {

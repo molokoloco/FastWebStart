@@ -60,7 +60,7 @@
     $$('#miens .mini').forEach((m, i) => window.FWSPoser(v[i].r, m)); $('[data-agir="styles-exporter"]').hidden = !v.length;
   }
   function montrerCartes() {
-    const liste = (p) => cartes().filter((c) => (c.p || 'toutes') === p).sort((a, b) => (a.o === 'code') - (b.o === 'code')).map((c) => `<li><label class="coche"><input type="checkbox" data-carte="${esc(c.id)}"${reg.cachees.includes(c.id) ? '' : ' checked'}> ${esc(c.n)}${c.o === 'code' ? ' (partie Code)' : ''}</label><small>${c.l.length} lien${c.l.length > 1 ? 's' : ''}</small><button type="button" data-demande="modifier=${esc(c.id)}" aria-label="Modifier la carte ${esc(c.n)}${c.p && c.p !== 'toutes' ? `, page ${c.p}` : ''}">Modifier</button></li>`).join('');
+    const liste = (p) => cartes().filter((c) => (c.p || 'toutes') === p).map((c) => `<li><label class="coche"><input type="checkbox" data-carte="${esc(c.id)}"${reg.cachees.includes(c.id) ? '' : ' checked'}> ${esc(c.n)}</label><small>${c.l.length} lien${c.l.length > 1 ? 's' : ''}</small><button type="button" data-demande="modifier=${esc(c.id)}" aria-label="Modifier la carte ${esc(c.n)}${c.p && c.p !== 'toutes' ? `, page ${c.p}` : ''}">Modifier</button></li>`).join('');
     const garde = document.activeElement?.dataset?.carte;
     $('#cartes').innerHTML = [['bleue', 'Page bleue'], ['blanche', 'Page blanche'], ['rouge', 'Page rouge'], ['toutes', 'Sur les trois pages']].sort(([a], [b]) => (b === reg.couleur) - (a === reg.couleur)).map(([p, n]) => { const l = liste(p); return l && `<div><h3>${n}</h3><ul>${l}</ul></div>`; }).join('');
     if (garde) $(`[data-carte="${CSS.escape(garde)}"]`)?.focus();
@@ -93,7 +93,7 @@
   let fichierPour = null;
   const choisirFichier = (f) => { fichierPour = f; const x = $('#fichier'); x.value = ''; x.click(); };
   $('#fichier').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) fichierPour(await f.text()); });
-  const carteLue = (c) => ({ id: c.id, n: String(c.n), o: c.o === 'code' ? 'code' : 'accueil', z: c.z === 'bas' ? 'bas' : 'haut', ...(/^(bleue|blanche|rouge|toutes)$/.test(c.p) && { p: c.p }), l: c.l.filter((l) => Extraire.adresse(l.u)).map((l) => ({ u: Extraire.adresse(l.u), t: String(l.t), r: Extraire.adresse(l.r || '') })) });
+  const carteLue = (c) => ({ id: c.id, n: String(c.n), z: c.z === 'bas' ? 'bas' : 'haut', ...(/^(bleue|blanche|rouge|toutes)$/.test(c.p) && { p: c.p }), l: c.l.filter((l) => Extraire.adresse(l.u)).map((l) => ({ u: Extraire.adresse(l.u), t: String(l.t), r: Extraire.adresse(l.r || '') })) });
   const stylesLus = (v) => (Array.isArray(v) ? v : []).filter((s) => s && typeof s.n === 'string' && s.r).map((s) => ({ n: s.n.slice(0, 30), r: lireReglages(s.r, APPARENCE) }));
   function ajouterStyles(neufs) { const v = styles(); for (const s of neufs) { const i = v.findIndex((x) => x.n === s.n); if (i < 0) v.push(s); else v[i] = s; } memoire.ecrire('fws-styles', v); }
 

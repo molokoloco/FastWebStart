@@ -27,7 +27,7 @@ const FWS = (() => {
   /** La liste de la personne, complétée si elle date d'avant les trois pages, sinon celle d'origine. */
   function lireCartes() {
     perso = memoire.lire('fws-cartes', null); if (!valides(perso)) { perso = null; return copie(FWS_DEFAUT); }
-    const avant = perso; perso = Commun.completer(perso, FWS_DEFAUT); if (!avant.every((c) => c.p)) memoire.ecrire('fws-cartes', perso);
+    const avant = perso; perso = Commun.completer(perso, FWS_DEFAUT); if (!avant.every((c) => c.p && !c.o)) memoire.ecrire('fws-cartes', perso);
     return perso;
   }
   let perso, cartes = lireCartes();
@@ -236,7 +236,7 @@ const FWS = (() => {
   function deplacer(id, i, ou, garderFocus = true) {
     const c = trouver(id), l = c?.l[i]; if (!l) return null;
     let but = c, j = i; const n = c.l.length;
-    if (typeof ou === 'object') { but = trouver(ou.id); j = ou.i; if (but === c && j > i) j--; } else if (ou === 'premier') j = 0; else if (ou === 'dernier') j = n - 1; else if (ou === 'monter') j = Math.max(0, i - 1); else if (ou === 'descendre') j = Math.min(n - 1, i + 1); else { const rang = visibles().filter((x) => x.o === c.o).sort((a, b) => (a.z === b.z ? 0 : a.z === 'haut' ? -1 : 1)), k = rang.indexOf(c) + (ou === 'avant' ? -1 : 1); if (!rang[k]) return null; but = rang[k]; j = Math.min(i, but.l.length); }
+    if (typeof ou === 'object') { but = trouver(ou.id); j = ou.i; if (but === c && j > i) j--; } else if (ou === 'premier') j = 0; else if (ou === 'dernier') j = n - 1; else if (ou === 'monter') j = Math.max(0, i - 1); else if (ou === 'descendre') j = Math.min(n - 1, i + 1); else { const rang = visibles().sort((a, b) => (a.z === b.z ? 0 : a.z === 'haut' ? -1 : 1)), k = rang.indexOf(c) + (ou === 'avant' ? -1 : 1); if (!rang[k]) return null; but = rang[k]; j = Math.min(i, but.l.length); }
     if (but === c && j === i) return { id, i };
     j = Math.min(j, but === c ? n - 1 : but.l.length);
     changer(but === c ? `${l.t} : place ${j + 1} sur ${n} dans ${c.n}.` : `${l.t} est maintenant dans ${nommer(but)}.`, () => { c.l.splice(i, 1); but.l.splice(j, 0, l); });
@@ -342,7 +342,7 @@ const FWS = (() => {
     const nouveau = !c && !edition.ajout;
     $('#ed-titre').textContent = edition.ajout ? 'Ajouter des liens' : nouveau ? 'Nouvelle carte' : `Modifier la carte ${c.n}`;
     $('#ed-p-nom').hidden = edition.ajout; $('#ed-p-dest').hidden = !edition.ajout; $('#ed-p-page').hidden = $('#ed-p-couleur').hidden = edition.ajout;
-    $('#ed-nom').value = brouillon?.nom ?? c?.n ?? ''; $('#ed-page').value = brouillon?.page ?? (c ? `${c.o} ${c.z}` : `${reg.onglet} haut`);
+    $('#ed-nom').value = brouillon?.nom ?? c?.n ?? ''; $('#ed-page').value = brouillon?.page ?? c?.z ?? 'haut';
     $('#ed-couleur').value = brouillon?.couleur ?? c?.p ?? reg.couleur;
     $('[data-ed="supprimer"]').hidden = !c || edition.ajout; $('[data-ed="origine"]').hidden = !FWS_DEFAUT.some((x) => x.id === edition.id);
     edT.value = brouillon?.texte ?? (texte || Extraire.enTexte(edition.liens));
@@ -416,14 +416,14 @@ const FWS = (() => {
       if (dest === '+') liens.forEach((l) => { const g = l.g || 'Autres liens'; groupes.set(g, [...(groupes.get(g) || []), l]); }); else groupes.set(dest ? null : (liens.find((l) => l.g)?.g || 'Mes liens'), liens);
       let premier = null;
       changer(`${liens.length} lien${liens.length > 1 ? 's' : ''} enregistré${liens.length > 1 ? 's' : ''}.`, () => groupes.forEach((l, g) => {
-        let c = g === null ? trouver(dest) : visibles().find((x) => plat(x.n) === plat(g) && x.o === reg.onglet);
-        if (!c) { c = { id: nouvelId(), n: g.slice(0, 40), o: reg.onglet, z: 'bas', p: reg.couleur, l: [] }; cartes.push(c); }
+        let c = g === null ? trouver(dest) : visibles().find((x) => plat(x.n) === plat(g));
+        if (!c) { c = { id: nouvelId(), n: g.slice(0, 40), z: 'bas', p: reg.couleur, l: [] }; cartes.push(c); }
         fusion(c.l, l.map(({ u, t, r }) => ({ u, t, r }))); premier ??= c.id;
       }));
       $(`.carte[data-id="${CSS.escape(premier)}"]`)?.scrollIntoView({ block: 'nearest' });
     } else {
-      const c = trouver(edition.id), [o, z] = $('#ed-page').value.split(' '), n = $('#ed-nom').value.trim() || c?.n || 'Sans nom', p = $('#ed-couleur').value, l = liens.map(({ u, t, r }) => ({ u, t, r }));
-      changer(`Carte ${nommer({ n, p })} enregistrée.`, () => { if (c) Object.assign(c, { n, o, z, p, l }); else cartes.push({ id: nouvelId(), n, o, z, p, l }); });
+      const c = trouver(edition.id), z = $('#ed-page').value, n = $('#ed-nom').value.trim() || c?.n || 'Sans nom', p = $('#ed-couleur').value, l = liens.map(({ u, t, r }) => ({ u, t, r }));
+      changer(`Carte ${nommer({ n, p })} enregistrée.`, () => { if (c) Object.assign(c, { n, z, p, l }); else cartes.push({ id: nouvelId(), n, z, p, l }); });
     }
   });
   ed.addEventListener('close', () => {
@@ -441,7 +441,7 @@ const FWS = (() => {
     if (e.target === q) vider(); ouvrirEditeur({ ajout: true }); inserer(r);
   });
 
-  // ---------------------------------------------------------------- réglages, fichiers, onglets
+  // ---------------------------------------------------------------- réglages, fichiers
   let fichierPour = null;
   function choisirFichier(f) { fichierPour = f; const x = $('#fichier'); x.value = ''; x.click(); }
   $('#fichier').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) fichierPour(await f.text(), f.name); });
@@ -455,7 +455,6 @@ const FWS = (() => {
     window.FWSPoser(reg); masquer(); marquer(); // les sites allumés sont ceux de la page affichée
     $$('[data-style-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.styleChoix === reg.style)));
     $$('[data-couleur-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.couleurChoix === reg.couleur)));
-    $$('nav [data-onglet]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.onglet === reg.onglet)));
     if (!q.value) $('#indice').textContent = comprendre('').dit;
     document.dispatchEvent(new Event('fws-theme'));
   }
@@ -498,7 +497,7 @@ const FWS = (() => {
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.onglet) regler('onglet', b.dataset.onglet); else if (b.dataset.styleChoix) { reg.fond = Commun.fondDe(b.dataset.styleChoix); regler('style', b.dataset.styleChoix); } else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = `${reg.onglet} ${b.parentNode.id}`; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, guide: () => { $('#aide').close(); guide(); }, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
+    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.styleChoix) { reg.fond = Commun.fondDe(b.dataset.styleChoix); regler('style', b.dataset.styleChoix); } else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = b.parentNode.id; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, guide: () => { $('#aide').close(); guide(); }, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
   });
   // Clic à côté d'une fenêtre : elle se ferme (l'éditeur propose de reprendre ce qui n'était pas enregistré)
   for (const d of $$('dialog')) { let hors = false; const dehors = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }; d.addEventListener('pointerdown', (e) => { hors = dehors(e); }); d.addEventListener('pointerup', (e) => { if (hors && dehors(e)) d.close(); }); }

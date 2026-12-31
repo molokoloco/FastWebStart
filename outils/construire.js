@@ -8,15 +8,15 @@ const RACINE = path.join(__dirname, '..'), SRC = path.join(RACINE, 'src'), SITE 
 const lire = (f) => fs.readFileSync(path.join(SRC, f), 'utf8').replace(/\r\n/g, '\n');
 const Extraire = require(path.join(SRC, 'extraire.js')), Rendu = require(path.join(SRC, 'rendu.js'));
 
-// liens.txt → cartes. « # Nom [accueil haut rouge] » ouvre une carte, sans couleur elle est sur les trois pages.
+// liens.txt → cartes. « # Nom [haut rouge] » ouvre une carte, sans couleur elle est sur les trois pages.
 // « = Gmail, Drive » reprend des liens écrits ailleurs dans le fichier ; le reste est lu comme dans l'éditeur.
 const cartes = [];
 for (const bloc of lire('liens.txt').split(/^(?=# )/m).filter((b) => b.startsWith('# '))) {
-  const [tete, ...corps] = bloc.split('\n'), m = /^# (.+?) \[(accueil|code) (haut|bas)(?: (bleue|blanche|rouge))?\]\s*$/.exec(tete);
+  const [tete, ...corps] = bloc.split('\n'), m = /^# (.+?) \[(haut|bas)(?: (bleue|blanche|rouge))?\]\s*$/.exec(tete);
   if (!m) throw new Error('Titre de carte illisible : ' + tete);
-  const p = m[4] || 'toutes', id = m[1].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + (/^(blanche|rouge)$/.test(p) ? '-' + p : '');
+  const p = m[3] || 'toutes', id = m[1].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + (/^(blanche|rouge)$/.test(p) ? '-' + p : '');
   if (cartes.some((c) => c.id === id)) throw new Error('Carte en double : ' + id);
-  cartes.push({ id, n: m[1], o: m[2], z: m[3], p, l: corps.join('\n').split(/^(=.*)$/m).flatMap((x) => (x[0] === '=' ? x.slice(1).split(',').map((t) => t.trim()) : Extraire.lire(x).liens.map(({ u, t, r }) => ({ u, t, r })))) });
+  cartes.push({ id, n: m[1], z: m[2], p, l: corps.join('\n').split(/^(=.*)$/m).flatMap((x) => (x[0] === '=' ? x.slice(1).split(',').map((t) => t.trim()) : Extraire.lire(x).liens.map(({ u, t, r }) => ({ u, t, r })))) });
 }
 const ecrits = cartes.flatMap((c) => c.l).filter((l) => l.u);
 for (const c of cartes) c.l = c.l.map((l) => { const x = l.u ? l : ecrits.find((e) => e.t === l); if (!x) throw new Error(`${c.n} : lien inconnu « ${l} »`); return x; });

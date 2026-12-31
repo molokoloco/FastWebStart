@@ -20,7 +20,7 @@
   const cle = Extraire.cle(u), contient = (c) => c.l.some((l) => Extraire.cle(l.u) === cle), liste = cartes().sort((a, b) => ici(b) - ici(a)); // les cartes de la page du moment d'abord
   $('#titre').value = (onglet.title || '').replace(/^\(\d+\)\s*/, '').trim() || Extraire.nomDeDomaine(u); $('#site').textContent = Rendu.site(u);
   const groupe = (titre, f) => { const l = liste.filter(f); return l.length ? `<optgroup label="${titre}">${l.map((c) => `<option value="${Rendu.esc(c.id)}">${Rendu.esc(c.n)}</option>`).join('')}</optgroup>` : ''; };
-  $('#carte').innerHTML = `<option value="">Une nouvelle carte</option>` + groupe('Accueil', (c) => ici(c) && c.o === 'accueil') + groupe('Code', (c) => ici(c) && c.o === 'code') + ['bleue', 'blanche', 'rouge'].filter((p) => p !== page).map((p) => groupe(`Page ${p}`, (c) => c.p === p)).join('');
+  $('#carte').innerHTML = `<option value="">Une nouvelle carte</option>` + groupe(`Page ${page}`, ici) + ['bleue', 'blanche', 'rouge'].filter((p) => p !== page).map((p) => groupe(`Page ${p}`, (c) => c.p === p)).join('');
   // Proposée d'abord : la dernière carte choisie, sinon une carte qui a déjà ce site, sinon une nouvelle
   const derniere = liste.find((c) => c.id === lire('fws-ajout')) || liste.find((c) => c.l.some((l) => Extraire.hote(l.u) === Extraire.hote(u)));
   $('#carte').value = derniere?.id ?? ''; $('#nom').value = 'Mes liens';
@@ -40,7 +40,7 @@
     e.preventDefault();
     const avant = localStorage.getItem('fws-cartes'), v = cartes(), nom = $('#nom').value.trim() || 'Mes liens';
     let c = v.find((x) => x.id === $('#carte').value) || (!$('#carte').value && v.find((x) => ici(x) && plat(x.n) === plat(nom)));
-    if (!c) { c = { id: 'c' + Date.now().toString(36), n: nom, o: 'accueil', z: 'bas', p: page, l: [] }; v.push(c); }
+    if (!c) { c = { id: 'c' + Date.now().toString(36), n: nom, z: 'bas', p: page, l: [] }; v.push(c); }
     if (contient(c)) { $('#deja').textContent = `Cette page est déjà dans ${nommer(c)}.`; return; }
     const [lien] = Extraire.completer([{ u, t: $('#titre').value.trim() }], FWS_DEFAUT.flatMap((x) => x.l)); c.l.push(lien);
     try { localStorage.setItem('fws-cartes', JSON.stringify(v)); localStorage.setItem('fws-ajout', JSON.stringify(c.id)); } catch { dire('Enregistrement impossible : le stockage du navigateur est plein ou bloqué.'); return; }

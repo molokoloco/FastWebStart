@@ -2,7 +2,6 @@
 window.FWSPoser = (r, h = document.documentElement) => {
   const d = h.dataset;
   if (r.style) d.style = r.style;
-  if (r.onglet) d.onglet = r.onglet;
   if (r.couleur) d.couleur = r.couleur;
   if (r.police && r.police !== 'systeme') d.police = r.police; else delete d.police;
   if (r.theme && r.theme !== 'auto') d.theme = r.theme; else delete d.theme;

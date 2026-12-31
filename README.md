@@ -31,7 +31,7 @@ node outils/tester-couleurs.js <dossier de travail>   # teste les pages bleue, b
 python -m http.server 8811 --directory site
 ```
 
-- `src/liens.txt` : les cartes livrées avec la page. `# Nom [accueil haut rouge]` ouvre une carte de la page rouge, sans couleur elle est sur les trois ; `= Gmail, Drive` reprend des liens déjà écrits ailleurs.
+- `src/liens.txt` : les cartes livrées avec la page. `# Nom [haut rouge]` ouvre une carte de la page rouge, sans couleur elle est sur les trois ; `= Gmail, Drive` reprend des liens déjà écrits ailleurs.
 - `src/commun.js` : les réglages de départ (fond, police, widgets).
 - `src/guide.js` : le guide de prise en main.
 - `outils/polices.py` : prépare les polices des liens, `src/polices/liens-*.woff2`, d'après Flat Clock 3D. Une police n'est lue que si elle est choisie.

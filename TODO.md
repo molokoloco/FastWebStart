@@ -23,5 +23,7 @@ Extension en français seulement pour commencer. Accord de Julien avant chaque m
 
 - [x] **Pages bleue, blanche et rouge** (31/12) : 51 cartes, bascule en haut, `Alt` + `B`, `W`, `R`. Sur la rouge, pas de Google,
   Entrée cherche avec DuckDuckGo si le moteur réglé est Google.
+- [x] **Un seul accueil** (31/12) : plus de parties Accueil et Code, la page est bleue, blanche ou rouge ; toutes les cartes y sont.
+- [x] **Noms des sites** (31/12) : capitales pour les sigles seulement (SNCF, EFF) ; un sigle long qui se lit comme un mot n'en garde qu'une (Chatons, Gimp).
 - [x] **Médias alternatifs** (31/12) : 33 choisis par Julien, en deux cartes rouges, « Actus » et « Enquêtes et revues ».
 - [ ] Jitsi Meet (`meet.jit.si`) en erreur 400 le 31/12 : la page rouge mène à `jitsi.org`, à réessayer en janvier.

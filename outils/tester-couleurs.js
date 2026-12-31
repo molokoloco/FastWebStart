@@ -33,7 +33,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const garde = (k) => ev(`JSON.parse(localStorage.getItem('${k}'))`);
 
     await taille(1536, 900); voir('page affichée', await aller()); await poser({});
-    const defaut = await ev('FWS_DEFAUT'), attendues = (c) => defaut.filter((x) => x.o === 'accueil' && (x.p === c || x.p === 'toutes')).map((x) => x.id).sort().join();
+    const defaut = await ev('FWS_DEFAUT'), attendues = (c) => defaut.filter((x) => x.p === c || x.p === 'toutes').map((x) => x.id).sort().join();
     voir('première ouverture : bleue', await ev(couleur) === 'bleue' && (await ev(vues)).sort().join() === attendues('bleue'));
     await ev("document.querySelector('#q')?.focus()"); const saisie = await ev("document.activeElement.value");
     for (const [k, code, c] of [['r', 'KeyR', 'rouge'], ['w', 'KeyW', 'blanche'], ['b', 'KeyB', 'bleue'], ['®', 'KeyR', 'rouge']]) { await touche(k, code); voir(`Alt + ${k} : ${c}`, await ev(couleur) === c && (await ev(vues)).sort().join() === attendues(c) && await ev(`document.querySelector('[data-couleur-choix=${c}]').getAttribute('aria-pressed') === 'true' && document.querySelectorAll('#couleurs [aria-pressed=true]').length === 1`)); }
@@ -44,10 +44,12 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const indice = () => ev("document.querySelector('#indice').textContent"); voir('page rouge : Entrée sans Google', /sur DuckDuckGo/.test(await indice()), await indice());
     await ev("document.querySelector('[data-couleur-choix=blanche]').click()"); voir('page blanche : Entrée sur Google', /sur Google/.test(await indice()), await indice()); voir('page blanche avec Google', await ev("[...document.querySelectorAll('.carte')].some((c) => c.offsetWidth && c.querySelector('a[href^=\"https://www.google.com/\"]'))"));
 
+    voir('un seul accueil, sans Accueil ni Code', await ev("!document.querySelector('nav, [data-onglet], .carte[data-o]')"));
     // Une liste gardée avant les trois pages : rien de ce que la personne a changé ne se perd
-    const vieille = defaut.filter((c) => (c.p === 'bleue' || c.p === 'toutes') && c.id !== 'systemes' && c.id !== 'voyage').map(({ p: _, ...c }) => ({ ...c })); vieille[0].n = 'Mes IA'; vieille[1].l = vieille[1].l.slice(0, 2); vieille.splice(3, 0, { id: 'c-perso', n: 'Perso', o: 'accueil', z: 'haut', l: [{ u: 'https://exemple.fr/', t: 'Exemple', r: '' }] });
+    const vieille = defaut.filter((c) => (c.p === 'bleue' || c.p === 'toutes') && c.id !== 'systemes' && c.id !== 'voyage').map(({ p: _, ...c }) => ({ ...c, ...(/^(doc-web|code-et-entraide)$/.test(c.id) ? { o: 'code' } : { o: 'accueil' }) })); vieille[0].n = 'Mes IA'; vieille[1].l = vieille[1].l.slice(0, 2); vieille.splice(3, 0, { id: 'c-perso', n: 'Perso', o: 'accueil', z: 'haut', l: [{ u: 'https://exemple.fr/', t: 'Exemple', r: '' }] });
     await poser({ 'fws-cartes': vieille }); const neuve = await garde('fws-cartes'), par = (id) => neuve.find((c) => c.id === id);
     voir('ancienne liste : changements gardés', par(vieille[0].id).n === 'Mes IA' && par(vieille[1].id).l.length === 2 && par('c-perso')?.p === 'toutes' && !par('voyage') && neuve.filter((c) => vieille.some((x) => x.id === c.id)).map((c) => c.id).join() === vieille.map((c) => c.id).join());
+    voir('ancienne liste : cartes de la partie Code sur la page', ['doc-web', 'code-et-entraide'].every((id) => par(id)?.z === 'haut') && neuve.every((c) => !('o' in c)) && (await ev(vues)).includes('code-et-entraide'));
     voir('ancienne liste : pages ajoutées une fois', ['blanche', 'rouge'].every((c) => neuve.filter((x) => x.p === c).length === defaut.filter((x) => x.p === c).length) && !!par('systemes') && new Set(neuve.map((c) => c.id)).size === neuve.length);
     await aller(); voir('ancienne liste : stable au second passage', JSON.stringify(await garde('fws-cartes')) === JSON.stringify(neuve));
 

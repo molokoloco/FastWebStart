@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-style="bleu" data-onglet="accueil" data-couleur="bleue">
+<html lang="fr" data-style="bleu" data-couleur="bleue">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://fr.wikipedia.org; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action https:">
@@ -31,7 +31,6 @@
 <path class="f3" d="m34.500 40 3.200.4-1.700 1.600ZM34 46c1-2 3-2 4-1"/></svg></div>
 <h1>Fast Web Start</h1>
 <div id="couleurs" role="group" aria-label="Choix des liens"><button type="button" data-couleur-choix="bleue" aria-pressed="true" title="Page bleue, la plus officielle (Alt + B)">Bleue</button><button type="button" data-couleur-choix="blanche" aria-pressed="false" title="Page blanche, un peu des deux (Alt + W)">Blanche</button><button type="button" data-couleur-choix="rouge" aria-pressed="false" title="Page rouge, l'alternative (Alt + R)">Rouge</button></div>
-<nav aria-label="Pages"><button type="button" data-onglet="accueil" aria-pressed="true">Accueil</button><button type="button" data-onglet="code" aria-pressed="false">Code</button></nav>
 <div id="outils"><button type="button" data-agir="ajouter">Ajouter des liens</button><button type="button" data-agir="organiser" aria-pressed="false">Organiser</button><button type="button" data-agir="widgets">Widgets</button><button type="button" data-agir="reglages">Réglages</button></div>
 <div id="styles" role="group" aria-label="Style de la page"><button type="button" data-style-choix="bleu" aria-pressed="true">2011</button><button type="button" data-style-choix="nuit" aria-pressed="false">Nuit</button><button type="button" data-style-choix="clair" aria-pressed="false">Répertoire</button></div>
 <p id="heure"><time></time></p>
@@ -65,7 +64,7 @@
 <div class="d-tete"><h1 id="ed-titre">Modifier la carte</h1><button type="button" class="fermer" data-fermer title="Fermer" aria-label="Fermer"><svg><use href="#i-oter"/></svg></button></div>
 <div class="d-champs"><p id="ed-p-nom"><label for="ed-nom">Nom de la carte</label><input id="ed-nom" type="text" maxlength="40" autocomplete="off"></p>
 <p id="ed-p-dest"><label for="ed-dest">Ranger les liens dans</label><select id="ed-dest"></select></p>
-<p id="ed-p-page"><label for="ed-page">Emplacement</label><select id="ed-page"><option value="accueil haut">Accueil, première partie</option><option value="accueil bas">Accueil, deuxième partie</option><option value="code haut">Code, première partie</option><option value="code bas">Code, deuxième partie</option></select></p>
+<p id="ed-p-page"><label for="ed-page">Emplacement</label><select id="ed-page"><option value="haut">En haut</option><option value="bas">En bas</option></select></p>
 <p id="ed-p-couleur"><label for="ed-couleur">Page</label><select id="ed-couleur"><option value="bleue">Bleue</option><option value="blanche">Blanche</option><option value="rouge">Rouge</option><option value="toutes">Les trois</option></select></p></div>
 <div class="ed-corps"><div class="ed-gauche"><label for="ed-texte">Une adresse et son titre par ligne</label>
 <textarea id="ed-texte" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="ed-aide" placeholder="https://exemple.fr Mon site"></textarea>
