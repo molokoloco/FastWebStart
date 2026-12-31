@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr" data-style="bleu" data-onglet="accueil">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://fr.wikipedia.org; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action https:">
+<title>Fast Web Start, la page de démarrage</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Une page de démarrage qui s'affiche en quelques millisecondes : un champ, 170 sites, et vos propres liens en un collage.">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="manifest" href="manifeste.webmanifest">
+<script src="init.js"></script>
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="cache"><defs>
+<symbol id="i-premier" viewBox="0 0 16 16"><path d="M3 2.5h10M8 14V5.5M4 9l4-4 4 4"/></symbol>
+<symbol id="i-monter" viewBox="0 0 16 16"><path d="M8 13.5v-11M3.5 7 8 2.5 12.5 7"/></symbol>
+<symbol id="i-descendre" viewBox="0 0 16 16"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9"/></symbol>
+<symbol id="i-dernier" viewBox="0 0 16 16"><path d="M3 13.5h10M8 2v8.500M4 7l4 4 4-4"/></symbol>
+<symbol id="i-oter" viewBox="0 0 16 16"><path d="m3.500 3.500 9 9m0-9-9 9"/></symbol>
+<symbol id="i-prise" viewBox="0 0 16 16"><path d="M6 3.500v.01M10 3.500v.01M6 8v.01M10 8v.01M6 12.500v.01M10 12.500v.01"/></symbol>
+</defs></svg>
+
+<header id="barre">
+<div id="foxy" aria-hidden="true"><svg viewBox="-70 0 240 135" width="240" height="135"><defs><clipPath id="tete"><path d="M31 35C40 33 55 34 63 42c7 8 8 18 7 32l-8-4c-10 5-17 5-22 3C28 66 22 57 23 49c0-7 4-13 8-14Z"/></clipPath></defs>
+<g class="f1"><path d="M39 72c-1 8-2 16 3 18l8 0c6-3 5-10 3-16Z"/><path d="M40 90h5v9a2.500 2.500 0 0 1-5 0Zm10 0h4l1 9a2 2 0 0 1-4 1Z"/><path d="M46 88c0 12-1 22 6 30 5 6 11 7 13 2 2-5-5-7-9-11-5-6-6-13-7-21Z"/><path d="M38 26h7v10h-7Zm10 0h7v11h-7Z"/><path d="M31 35C40 33 55 34 63 42c7 8 8 18 7 32l-8-4c-10 5-17 5-22 3C28 66 22 57 23 49c0-7 4-13 8-14Z"/></g>
+<g clip-path="url(#tete)"><path class="f2" d="m61 71 8-9 0 13Z"/><ellipse class="f2" cx="53.500" cy="51" rx="12.500" ry="11.500"/><ellipse class="f2" cx="24" cy="44" rx="8" ry="8"/><g class="pupilles"><circle class="f3" cx="54" cy="50" r="7"/><circle class="f3" cx="24" cy="43" r="4.500"/><circle class="f4" cx="58.500" cy="47" r="2.800"/></g></g>
+<path class="f3" d="m34.500 40 3.200.4-1.700 1.600ZM34 46c1-2 3-2 4-1"/></svg></div>
+<h1>Fast Web Start</h1>
+<nav aria-label="Pages"><button type="button" data-onglet="accueil" aria-pressed="true">Accueil</button><button type="button" data-onglet="code" aria-pressed="false">Code</button></nav>
+<p id="heure"><time></time></p>
+<div id="outils"><button type="button" data-agir="ajouter">Ajouter des liens</button><button type="button" data-agir="organiser" aria-pressed="false">Organiser</button><button type="button" data-agir="widgets">Widgets</button><button type="button" data-agir="preferences">Préférences</button></div>
+<div id="styles" role="group" aria-label="Style de la page"><button type="button" data-style-choix="bleu" aria-pressed="true">Bleu 2011</button><button type="button" data-style-choix="nuit" aria-pressed="false">Nuit</button><button type="button" data-style-choix="clair" aria-pressed="false">Répertoire</button></div>
+</header>
+
+<div class="bord" id="bord-haut"></div>
+<div class="bord" id="bord-gauche"></div>
+<main id="page">
+<form id="chercher" action="https://www.google.com/search" role="search">
+<div id="cadre"><label class="cache" for="q">Chercher sur le web ou dans un site</label>
+<input id="q" name="q" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus placeholder="Que cherchez-vous ?" role="combobox" aria-expanded="false" aria-controls="propositions" aria-autocomplete="list" aria-describedby="indice">
+<button type="button" id="vider" title="Vider le champ" aria-label="Vider le champ" hidden><svg><use href="#i-oter"/></svg></button>
+<button type="submit" id="ok">Chercher</button>
+<ul id="propositions" role="listbox" aria-label="Propositions" hidden></ul></div>
+<div id="sous"><p id="indice">Entrée cherche sur Google. Un clic sur un site y cherche votre texte.</p><button type="button" id="avancee" popovertarget="operateurs">Recherche avancée</button></div>
+</form>
+<div class="zone" id="haut"><!--HAUT--></div>
+<div class="zone" id="bas"><!--BAS--></div>
+</main>
+<div class="bord" id="bord-droite"></div>
+<div class="bord" id="bord-bas"></div>
+
+<footer id="pied"><p>Fast Web Start, par <a href="https://julienweb.fr/" title="JulienWeb : ouvre le site de l'auteur">JulienWeb</a>, depuis 2011. <a href="https://github.com/molokoloco/FastWebStart" title="Code source : ouvre le dépôt sur GitHub">Code source</a></p><button type="button" data-agir="aide">Raccourcis et aide</button></footer>
+
+<div id="operateurs" popover><h2>Recherche avancée</h2><ul></ul></div>
+<div id="menu" popover role="group" aria-label="Déplacer le lien"></div>
+<div id="repere" hidden></div>
+<div id="avis" role="status"></div>
+
+<dialog id="editeur" aria-labelledby="ed-titre"><form method="dialog">
+<div class="d-tete"><h1 id="ed-titre">Modifier la carte</h1><button type="button" class="fermer" data-fermer title="Fermer" aria-label="Fermer"><svg><use href="#i-oter"/></svg></button></div>
+<div class="d-champs"><p id="ed-p-nom"><label for="ed-nom">Nom de la carte</label><input id="ed-nom" type="text" maxlength="40" autocomplete="off"></p>
+<p id="ed-p-dest"><label for="ed-dest">Ranger les liens dans</label><select id="ed-dest"></select></p>
+<p id="ed-p-page"><label for="ed-page">Emplacement</label><select id="ed-page"><option value="accueil haut">Accueil, première partie</option><option value="accueil bas">Accueil, deuxième partie</option><option value="code haut">Code, première partie</option><option value="code bas">Code, deuxième partie</option></select></p></div>
+<div class="ed-corps"><div class="ed-gauche"><label for="ed-texte">Une adresse et son titre par ligne</label>
+<textarea id="ed-texte" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="ed-aide" placeholder="https://exemple.fr Mon site"></textarea>
+<p id="ed-aide">Collez ce que vous voulez : une page web, des marque-pages, du JSON, du XML, du Markdown, un tableau, un mail. Les liens et leurs titres sont retrouvés. Un fichier se dépose ici aussi.</p>
+<p class="ed-options"><label class="coche"><input type="checkbox" id="ed-rech"> Montrer les adresses de recherche</label><button type="button" class="lien" data-ed="fichier">Ouvrir un fichier</button></p></div>
+<div class="ed-droite"><p id="ed-bilan" role="status"></p><ol id="ed-liste"></ol></div></div>
+<div class="d-pied"><button type="button" class="lien" data-ed="az">Trier de A à Z</button><button type="button" class="lien" data-ed="origine">Reprendre les liens d'origine</button><button type="button" class="lien danger" data-ed="supprimer">Supprimer la carte</button><span></span><button type="button" data-fermer>Annuler</button><button type="submit" class="principal" value="ok">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="preferences" aria-labelledby="pr-titre"><form method="dialog">
+<div class="d-tete"><h1 id="pr-titre">Préférences</h1><button type="button" class="fermer" data-fermer title="Fermer" aria-label="Fermer"><svg><use href="#i-oter"/></svg></button></div>
+<div class="d-champs">
+<p><label for="pr-style">Style</label><select id="pr-style" data-reg="style"><option value="bleu">Bleu 2011</option><option value="nuit">Nuit</option><option value="clair">Répertoire</option></select></p>
+<p><label for="pr-theme">Clair ou sombre</label><select id="pr-theme" data-reg="theme"><option value="auto">Comme l'appareil</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select></p>
+<p><label for="pr-moteur">La touche Entrée cherche sur</label><select id="pr-moteur" data-reg="moteur"></select></p>
+<p><label for="pr-ouvrir">Nouvel onglet</label><select id="pr-ouvrir" data-reg="ouvrir"><option value="auto">Pour chercher dans un site</option><option value="toujours">Toujours</option><option value="jamais">Jamais</option></select></p></div>
+<p class="coches"><label class="coche"><input type="checkbox" data-reg="wiki"> Proposer des articles de Wikipédia pendant la frappe (le texte tapé lui est envoyé)</label>
+<label class="coche"><input type="checkbox" data-reg="histo"> Garder mes recherches sur cet appareil</label>
+<label class="coche"><input type="checkbox" data-reg="foxy"> Montrer Foxy</label></p>
+<h2>Vos données</h2><p>Tout reste dans ce navigateur. Un fichier d'export contient vos cartes, vos réglages et vos widgets.</p>
+<p class="d-actions"><button type="button" data-pr="exporter">Exporter</button><button type="button" data-pr="importer">Importer</button><button type="button" data-pr="copier">Copier tous mes liens</button><button type="button" data-pr="oublier">Effacer mes recherches</button><button type="button" class="danger" data-pr="origine">Revenir à la page d'origine</button></p>
+<div class="d-pied"><span></span><button type="submit" class="principal">Terminé</button></div>
+</form></dialog>
+
+<dialog id="aide" aria-labelledby="ai-titre"><form method="dialog">
+<div class="d-tete"><h1 id="ai-titre">Raccourcis et aide</h1><button type="button" class="fermer" data-fermer title="Fermer" aria-label="Fermer"><svg><use href="#i-oter"/></svg></button></div>
+<dl id="ai-liste"></dl><h2>Chercher dans un site en deux lettres</h2><p>Tapez le raccourci, une espace, puis vos mots : <kbd>yt jazz</kbd> cherche « jazz » sur YouTube.</p><ul id="ai-alias"></ul>
+<div class="d-pied"><span></span><button type="submit" class="principal" autofocus>Fermer</button></div></form></dialog>
+
+<input type="file" id="fichier" hidden aria-label="Fichier à importer">
+<script src="app.js"></script>
+<script src="widgets.js" defer></script>
+</body>
+</html>

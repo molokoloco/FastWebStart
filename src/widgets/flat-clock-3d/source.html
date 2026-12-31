@@ -1,0 +1,567 @@
+<!--
+  Flat Clock 3D, widget Fast Web Start. Port de FlatClockRenderer.kt et TiltModel.kt
+  (https://github.com/molokoloco/flat-clock-3d, MIT, Julien, JulienWeb).
+  Polices en sous-ensemble, SIL Open Font License 1.1 (https://openfontlicense.org) :
+  Orbitron, Copyright 2018 The Orbitron Project Authors ; Montserrat, Copyright 2024 The Montserrat.Git Project Authors ;
+  Bebas Neue, Copyright 2010 by Dharma Type ; Playfair Display, Copyright 2017 The Playfair Display Project Authors.
+-->
+<style>
+@font-face { font-family: "FC3D Orb"; src: url("{{police:orbitron}}") format("woff2"); }
+@font-face { font-family: "FC3D Mon"; src: url("{{police:montserrat}}") format("woff2"); }
+@font-face { font-family: "FC3D Beb"; src: url("{{police:bebas_neue}}") format("woff2"); }
+@font-face { font-family: "FC3D Pla"; src: url("{{police:playfair_display}}") format("woff2"); }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+#montre { position: fixed; inset: 0; overflow: hidden; }
+#montre canvas, #montre div { position: absolute; left: 0; top: 0; }
+#ombre, #cadran, .tranche, #verre, #reflet, #brillance, #trait { will-change: transform; }
+.tranche, #verre, #disque-trait { border-radius: 50%; }
+#verre, #disque-trait { overflow: hidden; }
+#verre[hidden] { display: none; }
+</style>
+<div id="montre" role="img" aria-label="Flat Clock 3D">
+  <canvas id="ombre"></canvas>
+  <div class="tranche"></div>
+  <div class="tranche"></div>
+  <canvas id="cadran"></canvas>
+  <div id="verre">
+    <canvas id="reflet"></canvas>
+    <canvas id="brillance"></canvas>
+    <div id="disque-trait"><canvas id="trait"></canvas></div>
+    <canvas id="relief"></canvas>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const W = window.widget;
+  const $ = (id) => document.getElementById(id);
+  const TAU = 2 * Math.PI;
+  const rad = (d) => d * Math.PI / 180;
+  const borne = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  // ------------------------------------------------------------------ réglages (ClockStyle.kt)
+
+  // m : jambage montant, d : descendant, H : hauteur des capitales, en part du corps ; echelle : ClockFont.scale.
+  const POLICES = {
+    orbitron: { nom: 'FC3D Orb', echelle: 1, m: 1.011, d: 0.243, H: 0.72 },
+    montserrat: { nom: 'FC3D Mon', echelle: 1.04, H: 0.7 },
+    bebas: { nom: 'FC3D Beb', echelle: 1.34, H: 0.7 },
+    playfair: { nom: 'FC3D Pla', echelle: 1.12, H: 0.708 },
+  };
+
+  // Les six modèles (enum Preset). encre : translucide, blanc, noir ; verre, brillance, trait, mouvement en %.
+  const MODELES = {
+    '2013': { cadran: '#026873', encre: 'translucide', trotteuse: 'assortie', police: 'orbitron', chiffres: '12', date: true, verre: 100, brillance: 0, point: 100, trait: 0, mouvement: 100 },
+    'julien': { cadran: '#f5ff00', encre: 'noir', trotteuse: 'rouge', police: 'orbitron', chiffres: '12', date: true, verre: 50, brillance: 56, point: 140, trait: 62, mouvement: 200 },
+    'noir-et-blanc': { cadran: '#0a0a0b', encre: 'blanc', trotteuse: 'assortie', police: 'montserrat', chiffres: '4', date: false, verre: 45, brillance: 0, point: 100, trait: 60, mouvement: 80 },
+    'gare': { cadran: '#f4f4f1', encre: 'noir', trotteuse: 'rouge', police: 'bebas', chiffres: '12', date: false, verre: 50, brillance: 0, point: 100, trait: 0, mouvement: 60 },
+    'classique': { cadran: '#12233f', encre: 'blanc', trotteuse: 'assortie', police: 'playfair', chiffres: 'romains', date: true, verre: 60, brillance: 45, point: 120, trait: 0, mouvement: 200 },
+    'minimal': { cadran: '#2d3136', encre: 'blanc', trotteuse: 'sans', police: 'montserrat', chiffres: 'aucun', date: false, verre: 30, brillance: 0, point: 100, trait: 35, mouvement: 50 },
+  };
+
+  const rvb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const luminance = (hex) => {
+    const [r, v, b] = rvb(hex).map((c) => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+  };
+  const melange = (hex, vers, t) => `rgb(${rvb(hex).map((c) => Math.round(c + (vers - c) * t)).join()})`;
+  const blanc = (a) => `rgba(255,255,255,${a})`;
+  const noir = (a) => `rgba(0,0,0,${a})`;
+
+  /** Le modèle choisi, puis les réglages de l'utilisateur par-dessus. */
+  function lireStyle(o) {
+    const s = { ...(MODELES[o.modele] || MODELES['2013']) };
+    const couleur = o.cadran === 'autre' ? o.cadran_autre : o.cadran;
+    if (/^#[0-9a-f]{6}$/i.test(couleur || '')) s.cadran = couleur;
+    if (['assortie', 'rouge', 'sans'].includes(o.trotteuse)) s.trotteuse = o.trotteuse;
+    if (o.date === 'oui' || o.date === 'non') s.date = o.date === 'oui';
+    const part = (v) => (Number.isFinite(+v) ? +v : 100) / 100;
+    const reflets = part(o.reflets);
+    s.verre = borne(s.verre * reflets, 0, 200);
+    s.brillance = borne(s.brillance * reflets, 0, 100);
+    s.trait = borne(s.trait * reflets, 0, 100);
+    s.mouvement = borne(s.mouvement * part(o.mouvement), 0, 200);
+    s.portee = o.ombre !== 'resserree';
+    // ClockStyle.readable : aiguilles pleines illisibles sur ce cadran, on passe du blanc au noir ou l'inverse.
+    const lum = luminance(s.cadran);
+    if (s.encre !== 'translucide') {
+      const e = s.encre === 'blanc' ? 1 : 0;
+      if ((Math.max(e, lum) + 0.05) / (Math.min(e, lum) + 0.05) < 2) s.encre = e ? 'noir' : 'blanc';
+    }
+    s.palette = palette(s, lum);
+    return s;
+  }
+
+  function palette(s, lum) {
+    const clair = lum > 0.35;
+    const plein = s.encre !== 'translucide';
+    const sombre = s.encre === 'noir' || (!plein && clair);
+    const encre = sombre ? noir : blanc;
+    const rouge = s.trotteuse === 'rouge';
+    const aiguille = encre(plein ? 1 : sombre ? 0.5 : 0.4);
+    return {
+      clair, plein, rouge, aiguille,
+      tranche: clair ? melange(s.cadran, 0, 0.28) : lum < 0.04 ? melange(s.cadran, 255, 0.16) : s.cadran,
+      ombreAiguille: noir(plein ? 0.45 : 0.25),
+      trotteuse: rouge ? '#e2231a' : aiguille,
+      majeur: encre(plein ? 1 : 0.9),
+      mineur: encre(plein ? 0.82 : sombre ? 0.5 : 0.33),
+      lueur: plein ? null : encre(0.25),
+      date: encre(plein ? 0.78 : sombre ? 0.5 : 0.33),
+      unite: encre(plein ? 0.85 : 0.4),
+      interieur: clair ? noir(0.04) : blanc(plein ? 0.08 : 0.16),
+      lueurInterieure: clair ? null : blanc(plein ? 0.1 : 0.2),
+    };
+  }
+
+  // ------------------------------------------------------------------ inclinaison (TiltModel.kt)
+
+  /**
+   * La souris remplace l'accéléromètre : d'un bord à l'autre de la page, elle vaut un téléphone penché de 33,3°, l'angle
+   * qui donne 20° de montre à 100 %. La montre regarde la souris qui bouge ; dès qu'elle s'arrête, la position de repos
+   * la rejoint et la montre revient de face. Force, angles limites et ressort sont ceux de l'application.
+   */
+  const MAX_DEG = 20, GAIN = 0.6, COURSE = MAX_DEG / GAIN;
+  const TAU_FIXE = 1.2, TAU_BOUGE = 0.25, VITE = 15, TAU_VITESSE = 0.25;
+  const RESSORT = 9, AMORTI = 0.8, PAS = 1 / 240, ZONE_MORTE = 0.4;
+
+  const pose = { x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0 };          // affichée, vitesse, cible (rotateX, rotateY)
+  const souris = { x: 0, y: 0, lx: 0, ly: 0, vx: 0, vy: 0, bx: 0, by: 0 }; // angle, précédent, vitesse, repos
+
+  const force = () => style.mouvement / 100;
+  const gain = () => GAIN * (force() <= 1 ? force() ** 0.4 : 1 + 1.5 * (force() - 1));
+  const angleMax = () => (force() <= 1 ? MAX_DEG : MAX_DEG * (1 + 0.45 * (force() - 1)));
+
+  /** Avance la position de repos puis le ressort de dt secondes ; vrai quand la montre est posée, de face. */
+  function avancer(dt) {
+    if (dt > 0) {
+      const l = 1 - Math.exp(-dt / TAU_VITESSE);
+      souris.vx += ((souris.x - souris.lx) / dt - souris.vx) * l;
+      souris.vy += ((souris.y - souris.ly) / dt - souris.vy) * l;
+      souris.lx = souris.x; souris.ly = souris.y;
+      const bouge = Math.min(1, Math.hypot(souris.vx, souris.vy) / VITE);
+      const a = 1 - Math.exp(-dt / (TAU_FIXE + (TAU_BOUGE - TAU_FIXE) * bouge));
+      souris.bx += (souris.x * (1 - bouge) - souris.bx) * a;
+      souris.by += (souris.y * (1 - bouge) - souris.by) * a;
+    }
+    const m = angleMax();
+    const viser = (v) => borne(gain() * v, -m, m);
+    pose.cx = viser(souris.x - souris.bx);
+    pose.cy = viser(souris.y - souris.by);
+    if (Math.abs(pose.cx) < ZONE_MORTE && Math.abs(pose.cy) < ZONE_MORTE) pose.cx = pose.cy = 0;
+    const n = Math.ceil(dt / PAS), h = n ? dt / n : 0;
+    for (let i = 0; i < n; i++) {
+      pose.vx += (RESSORT * RESSORT * (pose.cx - pose.x) - 2 * AMORTI * RESSORT * pose.vx) * h;
+      pose.vy += (RESSORT * RESSORT * (pose.cy - pose.y) - 2 * AMORTI * RESSORT * pose.vy) * h;
+      pose.x += pose.vx * h;
+      pose.y += pose.vy * h;
+    }
+    const fini = !pose.cx && !pose.cy && Math.abs(pose.x) < 0.02 && Math.abs(pose.y) < 0.02 &&
+      Math.abs(pose.vx) < 0.2 && Math.abs(pose.vy) < 0.2;
+    if (fini) deFace();
+    return fini;
+  }
+
+  function deFace() {
+    pose.x = pose.y = pose.vx = pose.vy = pose.cx = pose.cy = 0;
+    souris.bx = souris.lx = souris.x; souris.by = souris.ly = souris.y;
+    souris.vx = souris.vy = 0;
+  }
+
+  // ------------------------------------------------------------------ dessin (FlatClockRenderer.kt)
+
+  // Cotes en px CSS de la démo de 2013 (260 x 260), axe des aiguilles en (0, 0) ici, (130, 130) dans le Kotlin.
+  const R = 130, INTERIEUR = 94, PERSPECTIVE = 700;
+  const MARGE = 2;               // autour du cadran, pour un bord lissé
+  const MARGE_OMBRE = 20;
+  // Boîte montrée dans le cadre : demi-côté gauche et haut, demi-côté droit et bas (la place de l'ombre).
+  const BOITE = { portee: [138, 204], resserree: [144, 144] };
+
+  const montre = $('montre');
+  const toile = {};
+  const ctx = {};
+  for (const nom of ['ombre', 'cadran', 'reflet', 'brillance', 'trait', 'relief']) ctx[nom] = (toile[nom] = $(nom)).getContext('2d');
+  const tranches = document.querySelectorAll('.tranche');
+  const fond = document.createElement('canvas');     // cadran sans aiguilles
+
+  let style = lireStyle(W.options || {});
+  let ppp = 1;                   // px d'écran par px CSS de la page
+  let k = 1;                     // px CSS de la page par cote de 2013
+  let e = 1;                     // px d'écran par cote de 2013
+  let cx = 0, cy = 0;            // axe de la montre dans le cadre, px CSS de la page
+
+  /** Place une toile carrée de `demi` cotes autour de l'axe. */
+  function tailler(c, demi) {
+    const n = 2 * Math.ceil(demi * e);
+    c.width = c.height = n;
+    c.style.width = c.style.height = n / ppp + 'px';
+    c.style.left = cx - n / 2 / ppp + 'px';
+    c.style.top = cy - n / 2 / ppp + 'px';
+    return c;
+  }
+
+  /** Repère centré sur l'axe, à l'échelle des cotes. */
+  function repere(g) {
+    g.setTransform(e, 0, 0, e, g.canvas.width / 2, g.canvas.height / 2);
+    return g;
+  }
+
+  const cercle = (r, x = 0, y = 0) => { const p = new Path2D(); p.arc(x, y, r, 0, TAU); return p; };
+
+  /** Découpe tout sauf la forme. */
+  function hors(g, forme) {
+    const p = new Path2D();
+    p.rect(-400, -400, 800, 800);
+    p.addPath(forme);
+    g.clip(p, 'evenodd');
+  }
+
+  /** BlurMaskFilter : la forme seule, floutée (sigma en cotes). Elle est peinte hors de la toile, son ombre dedans. */
+  function flou(g, sigma, couleur, peindre) {
+    const loin = 4 * g.canvas.width;
+    g.save();
+    g.shadowColor = couleur;
+    g.shadowBlur = 2 * sigma * e;
+    g.shadowOffsetX = loin;
+    const m = g.getTransform();
+    g.setTransform(m.a, m.b, m.c, m.d, m.e - loin, m.f);
+    g.fillStyle = g.strokeStyle = '#000';
+    peindre();
+    g.restore();
+  }
+
+  /** box-shadow inset dx dy flou, sur le disque de rayon R. */
+  function ombreInterieure(g, dx, dy, blur, couleur) {
+    g.save();
+    g.clip(cercle(R));
+    flou(g, blur / 2, couleur, () => { g.lineWidth = 60; g.stroke(cercle(R + 30, dx, dy)); });
+    g.restore();
+  }
+
+  function peindreFond() {
+    fond.width = fond.height = toile.cadran.width;
+    const g = repere(fond.getContext('2d'));
+    const p = style.palette, police = POLICES[style.police];
+    g.fillStyle = style.cadran;
+    g.fill(cercle(R));
+    ombreInterieure(g, 0, 0, 2, noir(0.5));
+
+    // Orbitron se place comme dans le navigateur (hauteur de ligne), le reste sur la hauteur des capitales.
+    const css = style.police === 'orbitron';
+    const ecrire = (texte, corps, couleur, y, boite, lueur) => {
+      g.font = `${corps}px "${police.nom}", sans-serif`;
+      const large = g.measureText(texte).width;
+      const x = boite ? -boite / 2 + Math.max(0, (boite - large) / 2) : -large / 2;
+      const base = boite ? y + (police.m - police.d) * corps / 2 : y + police.H * corps / 2;
+      if (lueur) flou(g, 1, lueur, () => g.fillText(texte, x, base));
+      g.fillStyle = couleur;
+      g.fillText(texte, x, base);
+    };
+
+    // Date : boîte de 260 x 24 à 170 du haut, corps 16.
+    if (style.date) ecrire(texteDate(), 16 * police.echelle, p.date, 52, css ? 260 : 0, null);
+
+    // Chiffres : corps 24, à 112 du centre, tournés vers l'extérieur.
+    const romains = style.chiffres === 'romains';
+    const corps = 24 * police.echelle * (!romains ? 1 : css ? 0.7 : 0.84);
+    const ROMAINS = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    for (let i = 0; i < 12; i++) {
+      const quart = i % 3 === 0;
+      const chiffre = style.chiffres !== 'aucun' && (style.chiffres !== '4' || quart);
+      const couleur = quart ? p.majeur : p.mineur;
+      g.save();
+      g.rotate(rad(i * 30));
+      g.translate(0, -112);
+      if (chiffre) {
+        ecrire(romains ? ROMAINS[i] : String(i || 12), corps, couleur, 0, css && !romains ? 36 : 0, p.lueur);
+      } else {
+        // Sans chiffre : un index à sa place, plus long et plus large aux quarts.
+        const l = quart ? 2 : 1.25, h = quart ? 10 : 7;
+        g.fillStyle = couleur;
+        g.beginPath(); g.roundRect(-l, -h, 2 * l, 2 * h, l); g.fill();
+      }
+      g.translate(0, 112);
+      // Graduation 2 x 8 à 90 du centre, pas sous un index, qui la dirait deux fois.
+      if (chiffre) { g.fillStyle = p.unite; g.fillRect(-1, -94, 2, 8); }
+      g.restore();
+    }
+
+    // Cadran intérieur et ses deux halos.
+    const c = cercle(INTERIEUR);
+    g.save();
+    hors(g, c);
+    if (p.lueurInterieure) flou(g, 5, p.lueurInterieure, () => g.fill(c));
+    flou(g, 1.5, noir(0.2), () => g.fill(c));
+    g.restore();
+    g.fillStyle = p.interieur;
+    g.fill(c);
+  }
+
+  /** Aiguille à midi : de `haut` au-dessus de l'axe à 16 dessous, moyeu de rayon `moyeu`. */
+  function formeAiguille(large, haut, moyeu) {
+    const p = new Path2D();
+    p.roundRect(-large / 2, -haut, large, haut + 16, Math.min(4, large / 2));
+    if (moyeu) { p.moveTo(moyeu, 0); p.arc(0, 0, moyeu, 0, TAU); }
+    return p;
+  }
+
+  /** Trotteuse à midi : son bout suit le cercle du cadran intérieur, talon rond. */
+  function formeTrotteuse(moyeu) {
+    const phi = Math.asin(1 / INTERIEUR);
+    const p = new Path2D();
+    p.arc(0, 0, INTERIEUR, -Math.PI / 2 - phi, -Math.PI / 2 + phi);
+    p.lineTo(1, 15);
+    p.arc(0, 15, 1, 0, Math.PI);
+    p.closePath();
+    if (moyeu) { p.moveTo(moyeu, 0); p.arc(0, 0, moyeu, 0, TAU); }
+    return p;
+  }
+
+  function aiguille(g, forme, deg, couleur) {
+    g.save();
+    g.rotate(rad(deg));
+    g.save();
+    hors(g, forme);
+    flou(g, 1.5, style.palette.ombreAiguille, () => g.fill(forme));
+    g.restore();
+    g.fillStyle = couleur;
+    g.fill(forme);
+    g.restore();
+  }
+
+  let peint = '';                // l'instant affiché : une seconde, ou une minute sans trotteuse
+  let jourPeint = '';
+
+  const texteDate = () => {
+    const d = maintenant(), o = { weekday: 'short', day: 'numeric', month: 'short' };
+    try { return new Intl.DateTimeFormat(W.langue || 'fr', o).format(d); } catch { return new Intl.DateTimeFormat('fr', o).format(d); }
+  };
+  const maintenant = () => new Date();
+
+  /** Cadran et aiguilles, seulement si l'heure affichée a changé. */
+  function peindreCadran() {
+    const d = maintenant(), avecSecondes = style.trotteuse !== 'sans';
+    const minute = d.getHours() + ':' + d.getMinutes(), instant = avecSecondes ? minute + ':' + d.getSeconds() : minute;
+    if (instant === peint) return;
+    if (d.toDateString() !== jourPeint) { jourPeint = d.toDateString(); peindreFond(); }
+    peint = instant;
+    const g = ctx.cadran, p = style.palette;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+    g.drawImage(fond, 0, 0);
+    repere(g);
+    const moyeu = p.plein ? 6 : 0;
+    const secondes = () => avecSecondes && aiguille(g, formeTrotteuse(p.rouge ? 3.5 : 0), d.getSeconds() * 6, p.trotteuse);
+    const minutes = () => aiguille(g, formeAiguille(4, 78, moyeu), d.getMinutes() * 6, p.aiguille);
+    const heures = () => aiguille(g, formeAiguille(8, 66, 0), d.getHours() * 30 + d.getMinutes() / 2, p.aiguille);
+    // 2013 : trotteuse dessous, heures dessus. Pleine ou rouge, elle passe dessus.
+    for (const f of !p.plein && !p.rouge ? [secondes, minutes, heures] : [heures, minutes, secondes]) f();
+    const nom = `Horloge, ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`;
+    if (montre.getAttribute('aria-label') !== nom) montre.setAttribute('aria-label', nom);
+  }
+
+  function peindreOmbre() {
+    const g = repere(ctx.ombre);
+    if (style.portee) flou(g, 5, noir(0.15), () => g.fill(cercle(R)));
+    else flou(g, 3, noir(0.55), () => g.fill(cercle(R)));
+  }
+
+  /**
+   * Le verre (#verre, disque de rayon R) contient quatre calques peints une fois par style : reflet, brillance, trait et
+   * relief. Quand la montre penche, le navigateur ne fait que les glisser, rien n'est repeint : repeindre à chaque
+   * image coûtait 10 ms au processus graphique d'un Intel HD 4600.
+   */
+  function preparerVerre() {
+    const clair = style.palette.clair;
+    const degrade = (d, ...arrets) => { for (const [t, c] of arrets) d.addColorStop(t, c); return d; };
+    const v = style.verre / 100, b = style.brillance / 100;
+    poser($('verre'), cx / k, cy / k, R, R);
+    poser($('disque-trait'), R, R, 127, 127);
+
+    // Reflet : dégradé centré à (50, 50). Très doux, il est peint au quart de la définition.
+    let g = calque('reflet', R, R, 280, 165, e / 4);
+    const [centre, bord] = clair ? [noir(0), noir(0.24 * v)] : [blanc(0.42 * v), blanc(0)];
+    g.fillStyle = degrade(g.createRadialGradient(50, 50, 0, 50, 50, 180 * Math.SQRT2), [0, centre], [0.08, centre], [0.7, bord], [1, bord]);
+    if (v) g.fillRect(-280, -165, 560, 330);
+
+    // Brillance : lentille découpée par un cercle de rayon 148 centré à (0, -166), et point de lumière à (-40, -74).
+    g = calque('brillance', R, R, 150, 150, e);
+    if (b) {
+      g.fillStyle = degrade(g.createLinearGradient(0, -130, 0, -18), [0, blanc(0.45 * b)], [1, blanc(0.04 * b)]);
+      g.fill(cercle(148, 0, -166));
+      const rayon = 30 * style.point / 100;
+      g.fillStyle = degrade(g.createRadialGradient(-40, -74, 0, -40, -74, rayon), [0, blanc(0.55 * b)], [1, blanc(0)]);
+      g.fill(cercle(rayon, -40, -74));
+    }
+
+    // Trait : bande de 168, penchée au moment de la placer.
+    g = calque('trait', 127, 127, 84, 260, e / 4);
+    g.fillStyle = degrade(g.createLinearGradient(-84, 0, 84, 0), [0, blanc(0)], [0.5, blanc(0.5 * style.trait / 100)], [1, blanc(0)]);
+    if (style.trait) g.fillRect(-84, -260, 168, 520);
+
+    // Relief : trois ombres intérieures.
+    g = calque('relief', R, R, R, R, e);
+    const c = clair ? noir(0.1 * v) : blanc(0.2 * v);
+    if (v) for (const [dx, dy, blur] of [[0, 0, 5], [5, 10, 10], [-5, -10, 10]]) ombreInterieure(g, dx, dy, blur, c);
+    $('verre').hidden = !v && !b && !style.trait;
+  }
+
+  /** Place un élément centré sur (x, y) dans son parent, de demi-côtés l et h, en cotes. */
+  function poser(el, x, y, l, h) {
+    Object.assign(el.style, { left: (x - l) * k + 'px', top: (y - h) * k + 'px', width: 2 * l * k + 'px', height: 2 * h * k + 'px' });
+  }
+
+  /** Vide une toile du verre et rend son repère centré, à la définition voulue (px par cote). */
+  function calque(nom, x, y, l, h, definition) {
+    const c = toile[nom], g = ctx[nom];
+    poser(c, x, y, l, h);
+    c.width = Math.ceil(2 * l * definition); c.height = Math.ceil(2 * h * definition);
+    g.setTransform(c.width / (2 * l), 0, 0, c.height / (2 * h), c.width / 2, c.height / 2);
+    return g;
+  }
+
+  const TRAIT_DEPART = -(127 + 84) / Math.cos(rad(25));
+  let passage = 1;               // passage du trait : 0 hors du verre à gauche, 1 à sa place
+
+  /** Ils glissent quand la montre penche, comme le reflet d'une lampe restée en place. */
+  function glisserVerre(rx, ry) {
+    const glisse = (x, y) => `translate(${x * k}px, ${y * k}px)`;
+    toile.reflet.style.transform = glisse(-5 * ry, -rx);
+    toile.brillance.style.transform = glisse(-0.6 * ry, -0.6 * rx);
+    const place = -34 - 2.5 * ry;
+    toile.trait.style.transform = glisse(TRAIT_DEPART + (place - TRAIT_DEPART) * courbe(passage), 0) + ' rotate(25deg)';
+  }
+
+  /** cubic-bezier(.2, .7, .2, 1), la courbe du reflet au survol du logo JulienWeb. */
+  function courbe(x) {
+    if (x >= 1) return 1;
+    if (x <= 0) return 0;
+    let a = 0, b = 1, t = x;
+    const bezier = (p1, p2, u) => 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3;
+    for (let i = 0; i < 20; i++) { t = (a + b) / 2; if (bezier(0.2, 0.2, t) < x) a = t; else b = t; }
+    return bezier(0.7, 1, t);
+  }
+
+  let inclinaison = '';
+
+  /** Une image : l'heure si elle a changé, l'inclinaison si elle a changé. */
+  function dessiner() {
+    if (!pret) return;
+    peindreCadran();
+    const rx = pose.x, ry = pose.y, cle = rx + ' ' + ry + ' ' + passage;
+    if (cle === inclinaison) return;
+    inclinaison = cle;
+    const vue = `perspective(${PERSPECTIVE * k}px) `, tour = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    toile.ombre.style.transform = style.portee
+      ? `${vue}translate3d(${(65 - 2 * ry) * k}px, ${(65 + 2 * rx) * k}px, ${-400 * k}px) rotateY(180deg) scale(1.6) ` +
+        `rotateX(${rx - 180}deg) rotateY(${ry - 180}deg)`
+      : `translateY(${6 * k}px) ${vue}${tour}`;
+    toile.cadran.style.transform = vue + tour;
+    $('verre').style.transform = `${vue}${tour} translateZ(${k}px)`;
+    // Tranche : l'application peint 50 facettes de z = -9 à z = 1. Vues de biais, elles couvrent la même surface que le
+    // disque du fond et un disque à mi-épaisseur (moins de 0,1 px d'écart), sous le cadran qui cache le reste.
+    tranches.forEach((d, i) => { d.style.transform = `${vue}${tour} translateZ(${(-9 + 4.5 * i) * k}px)`; });
+    glisserVerre(rx, ry);
+  }
+
+  // ------------------------------------------------------------------ mise en place
+
+  let pret = false;
+
+  /** Tout refaire : taille du cadre, densité de l'écran ou réglages changés. */
+  function construire() {
+    if (!innerWidth || !innerHeight) return;
+    ppp = window.devicePixelRatio || 1;
+    const [gauche, droite] = BOITE[style.portee ? 'portee' : 'resserree'];
+    const cote = Math.min(innerWidth, innerHeight);
+    k = cote / (gauche + droite);
+    e = k * ppp;
+    // Axe calé sur un pixel de l'écran : le cadran vu de face n'est pas rééchantillonné.
+    const caler = (v) => Math.round(v * ppp) / ppp;
+    cx = caler((innerWidth - cote) / 2 + gauche * k);
+    cy = caler((innerHeight - cote) / 2 + gauche * k);
+    tailler(toile.ombre, R + MARGE_OMBRE);
+    tailler(toile.cadran, R + MARGE);
+    tranches.forEach((d) => { poser(d, cx / k, cy / k, R, R); d.style.background = style.palette.tranche; });
+    peindreOmbre();
+    preparerVerre();
+    peint = jourPeint = inclinaison = '';
+    pret = true;
+    dessiner();
+  }
+
+  let refaire = 0;
+  function reconstruire() {
+    if (!refaire) refaire = requestAnimationFrame(() => { refaire = 0; construire(); });
+  }
+
+  async function changerStyle(options) {
+    style = lireStyle(options || {});
+    const attendu = style;
+    try { await document.fonts.load(`24px "${POLICES[style.police].nom}"`); } catch { /* police de secours */ }
+    if (style !== attendu) return; // un autre réglage est arrivé entre-temps
+    construire();
+    if (style.mouvement) return;
+    deFace();
+    dessiner();
+  }
+
+  // ------------------------------------------------------------------ rythme
+
+  let visible = true, minuteur = 0, image = 0, avant = 0, debutPassage = 0;
+
+  /** Réveil à la prochaine seconde, ou à la prochaine minute sans trotteuse. */
+  function programmer() {
+    clearTimeout(minuteur);
+    if (!visible) return;
+    const pas = style.trotteuse === 'sans' ? 60000 : 1000;
+    minuteur = setTimeout(() => { dessiner(); programmer(); }, pas - (Date.now() % pas) + 4);
+  }
+
+  function animer() {
+    if (visible && !image) { avant = 0; image = requestAnimationFrame(boucle); }
+  }
+
+  function boucle(t) {
+    image = 0;
+    const dt = avant ? borne((t - avant) / 1000, 0, 0.25) : 1 / 60;
+    avant = t;
+    const posee = avancer(dt);
+    if (passage < 1) {
+      debutPassage = debutPassage || t;
+      passage = Math.min(1, (t - debutPassage) / 900);
+    }
+    dessiner();
+    if (visible && (!posee || passage < 1)) image = requestAnimationFrame(boucle);
+  }
+
+  /** Le trait de brillance traverse le verre quand la montre apparaît, comme à l'allumage du téléphone. */
+  function apparaitre() {
+    if (W.reduit || !style.trait) return;
+    passage = 0; debutPassage = 0;
+    animer();
+  }
+
+  W.quand('pointeur', ({ x, y }) => {
+    if (W.reduit || !style.mouvement) return;
+    souris.x = -borne(y, -1, 1) * COURSE;
+    souris.y = borne(x, -1, 1) * COURSE;
+    animer();
+  });
+  W.quand('options', async (o) => { await changerStyle(o); programmer(); });
+  W.quand('visible', (v) => {
+    if (v === visible) return;
+    visible = v;
+    if (!v) {
+      clearTimeout(minuteur);
+      cancelAnimationFrame(image); image = 0;
+      deFace(); passage = 1;
+      return;
+    }
+    dessiner(); apparaitre(); programmer();
+  });
+  addEventListener('resize', reconstruire);
+
+  changerStyle(W.options).then(() => { apparaitre(); programmer(); });
+})();
+</script>

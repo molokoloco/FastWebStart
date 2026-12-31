@@ -1,0 +1,333 @@
+# IA [accueil haut]
+https://chatgpt.com/ ChatGPT
+    https://chatgpt.com/?q={R}
+https://claude.ai/ Claude
+    https://claude.ai/new?q={R}
+https://gemini.google.com/ Gemini
+https://www.google.com/ai Mode IA Google
+    https://www.google.com/search?udm=50&q={R}
+https://chat.mistral.ai/ Le Chat
+    https://chat.mistral.ai/chat?q={R}
+https://www.perplexity.ai/ Perplexity
+    https://www.perplexity.ai/search/new?q={R}
+https://copilot.com/ Copilot
+    https://copilot.com/?q={R}
+https://grok.com/ Grok
+    https://grok.com/?q={R}
+https://chat.deepseek.com/ DeepSeek
+https://duck.ai/ Duck.ai
+    https://duck.ai/chat?q={R}&ia=chat
+https://huggingface.co/chat/ HuggingChat
+    https://huggingface.co/chat/?q={R}
+https://notebooklm.google.com/ NotebookLM
+
+# IA création [accueil haut]
+https://www.midjourney.com/ Midjourney
+https://suno.com/ Suno
+    https://suno.com/search?q={R}
+https://elevenlabs.io/ ElevenLabs
+https://runway.com/ Runway
+https://ideogram.ai/ Ideogram
+https://www.krea.ai/ Krea
+https://firefly.adobe.com/ Firefly
+https://civitai.com/ Civitai
+    https://civitai.com/search/models?query={R}
+https://huggingface.co/ Hugging Face
+    https://huggingface.co/search/full-text?q={R}
+
+# Recherche [accueil haut]
+https://duckduckgo.com/ DuckDuckGo
+    https://duckduckgo.com/?q={R}
+https://search.brave.com/ Brave Search
+    https://search.brave.com/search?q={R}
+https://www.qwant.com/ Qwant
+    https://www.qwant.com/?q={R}
+https://www.ecosia.org/ Ecosia
+    https://www.ecosia.org/search?q={R}
+https://www.startpage.com/ Startpage
+    https://www.startpage.com/do/search?q={R}
+https://kagi.com/ Kagi
+    https://kagi.com/search?q={R}
+https://www.bing.com/ Bing
+    https://www.bing.com/search?q={R}
+https://fr.wikipedia.org/ Wikipédia
+    https://fr.wikipedia.org/w/index.php?search={R}
+https://www.wolframalpha.com/ WolframAlpha
+    https://www.wolframalpha.com/input?i={R}
+https://archive.org/ Internet Archive
+    https://archive.org/search?query={R}
+https://marginalia-search.com/ Marginalia
+    https://marginalia-search.com/search?query={R}
+
+# Google [accueil haut]
+https://mail.google.com/ Gmail
+    https://mail.google.com/mail/u/0/#search/{R}
+https://calendar.google.com/ Agenda
+    https://calendar.google.com/calendar/u/0/r/search?q={R}
+https://drive.google.com/ Drive
+    https://drive.google.com/drive/search?q={R}
+https://photos.google.com/ Photos
+    https://photos.google.com/search/{R}
+https://www.google.fr/maps Maps
+    https://www.google.com/maps/search/?api=1&query={R}
+https://translate.google.fr/ Traduction
+    https://translate.google.fr/?sl=auto&tl=fr&text={R}
+https://images.google.fr/ Images
+    https://www.google.fr/search?udm=2&q={R}
+https://news.google.com/ Actualités
+    https://news.google.com/search?q={R}&hl=fr&gl=FR&ceid=FR:fr
+https://scholar.google.fr/ Scholar
+    https://scholar.google.fr/scholar?q={R}
+https://trends.google.fr/ Trends
+    https://trends.google.fr/trends/explore?geo=FR&q={R}
+https://books.google.fr/ Livres
+    https://www.google.fr/search?udm=36&q={R}
+https://www.google.com/alerts Alertes
+    https://www.google.com/alerts?q={R}
+
+# Réseaux sociaux [accueil haut]
+https://www.facebook.com/ Facebook
+    https://www.facebook.com/search/top?q={R}
+https://www.instagram.com/ Instagram
+    https://www.instagram.com/explore/search/keyword/?q={R}
+https://www.linkedin.com/ LinkedIn
+    https://www.linkedin.com/search/results/all/?keywords={R}
+https://x.com/ X
+    https://x.com/search?q={R}
+https://bsky.app/ Bluesky
+    https://bsky.app/search?q={R}
+https://mastodon.social/ Mastodon
+    https://mastodon.social/search?q={R}
+https://www.threads.com/ Threads
+    https://www.threads.com/search?q={R}
+https://www.tiktok.com/ TikTok
+    https://www.tiktok.com/search?q={R}
+https://www.reddit.com/ Reddit
+    https://www.reddit.com/search/?q={R}
+https://fr.pinterest.com/ Pinterest
+    https://fr.pinterest.com/search/pins/?q={R}
+https://discord.com/app Discord
+    https://discord.com/servers?query={R}
+https://web.whatsapp.com/ WhatsApp
+https://web.telegram.org/ Telegram
+https://www.twitch.tv/ Twitch
+    https://www.twitch.tv/search?term={R}
+https://www.tumblr.com/ Tumblr
+    https://www.tumblr.com/search/{R}
+https://web.snapchat.com/ Snapchat
+
+# Vidéo [accueil haut]
+https://www.youtube.com/ YouTube
+    https://www.youtube.com/results?search_query={R}
+https://www.dailymotion.com/fr Dailymotion
+    https://www.dailymotion.com/search/{R}/top-results
+https://vimeo.com/ Vimeo
+https://www.arte.tv/fr/ Arte
+    https://www.arte.tv/fr/search/?q={R}
+https://www.france.tv/ France.tv
+    https://www.france.tv/recherche/?q={R}
+https://www.tf1.fr/ TF1+
+https://www.m6.fr/ M6+
+https://www.netflix.com/ Netflix
+    https://www.netflix.com/search?q={R}
+https://www.primevideo.com/ Prime Video
+    https://www.primevideo.com/search/ref=atv_nb_sr?phrase={R}
+https://www.justwatch.com/fr JustWatch
+    https://www.justwatch.com/fr/recherche?q={R}
+https://www.allocine.fr/ AlloCiné
+    https://www.allocine.fr/rechercher/?q={R}
+
+# Musique [accueil haut]
+https://www.deezer.com/fr/ Deezer
+    https://www.deezer.com/search/{R}
+https://open.spotify.com/ Spotify
+    https://open.spotify.com/search/{R}
+https://www.qobuz.com/fr-fr/ Qobuz
+    https://www.qobuz.com/fr-fr/search/albums/{R}
+https://soundcloud.com/ SoundCloud
+    https://soundcloud.com/search?q={R}
+https://bandcamp.com/ Bandcamp
+    https://bandcamp.com/search?q={R}
+https://www.radiofrance.fr/ Radio France
+    https://www.radiofrance.fr/recherche?term={R}
+https://www.nova.fr/ Nova
+    https://www.nova.fr/?s={R}
+https://radio.garden/ Radio Garden
+https://somafm.com/ SomaFM
+https://www.di.fm/ DI.FM
+    https://www.di.fm/search?q={R}
+https://everynoise.com/ Every Noise
+
+# Actus [accueil bas]
+https://www.lemonde.fr/ Le Monde
+    https://www.lemonde.fr/recherche/?search_keywords={R}
+https://www.liberation.fr/ Libération
+https://www.mediapart.fr/ Mediapart
+    https://www.mediapart.fr/search?search_word={R}
+https://www.ouest-france.fr/ Ouest-France
+https://www.franceinfo.fr/ Franceinfo
+    https://www.franceinfo.fr/recherche/?request={R}
+https://www.20minutes.fr/ 20 Minutes
+    https://www.20minutes.fr/search?q={R}
+https://www.nouvelobs.com/ Nouvel Obs
+    https://www.nouvelobs.com/recherche/?q={R}
+https://www.courrierinternational.com/ Courrier international
+    https://www.courrierinternational.com/recherche?search_keywords={R}
+https://www.slate.fr/ Slate
+    https://www.slate.fr/recherche?q={R}
+https://reporterre.net/ Reporterre
+https://www.arretsurimages.net/ Arrêt sur images
+    https://www.arretsurimages.net/recherche/{R}
+https://www.lindependant.fr/ L'Indépendant
+    https://www.lindependant.fr/recherche/?q={R}
+
+# Tech [accueil bas]
+https://korben.info/ Korben
+    https://korben.info/recherche/?q={R}
+https://next.ink/ Next
+    https://next.ink/?s={R}
+https://www.numerama.com/ Numerama
+    https://www.numerama.com/?s={R}
+https://news.ycombinator.com/ Hacker News
+    https://hn.algolia.com/?q={R}
+https://www.producthunt.com/ Product Hunt
+    https://www.producthunt.com/search?q={R}
+https://www.frandroid.com/ Frandroid
+    https://www.frandroid.com/?s={R}
+https://www.theverge.com/ The Verge
+    https://www.theverge.com/search?q={R}
+https://arstechnica.com/ Ars Technica
+    https://arstechnica.com/search/?q={R}
+
+# Culture [accueil bas]
+https://www.telerama.fr/ Télérama
+    https://www.telerama.fr/recherche?q={R}
+https://www.lesinrocks.com/ Les Inrocks
+    https://www.lesinrocks.com/?s={R}
+https://www.senscritique.com/ SensCritique
+    https://www.senscritique.com/search?query={R}
+https://www.babelio.com/ Babelio
+    https://www.babelio.com/recherche.php?Recherche={R}
+https://gallica.bnf.fr/ Gallica
+https://www.behance.net/ Behance
+    https://www.behance.net/search/projects?search={R}
+https://www.artstation.com/ ArtStation
+    https://www.artstation.com/search?query={R}
+https://www.fubiz.net/ Fubiz
+    https://www.fubiz.net/?s={R}
+https://www.thisiscolossal.com/ Colossal
+    https://www.thisiscolossal.com/?s={R}
+https://www.flickr.com/ Flickr
+    https://www.flickr.com/search/?text={R}
+
+# Achats [accueil bas]
+https://www.leboncoin.fr/ Leboncoin
+    https://www.leboncoin.fr/recherche?text={R}
+https://www.vinted.fr/ Vinted
+    https://www.vinted.fr/catalog?search_text={R}
+https://www.backmarket.fr/ Back Market
+    https://www.backmarket.fr/fr-fr/search?q={R}
+https://www.amazon.fr/ Amazon
+    https://www.amazon.fr/s?k={R}
+https://www.ebay.fr/ eBay
+    https://www.ebay.fr/sch/i.html?_nkw={R}
+https://www.fnac.com/ Fnac
+    https://www.fnac.com/SearchResult/ResultList.aspx?Search={R}
+https://fr.shopping.rakuten.com/ Rakuten
+    https://fr.shopping.rakuten.com/s/{R}
+https://www.dealabs.com/ Dealabs
+    https://www.dealabs.com/search?q={R}
+https://www.idealo.fr/ idealo
+    https://www.idealo.fr/prechcat.html?q={R}
+https://www.ldlc.com/ LDLC
+    https://www.ldlc.com/recherche/{R}/
+
+# Voyage [accueil bas]
+https://www.openstreetmap.org/ OpenStreetMap
+    https://www.openstreetmap.org/search?query={R}
+https://www.geoportail.gouv.fr/ Géoportail
+https://fr.mappy.com/ Mappy
+https://www.sncf-connect.com/ SNCF Connect
+https://www.blablacar.fr/ BlaBlaCar
+https://www.airbnb.fr/ Airbnb
+    https://www.airbnb.fr/s/{R}/homes
+https://www.booking.com/ Booking
+    https://www.booking.com/searchresults.fr.html?ss={R}
+https://meteofrance.com/ Météo-France
+https://www.windy.com/ Windy
+https://www.bison-fute.gouv.fr/ Bison Futé
+
+# Démarches [accueil bas]
+https://www.service-public.gouv.fr/ Service-Public
+    https://www.service-public.gouv.fr/particuliers/recherche?keyword={R}
+https://www.legifrance.gouv.fr/ Légifrance
+    https://www.legifrance.gouv.fr/search?fonds=ALL&query={R}
+https://www.impots.gouv.fr/ Impôts
+    https://www.impots.gouv.fr/recherche/{R}
+https://www.ameli.fr/ Ameli
+https://www.caf.fr/ CAF
+https://www.francetravail.fr/ France Travail
+    https://candidat.francetravail.fr/offres/recherche?motsCles={R}
+https://annuaire-entreprises.data.gouv.fr/ Annuaire entreprises
+    https://annuaire-entreprises.data.gouv.fr/rechercher?terme={R}
+https://www.data.gouv.fr/ Data.gouv
+    https://www.data.gouv.fr/datasets/search?q={R}
+https://17cyber.gouv.fr/ 17Cyber
+https://www.doctolib.fr/ Doctolib
+https://www.laposte.fr/ La Poste
+    https://www.laposte.fr/outils/suivre-vos-envois?code={R}
+
+# Outils [accueil bas]
+https://www.deepl.com/fr/translator DeepL
+    https://www.deepl.com/fr/translator#auto/fr/{R}
+https://languagetool.org/fr LanguageTool
+https://www.photopea.com/ Photopea
+https://www.canva.com/ Canva
+    https://www.canva.com/search?q={R}
+https://excalidraw.com/ Excalidraw
+https://squoosh.app/ Squoosh
+https://www.swisstransfer.com/fr-fr SwissTransfer
+https://proton.me/fr Proton
+https://www.virustotal.com/ VirusTotal
+    https://www.virustotal.com/gui/search/{R}
+https://haveibeenpwned.com/ Have I Been Pwned
+https://www.speedtest.net/fr Speedtest
+https://tineye.com/ TinEye
+
+# Doc web [code haut]
+https://developer.mozilla.org/fr/ MDN
+    https://developer.mozilla.org/fr/search?q={R}
+https://caniuse.com/ Can I use
+    https://caniuse.com/?search={R}
+https://www.php.net/ PHP.net
+    https://www.php.net/manual-lookup.php?pattern={R}
+https://developer.wordpress.org/ WordPress
+    https://developer.wordpress.org/?s={R}
+https://web.dev/ web.dev
+    https://web.dev/s/results?q={R}
+https://devdocs.io/ DevDocs
+    https://devdocs.io/#q={R}
+
+# Code et entraide [code haut]
+https://github.com/ GitHub
+    https://github.com/search?q={R}&type=repositories
+https://stackoverflow.com/ Stack Overflow
+    https://stackoverflow.com/search?q={R}
+https://www.npmjs.com/ npm
+    https://www.npmjs.com/search?q={R}
+https://codepen.io/ CodePen
+    https://codepen.io/search/pens?q={R}
+
+# Contrôles [code bas]
+https://pagespeed.web.dev/ PageSpeed
+    https://pagespeed.web.dev/analysis?url={R}
+https://regex101.com/ regex101
+https://validator.w3.org/ W3C Validator
+    https://validator.w3.org/nu/?doc={R}
+
+# Polices et icônes [code bas]
+https://fonts.google.com/ Google Fonts
+    https://fonts.google.com/?query={R}
+https://icon-sets.iconify.design/ Iconify
+    https://icon-sets.iconify.design/?query={R}
+

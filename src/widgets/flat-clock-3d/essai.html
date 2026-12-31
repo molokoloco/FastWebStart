@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essai du widget Flat Clock 3D</title>
+<!--
+  Simule la page hôte de FORMAT.md. Le plus simple : `node assembler.js --page <chemin.html>`, puis double-clic.
+  Servie en http, la page lit ../flat-clock-3d.widget.json ; ouverte telle quelle, elle propose de choisir le fichier.
+  Paramètres d'adresse, pour les captures et les mesures :
+    ?planche      les six modèles à plat, ombre resserrée, 22 décembre 10:08:37 (comme images/models.jpg)
+    ?mesure       chronomètre les images, résultat en bas de page et dans la console ; ?mesure=force oblige en plus
+                  la toile à finir son dessin à chaque image (relecture d'un pixel, plus lent que l'usage réel)
+    ?sombre  ?reduit  ?reperes  ?tailles=120,220  ?<option>=<valeur>  ?heure=2026-12-22T10:08:37  ?souris=x,y (souris figée en mouvement)
+-->
+<style>
+  :root { --fond: #f2f5f7; --texte: #14262b; --accent: #026873; --ligne: #c8d2d6; color-scheme: light; }
+  :root.sombre { --fond: #0d262b; --texte: #e9f1f2; --accent: #f5ff00; --ligne: #34525a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; padding: 24px; background: var(--fond); color: var(--texte); font: 16px/1.5 system-ui, sans-serif; }
+  h1 { margin: 0 0 16px; font-size: 22px; }
+  #reglages { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; padding-bottom: 20px; border-bottom: 1px solid var(--ligne); }
+  #reglages label { display: grid; gap: 4px; font-size: 14px; }
+  #reglages label.case { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+  select, input, button { min-height: 36px; font: inherit; font-size: 14px; }
+  #scene { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; padding: 24px 0; }
+  figure { margin: 0; text-align: center; }
+  iframe { display: block; border: 0; background: transparent; color-scheme: light; }
+  .reperes iframe { outline: 1px dashed var(--ligne); }
+  figcaption { padding-top: 8px; font-size: 14px; }
+  .planche #reglages, .planche h1 { display: none; }
+  .planche #scene { display: grid; grid-template-columns: repeat(3, 400px); gap: 40px 0; justify-items: center; }
+  .planche figcaption { font-size: 26px; font-weight: 700; }
+  pre { white-space: pre-wrap; }
+</style>
+<h1>Flat Clock 3D, essai du widget</h1>
+<form id="reglages" autocomplete="off"></form>
+<div id="scene"></div>
+<pre id="journal"></pre>
+<script>
+const WIDGET = /*WIDGET*/null;
+const P = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+const cadres = [];
+const journal = (...m) => { console.log(...m); $('journal').textContent += m.join(' ') + '\n'; };
+
+/** Ce que bac.html fournit : window.widget, relié à la page par messages. Le cadre n'a aucun accès à la page. */
+function hote(init) {
+  const appels = { options: [], theme: [], pointeur: [], visible: [] };
+  window.widget = { ...init, quand: (nom, f) => { appels[nom].push(f); } };
+  addEventListener('message', ({ data: { nom, valeur } }) => {
+    if (nom === 'mesurer') return mesurer(valeur);
+    if (nom === 'options') window.widget.options = valeur;
+    if (nom === 'theme') window.widget.theme = valeur;
+    if (nom === 'reduit') { window.widget.reduit = valeur; return; }
+    for (const f of appels[nom] || []) f(valeur);
+  });
+  addEventListener('error', (e) => parent.postMessage({ erreur: e.message + ' ligne ' + e.lineno }, '*'));
+  addEventListener('unhandledrejection', (e) => parent.postMessage({ erreur: String(e.reason) }, '*'));
+  addEventListener('securitypolicyviolation', (e) => parent.postMessage({ erreur: 'CSP ' + e.violatedDirective }, '*'));
+  // Horloge figée, avant que le widget lise l'heure.
+  if (init.heure) {
+    const Vrai = Date, fixe = new Vrai(init.heure).getTime();
+    window.Date = class extends Vrai { constructor(...a) { super(...(a.length ? a : [fixe])); } };
+  }
+  // Chronomètre : le temps passé dans chaque image du widget (réveils et requestAnimationFrame).
+  const durees = [], images = [];
+  let compte = false, forcer = false;
+  const chrono = (f, liste) => (...a) => {
+    const t = performance.now(); f(...a);
+    if (!compte) return;
+    // Lire un pixel de chaque toile oblige à finir le dessin en attente.
+    const js = performance.now() - t;
+    if (forcer) document.querySelectorAll('canvas').forEach((c) => c.getContext('2d').getImageData(0, 0, 1, 1));
+    liste.push([js, performance.now() - t]);
+  };
+  const raf = requestAnimationFrame.bind(window), st = setTimeout.bind(window);
+  window.requestAnimationFrame = (f) => raf(chrono(f, images));
+  window.setTimeout = (f, d) => st(chrono(f, durees), d);
+  const bilan = (l) => {
+    if (!l.length) return 'aucune';
+    const s = (i) => { const v = l.map((x) => x[i]).sort((a, b) => a - b); return `médiane ${v[v.length >> 1].toFixed(2)} ms, 95 % ${v[Math.floor(v.length * 0.95)].toFixed(2)} ms, max ${v[v.length - 1].toFixed(2)} ms`; };
+    return `${l.length} images ; script : ${s(0)}` + (forcer ? ` ; script + dessin forcé : ${s(1)}` : '');
+  };
+  async function mesurer(force) {
+    forcer = force;
+    const attendre = (ms) => new Promise((r) => st(r, ms));
+    const souris = (t) => appels.pointeur.forEach((f) => f({ x: Math.sin(t / 400), y: Math.cos(t / 530) }));
+    compte = true;
+    durees.length = images.length = 0;
+    const debut = performance.now();
+    await new Promise((fin) => { const pas = (t) => { if (t - debut > 3000) return fin(); souris(t); raf(pas); }; raf(pas); });
+    const mouvement = bilan(images);
+    await attendre(9000);
+    images.length = durees.length = 0;
+    await attendre(4000);
+    const repos = `${durees.length} réveils et ${images.length} images animées en 4 s ; ${bilan(durees)}`;
+    appels.visible.forEach((f) => f(false));
+    images.length = durees.length = 0;
+    await attendre(2500);
+    const cache = `${durees.length + images.length} image en 2,5 s`;
+    appels.visible.forEach((f) => f(true));
+    compte = false;
+    parent.postMessage({ mesure: { cote: innerWidth, dpr: devicePixelRatio, mouvement, repos, cache } }, '*');
+  }
+}
+
+const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:";
+const reduitSysteme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function poser(w, cote, options, titre) {
+  const init = { options, theme: theme(), langue: 'fr', reduit: P.has('reduit') || reduitSysteme, heure: P.get('heure') || (P.has('planche') ? '2026-12-22T10:08:37' : '') };
+  const figure = document.createElement('figure'), cadre = document.createElement('iframe'), legende = document.createElement('figcaption');
+  cadre.setAttribute('sandbox', 'allow-scripts');
+  cadre.title = titre;
+  cadre.width = cadre.height = cote;
+  cadre.srcdoc = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${CSP}">` +
+    `<script>(${hote})(${JSON.stringify(init).replace(/</g, '\\u003c')})<\/script>${w.html}`;
+  legende.textContent = titre;
+  figure.append(cadre, legende);
+  $('scene').append(figure);
+  cadres.push(cadre);
+  return new Promise((r) => { cadre.onload = r; });
+}
+
+const dire = (nom, valeur) => cadres.forEach((c) => c.contentWindow.postMessage({ nom, valeur }, '*'));
+function theme() {
+  const s = getComputedStyle(document.documentElement), v = (n) => s.getPropertyValue(n).trim();
+  return { sombre: document.documentElement.classList.contains('sombre'), fond: v('--fond'), texte: v('--texte'), accent: v('--accent') };
+}
+
+function champ(o, valeur, changer) {
+  const l = document.createElement('label'), e = document.createElement(o.type === 'choix' ? 'select' : 'input');
+  if (o.type === 'choix') e.append(...o.choix.map(([v, n]) => new Option(n, v)));
+  else if (o.type === 'nombre') Object.assign(e, { type: 'range', min: o.min, max: o.max, step: o.pas });
+  else if (o.type === 'oui-non') { e.type = 'checkbox'; l.className = 'case'; }
+  else e.type = o.type === 'couleur' ? 'color' : 'text';
+  if (o.type === 'oui-non') e.checked = valeur; else e.value = valeur;
+  e.addEventListener('input', () => changer(o.type === 'oui-non' ? e.checked : o.type === 'nombre' ? +e.value : e.value));
+  l.append(o.nom, e);
+  $('reglages').append(l);
+}
+
+addEventListener('message', ({ data }) => {
+  if (data.erreur) journal('ERREUR', data.erreur);
+  if (data.mesure) {
+    const m = data.mesure;
+    journal(`${m.cote} px, densité ${m.dpr}\n  souris en mouvement : ${m.mouvement}\n  au repos : ${m.repos}\n  caché : ${m.cache}`);
+    document.documentElement.dataset.mesure = 'faite';
+  }
+});
+
+async function lancer(w) {
+  const options = Object.fromEntries(w.options.map((o) => [o.cle, o.defaut]));
+  for (const o of w.options) if (P.has(o.cle)) options[o.cle] = o.type === 'nombre' ? +P.get(o.cle) : P.get(o.cle);
+  document.documentElement.classList.toggle('sombre', P.has('sombre') || P.has('planche'));
+  if (P.has('planche')) {
+    document.body.className = 'planche';
+    await Promise.all(w.options[0].choix.map(([id, nom]) => poser(w, 380, { ...options, modele: id, ombre: P.get('ombre') || 'resserree' }, nom)));
+  } else {
+    for (const o of w.options) champ(o, options[o.cle], (v) => { options[o.cle] = v; dire('options', { ...options }); });
+    champ({ nom: 'Thème sombre', type: 'oui-non' }, P.has('sombre'), (v) => { document.documentElement.classList.toggle('sombre', v); dire('theme', theme()); });
+    champ({ nom: 'Mouvement réduit', type: 'oui-non' }, P.has('reduit') || reduitSysteme, (v) => dire('reduit', v));
+    champ({ nom: 'Visible', type: 'oui-non' }, true, (v) => dire('visible', v));
+    champ({ nom: 'Bord des cadres', type: 'oui-non' }, false, (v) => document.body.classList.toggle('reperes', v));
+    const cotes = (P.get('tailles') || '120,220,420').split(',').map(Number);
+    await Promise.all(cotes.map((c) => poser(w, c, options, c + ' px')));
+  }
+
+  // Souris : -1 à 1 selon la place dans la page, 0 au centre du widget, une fois par image au plus.
+  let position = null;
+  const envoyer = () => {
+    const [mx, my] = position; position = null;
+    for (const c of cadres) {
+      const r = c.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+      const part = (v, centre, fin) => Math.max(-1, Math.min(1, v < centre ? (v - centre) / Math.max(1, centre) : (v - centre) / Math.max(1, fin - centre)));
+      c.contentWindow.postMessage({ nom: 'pointeur', valeur: { x: part(mx, x0, innerWidth), y: part(my, y0, innerHeight) } }, '*');
+    }
+  };
+  addEventListener('pointermove', (e) => { if (!position) requestAnimationFrame(envoyer); position = [e.clientX, e.clientY]; });
+  if (P.has('reperes')) document.body.classList.add('reperes');
+  if (P.has('souris')) {
+    // Un léger va-et-vient autour du point demandé : la montre reste penchée pour la capture.
+    const [x, y] = P.get('souris').split(',').map(Number);
+    setInterval(() => { const d = 0.02 * Math.sin(performance.now() / 30); dire('pointeur', { x: x + d, y: y + d }); }, 16);
+  }
+  if (P.has('mesure')) setTimeout(() => dire('mesurer', P.get('mesure') === 'force'), 800);
+}
+
+if (WIDGET) lancer(WIDGET);
+else fetch('../flat-clock-3d.widget.json').then((r) => r.json()).then(lancer).catch(() => {
+  const l = document.createElement('label'), e = document.createElement('input');
+  e.type = 'file'; e.accept = '.json';
+  e.onchange = async () => { const w = JSON.parse(await e.files[0].text()); $('reglages').textContent = ''; lancer(w); };
+  l.append('Choisir flat-clock-3d.widget.json', e);
+  $('reglages').append(l);
+});
+</script>
+</html>

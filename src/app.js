@@ -1,0 +1,497 @@
+/*
+ * app.js : la page. construire.js met devant ce fichier extraire.js, rendu.js et la liste d'origine (FWS_DEFAUT).
+ * Tout est gardé dans localStorage : fws-cartes (absent tant qu'on n'a rien changé), fws-reglages, fws-histo.
+ */
+/* global Extraire, Rendu, FWS_DEFAUT */
+const FWS = (() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const html = document.documentElement, esc = Rendu.esc;
+  const sobre = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const memoire = {
+    lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+    ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { avis('Enregistrement impossible : le stockage du navigateur est plein ou bloqué.'); return false; } },
+    oter(k) { try { localStorage.removeItem(k); } catch { /* rien à ôter */ } },
+  };
+  const copie = (v) => JSON.parse(JSON.stringify(v));
+  const valides = (v) => Array.isArray(v) && v.every((c) => c && typeof c.id === 'string' && Array.isArray(c.l));
+
+  // ---------------------------------------------------------------- état
+  let perso = memoire.lire('fws-cartes', null);
+  let cartes = valides(perso) ? perso : copie(FWS_DEFAUT);
+  const reg = { style: 'bleu', theme: 'auto', moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, foxy: true, onglet: 'accueil', ...memoire.lire('fws-reglages', {}) };
+  const CONNUS = FWS_DEFAUT.flatMap((c) => c.l);
+  const MOTEURS = { Google: 'https://www.google.com/search?q={R}', 'Mode IA Google': 'https://www.google.com/search?udm=50&q={R}' };
+  for (const n of ['DuckDuckGo', 'Brave Search', 'Qwant', 'Ecosia', 'Startpage', 'Bing', 'Perplexity', 'ChatGPT']) MOTEURS[n] = CONNUS.find((l) => l.t === n)?.r;
+  const ALIAS = { yt: 'YouTube', w: 'Wikipédia', m: 'Maps', im: 'Images', tr: 'Traduction', dl: 'DeepL', gm: 'Gmail', gd: 'Drive', gpt: 'ChatGPT', cl: 'Claude', px: 'Perplexity', dd: 'DuckDuckGo', br: 'Brave Search', x: 'X', bs: 'Bluesky', rd: 'Reddit', li: 'LinkedIn', fb: 'Facebook', ig: 'Instagram', dz: 'Deezer', sp: 'Spotify', sc: 'SoundCloud', az: 'Amazon', lbc: 'Leboncoin', vt: 'Vinted', osm: 'OpenStreetMap', gh: 'GitHub', so: 'Stack Overflow', mdn: 'MDN', npm: 'npm', lg: 'Légifrance', hn: 'Hacker News' };
+
+  const q = $('#q'), zones = { haut: $('#haut'), bas: $('#bas') };
+  const trouver = (id) => cartes.find((c) => c.id === id);
+  const tous = () => cartes.flatMap((c) => c.l);
+  const nouvelId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+  function dessiner() {
+    zones.haut.innerHTML = Rendu.zone(cartes, 'haut');
+    zones.bas.innerHTML = Rendu.zone(cartes, 'bas');
+    organiser(html.dataset.organiser === '1');
+    marquer();
+  }
+  function sauver() { perso = cartes; return memoire.ecrire('fws-cartes', cartes); }
+
+  // Chaque changement garde l'état d'avant : « Annuler » dans l'avis, ou Ctrl+Z.
+  const passe = [];
+  function changer(message, f) {
+    passe.push({ cartes: copie(cartes), perso: Boolean(perso) }); if (passe.length > 30) passe.shift();
+    f(); sauver(); dessiner(); avis(message, 'Annuler', annuler);
+  }
+  function annuler() {
+    const p = passe.pop(); if (!p) return;
+    cartes = p.cartes;
+    if (p.perso) sauver(); else { perso = null; memoire.oter('fws-cartes'); }
+    dessiner(); avis('Changement annulé.');
+  }
+
+  let minuteurAvis;
+  function avis(message, action, f) {
+    const b = $('#avis'); clearTimeout(minuteurAvis);
+    b.innerHTML = `<span>${esc(message)}</span>${action ? `<button type="button">${esc(action)}</button>` : ''}`;
+    b.classList.add('vu');
+    if (action) $('button', b).onclick = () => { b.classList.remove('vu'); f(); };
+    minuteurAvis = setTimeout(() => { b.classList.remove('vu'); b.innerHTML = ''; }, action ? 9000 : 4000);
+  }
+
+  // ---------------------------------------------------------------- liens : ouvrir ou chercher
+  const lienDe = (a) => { const c = a.closest('.carte'); return c && trouver(c.dataset.id)?.l[[...a.closest('ul').children].indexOf(a.parentNode)]; };
+  const remplir = (r, texte) => r.replaceAll('{R}', encodeURIComponent(texte));
+  /** Au survol, au focus et au clic : l'adresse du lien devient celle de la recherche si le champ est rempli. */
+  function viser(a) {
+    const l = lienDe(a); if (!l) return;
+    const texte = q.value.trim(), cherche = Boolean(texte && l.r);
+    a.href = cherche ? remplir(l.r, texte) : l.u;
+    const neuf = reg.ouvrir === 'toujours' || (reg.ouvrir === 'auto' && cherche);
+    if (neuf) { a.target = '_blank'; a.rel = 'noopener'; } else a.removeAttribute('target');
+    return cherche;
+  }
+  const surLien = (e) => { const a = e.target.closest?.('.carte li a'); if (a) viser(a); };
+  for (const t of ['pointerover', 'focusin', 'pointerdown']) $('#page').addEventListener(t, surLien, { passive: true });
+  $('#page').addEventListener('click', (e) => {
+    const a = e.target.closest('.carte li a');
+    if (a) {
+      if (html.dataset.organiser === '1') { e.preventDefault(); menuLien(a); return; }
+      if (viser(a)) retenir(q.value.trim());
+      return;
+    }
+    if (e.target.closest('[data-agir="modifier"]')) ouvrirEditeur({ id: e.target.closest('.carte').dataset.id });
+  });
+
+  /** Pendant la frappe : les sites sans recherche s'estompent (CSS), ceux dont le nom commence pareil ressortent. */
+  const plat = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function marquer() {
+    const texte = plat(q.value.trim());
+    html.toggleAttribute('data-saisie', texte !== '');
+    for (const a of $$('.carte a.pareil')) a.classList.remove('pareil');
+    if (texte.length > 1) for (const a of $$('.carte li a')) if (plat(a.textContent).startsWith(texte)) a.classList.add('pareil');
+  }
+
+  // ---------------------------------------------------------------- recherche
+  const RE_ADRESSE = /^(?:https?:\/\/\S+|localhost(?::\d+)?(?:\/\S*)?|(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?)$/i;
+  function comprendre(texte) {
+    const m = /^(\S+)\s+(.+)$/.exec(texte);
+    if (m) {
+      const nom = ALIAS[m[1].toLowerCase()], l = nom && (tous().find((x) => x.t === nom && x.r) || CONNUS.find((x) => x.t === nom));
+      if (l?.r) return { l, mots: m[2], url: remplir(l.r, m[2]), dit: `Entrée cherche « ${m[2]} » sur ${l.t}.` };
+    }
+    if (RE_ADRESSE.test(texte) && Extraire.adresse(texte)) { const u = Extraire.adresse(texte); return { url: u, direct: true, dit: `Entrée ouvre ${Rendu.site(u)}.` }; }
+    return { mots: texte, url: remplir(MOTEURS[reg.moteur] || MOTEURS.Google, texte), dit: `Entrée cherche sur ${reg.moteur}. Un clic sur un site y cherche votre texte.` };
+  }
+  function partir(url) { if (reg.ouvrir === 'toujours') window.open(url, '_blank', 'noopener'); else location.assign(url); }
+  function retenir(texte) {
+    if (!reg.histo || !texte) return;
+    memoire.ecrire('fws-histo', [texte, ...memoire.lire('fws-histo', []).filter((x) => x !== texte)].slice(0, 60));
+  }
+
+  const liste = $('#propositions'); let choix = [], actif = -1, demande = 0, minuteurWiki;
+  function proposer(items) {
+    choix = items; actif = -1;
+    liste.hidden = !items.length; q.setAttribute('aria-expanded', String(items.length > 0)); q.removeAttribute('aria-activedescendant');
+    liste.innerHTML = items.map((x, i) => `<li role="option" id="p${i}" aria-selected="false"><span>${esc(x.t)}</span><small>${esc(x.d)}</small></li>`).join('');
+  }
+  function pointer(i) {
+    actif = (i + choix.length + 1) % (choix.length + 1); if (actif === choix.length) actif = -1;
+    $$('li', liste).forEach((li, k) => li.setAttribute('aria-selected', String(k === actif)));
+    if (actif >= 0) q.setAttribute('aria-activedescendant', 'p' + actif); else q.removeAttribute('aria-activedescendant');
+  }
+  const historique = (debut) => memoire.lire('fws-histo', []).filter((x) => plat(x).startsWith(debut) && plat(x) !== debut).map((x) => ({ t: x, d: 'Déjà cherché', mots: x }));
+  function propositions() {
+    const texte = q.value.trim(), p = plat(texte), items = [], m = /^(\S+)\s+(.+)$/.exec(texte);
+    if (!texte) return proposer([]);
+    if (m) { const debut = plat(m[1]); tous().filter((l) => l.r && debut.length > 2 && plat(l.t).split(' ')[0] === debut).slice(0, 2).forEach((l) => items.push({ t: m[2], d: `Chercher sur ${l.t}`, url: remplir(l.r, m[2]), mots: m[2] })); }
+    if (p.length > 1) tous().filter((l) => plat(l.t).startsWith(p)).slice(0, 3).forEach((l) => items.push({ t: l.t, d: 'Ouvrir le site', url: l.u, direct: true }));
+    items.push(...historique(p).slice(0, 3));
+    proposer(items);
+    clearTimeout(minuteurWiki); const n = ++demande;
+    if (!reg.wiki || p.length < 3 || RE_ADRESSE.test(texte) || comprendre(texte).l) return;
+    minuteurWiki = setTimeout(async () => {
+      try {
+        const r = await fetch('https://fr.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=5&search=' + encodeURIComponent(texte), { credentials: 'omit' });
+        const mots = (await r.json())[1] || [];
+        if (n !== demande || !mots.length || actif >= 0) return;
+        const vus = new Set(items.map((x) => plat(x.t)));
+        proposer([...items, ...mots.filter((x) => !vus.has(plat(x))).map((x) => ({ t: x, d: 'Chercher', mots: x }))]);
+      } catch { /* hors ligne : les propositions locales suffisent */ }
+    }, 160);
+  }
+  function suivre(x) { if (!x.direct) retenir(x.mots || q.value.trim()); proposer([]); partir(x.url || comprendre(x.mots).url); }
+
+  q.addEventListener('input', () => { const t = q.value.trim(); $('#vider').hidden = !q.value; $('#indice').textContent = comprendre(t).dit; marquer(); propositions(); });
+  q.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!choix.length && !q.value.trim()) proposer(historique('').slice(0, 8));
+      if (choix.length) { e.preventDefault(); pointer(actif + (e.key === 'ArrowDown' ? 1 : -1)); } else if (e.key === 'ArrowDown') { e.preventDefault(); liensVus()[0]?.focus(); }
+    } else if (e.key === 'Enter' && actif >= 0) { e.preventDefault(); suivre(choix[actif]); } else if (e.key === 'Escape') { if (choix.length) proposer([]); else if (q.value) vider(); } else if (e.key === 'Tab' && !e.shiftKey && placeSuivante(q.selectionEnd)) e.preventDefault();
+  });
+  q.addEventListener('blur', () => proposer([]));
+  liste.addEventListener('pointerdown', (e) => { e.preventDefault(); const li = e.target.closest('li'); if (li) suivre(choix[[...liste.children].indexOf(li)]); });
+  $('#chercher').addEventListener('submit', (e) => {
+    e.preventDefault(); const texte = q.value.trim().replace(/[{}]/g, ''); if (!texte) { q.focus(); return; }
+    const x = comprendre(texte); suivre({ ...x, mots: texte });
+  });
+  function vider() { q.value = ''; q.dispatchEvent(new Event('input')); q.focus(); }
+  $('#vider').onclick = vider;
+
+  // Recherche avancée : un modèle dans le champ, Tab passe d'un mot à remplacer au suivant
+  const OPERATEURS = [['Sur un seul site', 'site:{exemple.fr} {mots}'], ['Expression exacte', '"{mots exacts}"'], ['Un type de fichier', 'filetype:{pdf} {mots}'], ['Mot dans le titre', 'intitle:{mot}'], ["Mot dans l'adresse", 'inurl:{mot}'], ['Sans un mot', '{mots} -{mot à écarter}'], ["L'un ou l'autre", '{mot} OR {autre mot}'], ['Depuis une date', '{mots} after:{2026-01-01}'], ['Entre deux nombres', '{vélo} {200}..{400} €'], ['Définition', 'définition {mot}'], ['Conversion', '{100} {euros} en {dollars}'], ['Météo', 'météo {ville}'], ["Heure d'une ville", 'heure {ville}'], ['Traduire', 'traduire {mots} en {anglais}'], ['Itinéraire', 'itinéraire {départ} {arrivée}']];
+  $('#operateurs ul').innerHTML = OPERATEURS.map(([t, m], i) => `<li><button type="button" data-op="${i}"><span>${esc(t)}</span><code>${esc(m.replace(/[{}]/g, ''))}</code></button></li>`).join('');
+  $('#operateurs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-op]'); if (!b) return;
+    const deja = q.value.trim(); let m = OPERATEURS[b.dataset.op][1];
+    if (deja && !/[{}]/.test(deja)) m = m.replace(/\{(mots?|mots exacts)\}/, () => deja);
+    $('#operateurs').hidePopover(); q.focus(); q.value = m; q.dispatchEvent(new Event('input')); proposer([]);
+    if (!placeSuivante(0)) q.setSelectionRange(m.length, m.length);
+  });
+  function placeSuivante(depuis) {
+    const m = /\{[^}]*\}/g; m.lastIndex = depuis; const x = m.exec(q.value) || /\{[^}]*\}/.exec(q.value); if (!x) return false;
+    // les accolades partent, le mot reste sélectionné : la frappe le remplace
+    q.value = q.value.slice(0, x.index) + x[0].slice(1, -1) + q.value.slice(x.index + x[0].length);
+    q.setSelectionRange(x.index, x.index + x[0].length - 2); return true;
+  }
+
+  // ---------------------------------------------------------------- clavier dans la grille
+  const liensVus = () => $$('.carte li a').filter((a) => a.offsetParent);
+  function voisin(a, touche) {
+    const r = a.getBoundingClientRect(), x = r.left + Math.min(r.width, 60) / 2, y = r.top + r.height / 2; let mieux, d = Infinity;
+    for (const b of liensVus()) {
+      if (b === a) continue; const s = b.getBoundingClientRect(), dx = s.left + Math.min(s.width, 60) / 2 - x, dy = s.top + s.height / 2 - y;
+      const ok = { ArrowUp: dy < -4, ArrowDown: dy > 4, ArrowLeft: dx < -4 && Math.abs(dy) < 40, ArrowRight: dx > 4 && Math.abs(dy) < 40 }[touche]; if (!ok) continue;
+      const n = /Up|Down/.test(touche) ? Math.abs(dy) + Math.abs(dx) * 4 : Math.abs(dx) + Math.abs(dy) * 4; if (n < d) { d = n; mieux = b; }
+    }
+    return mieux;
+  }
+  $('#page').addEventListener('keydown', (e) => {
+    const a = e.target.closest?.('.carte li a'); if (!a || e.ctrlKey || e.metaKey) return;
+    if (e.altKey) { const sens = { ArrowUp: 'monter', ArrowDown: 'descendre', Home: 'premier', End: 'dernier', ArrowLeft: 'avant', ArrowRight: 'apres' }[e.key]; if (sens) { e.preventDefault(); deplacer(...place(a), sens); } return; }
+    if (/^Arrow/.test(e.key)) { e.preventDefault(); const v = voisin(a, e.key); if (v) v.focus(); else if (e.key === 'ArrowUp') q.focus(); } else if (/^[\p{L}\p{N}]$/u.test(e.key)) {
+      const t = liensVus(), i = t.indexOf(a), v = [...t.slice(i + 1), ...t.slice(0, i)].find((b) => plat(b.textContent)[0] === plat(e.key)); if (v) v.focus();
+    }
+  });
+  addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return;
+    const champ = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+    if (e.key === '/' && !champ) { e.preventDefault(); q.focus(); q.select(); }
+    if (e.key === 'Escape' && !champ) { if (html.dataset.organiser === '1') organiser(false); q.focus(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && passe.length && (!champ || (document.activeElement === q && !q.value))) { e.preventDefault(); annuler(); }
+  });
+
+  // ---------------------------------------------------------------- ranger les liens
+  const place = (a) => { const c = a.closest('.carte'); return [c.dataset.id, [...a.closest('ul').children].indexOf(a.parentNode)]; };
+  function montrer(id, i) { const a = $(`.carte[data-id="${CSS.escape(id)}"] li:nth-child(${i + 1}) a`); a?.focus({ preventScroll: true }); a?.scrollIntoView({ block: 'nearest' }); return a; }
+  /** Déplace un lien. `ou` : premier, monter, descendre, dernier, avant et apres (carte voisine), ou { id, i }. Rend sa nouvelle place. */
+  function deplacer(id, i, ou, garderFocus = true) {
+    const c = trouver(id), l = c?.l[i]; if (!l) return null;
+    let but = c, j = i; const n = c.l.length;
+    if (typeof ou === 'object') { but = trouver(ou.id); j = ou.i; if (but === c && j > i) j--; } else if (ou === 'premier') j = 0; else if (ou === 'dernier') j = n - 1; else if (ou === 'monter') j = Math.max(0, i - 1); else if (ou === 'descendre') j = Math.min(n - 1, i + 1); else { const ici = cartes.filter((x) => x.o === c.o).sort((a, b) => (a.z === b.z ? 0 : a.z === 'haut' ? -1 : 1)), k = ici.indexOf(c) + (ou === 'avant' ? -1 : 1); if (!ici[k]) return null; but = ici[k]; j = Math.min(i, but.l.length); }
+    if (but === c && j === i) return { id, i };
+    j = Math.min(j, but === c ? n - 1 : but.l.length);
+    changer(but === c ? `${l.t} : place ${j + 1} sur ${n} dans ${c.n}.` : `${l.t} est maintenant dans ${but.n}.`, () => { c.l.splice(i, 1); but.l.splice(j, 0, l); });
+    if (garderFocus) montrer(but.id, j);
+    return { id: but.id, i: j };
+  }
+
+  const menu = $('#menu'); let vise = null;
+  function menuLien(a) {
+    const [id, i] = place(a), c = trouver(id), l = c.l[i]; vise = { id, i };
+    const b = (agir, nom, icone, off) => `<button type="button" data-m="${agir}"${off ? ' disabled' : ''}><svg aria-hidden="true"><use href="#i-${icone}"/></svg>${nom}</button>`;
+    menu.innerHTML = `<p>${esc(l.t)}</p>${b('premier', 'En premier', 'premier', !i)}${b('monter', 'Plus haut', 'monter', !i)}${b('descendre', 'Plus bas', 'descendre', i === c.l.length - 1)}${b('dernier', 'En dernier', 'dernier', i === c.l.length - 1)}`
+      + `<label for="m-carte">Vers une autre carte</label><select id="m-carte">${cartes.map((x) => `<option value="${esc(x.id)}"${x === c ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select>${b('supprimer', 'Supprimer le lien', 'oter')}`;
+    for (const x of $$('.carte a.vise')) x.classList.remove('vise'); a.classList.add('vise');
+    if (!menu.matches(':popover-open')) menu.showPopover();
+    const r = a.getBoundingClientRect(), m = menu.getBoundingClientRect();
+    menu.style.left = Math.max(8, Math.min(r.left, innerWidth - m.width - 8)) + 'px';
+    menu.style.top = (r.bottom + m.height + 12 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - m.height - 6)) + 'px';
+  }
+  menu.addEventListener('toggle', (e) => { if (e.newState === 'closed') for (const x of $$('.carte a.vise')) x.classList.remove('vise'); });
+  function suite(p, agir) { if (!p) return; const a = montrer(p.id, p.i); if (a) { menuLien(a); ($(`[data-m="${agir}"]:not(:disabled)`, menu) || $('button:not(:disabled)', menu))?.focus(); } }
+  menu.addEventListener('click', (e) => {
+    const agir = e.target.closest('[data-m]')?.dataset.m; if (!agir || !vise) return; const { id, i } = vise;
+    if (agir === 'supprimer') { const c = trouver(id), l = c.l[i]; menu.hidePopover(); changer(`${l.t} supprimé de ${c.n}.`, () => c.l.splice(i, 1)); montrer(id, Math.min(i, c.l.length - 1)); } else suite(deplacer(id, i, agir, false), agir);
+  });
+  menu.addEventListener('change', (e) => { if (e.target.id === 'm-carte') suite(deplacer(vise.id, vise.i, { id: e.target.value, i: 1e6 }, false), 'premier'); });
+
+  function organiser(oui) {
+    html.dataset.organiser = oui ? '1' : '';
+    $('[data-agir="organiser"]').setAttribute('aria-pressed', String(oui)); $('[data-agir="organiser"]').textContent = oui ? 'Terminer' : 'Organiser';
+    for (const t of $$('.carte .tete')) t.draggable = oui;
+    for (const z of Object.values(zones)) {
+      $$('.nouvelle', z).forEach((b) => b.remove());
+      if (oui) z.insertAdjacentHTML('beforeend', '<button type="button" class="nouvelle" data-agir="nouvelle">Nouvelle carte</button>');
+    }
+    document.dispatchEvent(new CustomEvent('fws-organiser', { detail: oui }));
+  }
+
+  // ---------------------------------------------------------------- glisser : liens, cartes, et tout lien venu d'ailleurs
+  const repere = $('#repere'); let tire = null, cible = null;
+  function tracer(x, y, l, h) { repere.hidden = false; repere.style.cssText = `left:${x}px;top:${y}px;width:${l}px;height:${h}px`; }
+  function lacher() { repere.hidden = true; cible = null; }
+  function viserLien(ul, x, y) {
+    const lis = [...ul.children], enLigne = getComputedStyle(ul).display !== 'block', r = lis.map((li) => li.getBoundingClientRect());
+    let i = r.findIndex((s) => (enLigne ? y < s.top || (y <= s.bottom && x < s.left + s.width / 2) : y < s.top + s.height / 2)); if (i < 0) i = lis.length;
+    const p = r[i], d = r.at(-1), u = ul.getBoundingClientRect();
+    if (enLigne) { const s = p || d; tracer((p ? s.left : s?.right ?? u.left) - 2, (s ?? u).top, 3, s?.height ?? 24); } else tracer(u.left, (p ? p.top : d?.bottom ?? u.top) - 2, u.width, 3);
+    return i;
+  }
+  $('#page').addEventListener('dragstart', (e) => {
+    const a = e.target.closest?.('.carte li a'), t = e.target.closest?.('.carte .tete[draggable="true"]');
+    if (a) { const l = lienDe(a), [id, i] = place(a); a.href = l.u; tire = { sorte: 'lien', id, i }; e.dataTransfer.setData('text/uri-list', l.u); e.dataTransfer.setData('text/plain', `${l.u} ${l.t}`); e.dataTransfer.effectAllowed = 'copyMove'; a.classList.add('tire'); } else if (t) { const c = t.closest('.carte'); tire = { sorte: 'carte', id: c.dataset.id }; e.dataTransfer.setData('text/plain', trouver(c.dataset.id).n); e.dataTransfer.effectAllowed = 'move'; c.classList.add('tire'); }
+  });
+  $('#page').addEventListener('dragover', (e) => {
+    if (e.target.closest('#chercher') || e.dataTransfer.types.includes('application/x-fws-widget')) return;
+    const c = e.target.closest('.carte'), z = e.target.closest('.zone'); if (!z) { lacher(); return; }
+    e.preventDefault(); e.dataTransfer.dropEffect = tire ? 'move' : 'copy';
+    if (tire?.sorte === 'carte') {
+      if (!c || c.dataset.id === tire.id) { lacher(); return; }
+      const r = c.getBoundingClientRect(), enPile = r.width > z.clientWidth * 0.7, apres = enPile ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
+      cible = { id: c.dataset.id, apres }; if (enPile) tracer(r.left, (apres ? r.bottom : r.top) - 2, r.width, 4); else tracer((apres ? r.right : r.left) - 2, r.top, 4, r.height);
+    } else if (c) cible = { id: c.dataset.id, i: viserLien($('ul', c), e.clientX, e.clientY) }; else lacher();
+  });
+  $('#page').addEventListener('drop', async (e) => {
+    const b = cible; if (!e.target.closest('.zone')) return; e.preventDefault(); lacher(); if (!b) return;
+    if (tire?.sorte === 'lien') deplacer(tire.id, tire.i, b, false); else if (tire?.sorte === 'carte') {
+      const c = trouver(tire.id), v = trouver(b.id);
+      changer(`Carte ${c.n} déplacée.`, () => { cartes.splice(cartes.indexOf(c), 1); c.o = v.o; c.z = v.z; cartes.splice(cartes.indexOf(v) + (b.apres ? 1 : 0), 0, c); });
+    } else ajouterA(b.id, await depuisTransfert(e.dataTransfer), b.i);
+  });
+  addEventListener('dragend', () => { tire = null; lacher(); $$('.tire').forEach((x) => x.classList.remove('tire')); });
+
+  /** Collage ou dépôt : on garde la lecture qui a trouvé le plus de liens et de titres (HTML de la page copiée, ou texte). */
+  async function depuisTransfert(dt) {
+    if (dt.files?.length) return Extraire.lire(await dt.files[0].text());
+    const essais = ['text/html', 'text/x-moz-url', 'text/plain', 'text/uri-list'].map((t) => dt.getData(t)).filter(Boolean).map(Extraire.lire);
+    const note = (r) => r.liens.length * 2 + r.liens.filter((l) => l.t).length;
+    return essais.sort((a, b) => note(b) - note(a))[0] || { liens: [], ecartes: 0 };
+  }
+  function fusion(l, neufs, i = l.length) {
+    const deja = new Set(l.map((x) => Extraire.cle(x.u))), plus = neufs.filter((x) => !deja.has(Extraire.cle(x.u)));
+    l.splice(i, 0, ...plus); return plus.length;
+  }
+  function ajouterA(id, trouve, i) {
+    if (!trouve.liens.length) { avis('Aucun lien trouvé dans ce que vous avez déposé.'); return; }
+    const c = trouver(id), neufs = Extraire.completer(trouve.liens, CONNUS), deja = new Set(c.l.map((x) => Extraire.cle(x.u))), n = neufs.filter((x) => !deja.has(Extraire.cle(x.u))).length;
+    if (!n) { avis(`Déjà dans la carte ${c.n}.`); return; }
+    changer(n > 1 ? `${n} liens ajoutés à ${c.n}.` : `Lien ajouté à ${c.n}.`, () => fusion(c.l, neufs, i));
+  }
+
+  // ---------------------------------------------------------------- éditeur de carte
+  const ed = $('#editeur'), edT = $('#ed-texte'), edL = $('#ed-liste'), edR = $('#ed-rech');
+  let edition = null, minuteurEd;
+  const lireEd = () => {
+    const r = Extraire.lire(edT.value);
+    // recherches masquées : on les reprend de la carte puis de la liste connue ; montrées : le texte fait foi
+    return { ...r, liens: Extraire.completer(r.liens, edR.checked ? [] : [...edition.liens, ...CONNUS], !edR.checked).map((l, i) => ({ ...l, g: r.liens[i].g })) };
+  };
+  function ouvrirEditeur({ id = null, texte = '', ajout = false, brouillon = null }) {
+    const c = trouver(id);
+    edition = brouillon || { id, ajout, liens: copie(c?.l || []), depart: '' };
+    edR.checked = brouillon?.rech ?? false;
+    const nouveau = !c && !edition.ajout;
+    $('#ed-titre').textContent = edition.ajout ? 'Ajouter des liens' : nouveau ? 'Nouvelle carte' : `Modifier la carte ${c.n}`;
+    $('#ed-p-nom').hidden = edition.ajout; $('#ed-p-dest').hidden = !edition.ajout; $('#ed-p-page').hidden = edition.ajout;
+    $('#ed-nom').value = brouillon?.nom ?? c?.n ?? ''; $('#ed-page').value = brouillon?.page ?? (c ? `${c.o} ${c.z}` : `${reg.onglet} haut`);
+    $('[data-ed="supprimer"]').hidden = !c || edition.ajout; $('[data-ed="origine"]').hidden = !FWS_DEFAUT.some((x) => x.id === edition.id);
+    edT.value = brouillon?.texte ?? (texte || Extraire.enTexte(edition.liens));
+    edition.depart = brouillon?.depart ?? $('#ed-nom').value + '\n' + $('#ed-page').value + '\n' + (texte ? '' : edT.value);
+    ed.returnValue = ''; ed.showModal(); destinations(); apercu();
+    if (nouveau) $('#ed-nom').focus(); else { edT.focus(); edT.setSelectionRange(edT.value.length, edT.value.length); edT.scrollTop = texte || edition.ajout ? edT.scrollHeight : 0; }
+  }
+  function destinations(dossiers = 0) {
+    if (!edition.ajout) return; const s = $('#ed-dest'), garde = s.value;
+    s.innerHTML = (dossiers > 1 ? `<option value="+">Une carte par dossier trouvé (${dossiers})</option>` : '') + '<option value="">Une nouvelle carte</option>' + cartes.map((c) => `<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('');
+    if ([...s.options].some((o) => o.value === garde)) s.value = garde; if (dossiers > 1 && !edition.dossiersVus) { edition.dossiersVus = true; s.value = '+'; }
+  }
+  function apercu() {
+    const r = lireEd(), n = r.liens.length; edition.apercu = r.liens; destinations(new Set(r.liens.map((l) => l.g).filter(Boolean)).size);
+    $('#ed-bilan').textContent = !edT.value.trim() ? 'Les liens trouvés s\'affichent ici.' : !n ? 'Aucune adresse trouvée pour l\'instant.' : `${n} lien${n > 1 ? 's' : ''}${r.format === 'texte' ? '' : `, lu${n > 1 ? 's' : ''} en ${r.format}`}${r.ecartes ? `, ${r.ecartes} doublon${r.ecartes > 1 ? 's' : ''} écarté${r.ecartes > 1 ? 's' : ''}` : ''}`;
+    const b = (agir, nom, l, off) => `<button type="button" data-l="${agir}" title="${nom}" aria-label="${nom} : ${esc(l.t)}"${off ? ' disabled' : ''}><svg aria-hidden="true"><use href="#i-${agir}"/></svg></button>`;
+    edL.innerHTML = r.liens.map((l, i) => `<li draggable="true"><svg class="prise" aria-hidden="true"><use href="#i-prise"/></svg><span class="quoi"><b>${esc(l.t)}</b><small>${esc(Rendu.site(l.u))}${l.r ? ', avec recherche' : ''}</small></span>${b('premier', 'En premier', l, !i)}${b('monter', 'Plus haut', l, !i)}${b('descendre', 'Plus bas', l, i === n - 1)}${b('dernier', 'En dernier', l, i === n - 1)}${b('oter', 'Retirer', l)}</li>`).join('');
+  }
+  const ecrireEd = (liens) => { edition.liens = [...liens, ...edition.liens]; edT.value = Extraire.enTexte(liens, edR.checked); apercu(); };
+  edT.addEventListener('input', () => { clearTimeout(minuteurEd); minuteurEd = setTimeout(apercu, 120); });
+  function inserer(trouve) {
+    // Le collage devient tout de suite des lignes propres ; insertText garde l'annulation du navigateur (Ctrl+Z)
+    const liens = Extraire.completer(trouve.liens, CONNUS); edition.liens.push(...liens);
+    const groupes = edition.ajout && new Set(trouve.liens.map((l) => l.g).filter(Boolean)).size > 1; let g = null;
+    const texte = groupes ? trouve.liens.map((l, i) => { const t = l.g !== g ? `\n# ${l.g || 'Autres liens'}\n` : ''; g = l.g; return t + Extraire.enTexte([liens[i]], edR.checked); }).join('\n').trim() : Extraire.enTexte(liens, edR.checked);
+    const a = edT.value.slice(0, edT.selectionStart), z = edT.value.slice(edT.selectionEnd);
+    edT.focus(); document.execCommand('insertText', false, (a && !a.endsWith('\n') ? '\n' : '') + texte + (z && !z.startsWith('\n') ? '\n' : ''));
+    apercu();
+  }
+  edT.addEventListener('paste', (e) => {
+    const dt = e.clipboardData, brut = dt.getData('text/plain').trim();
+    const essais = [dt.getData('text/html'), brut].filter(Boolean).map(Extraire.lire).sort((a, b) => b.liens.length - a.liens.length || b.liens.filter((l) => l.t).length - a.liens.filter((l) => l.t).length);
+    const r = essais[0]; if (!r?.liens.length) return;
+    // une adresse collée au milieu d'une ligne : on laisse faire
+    if (r.liens.length === 1 && Extraire.adresse(brut) && edT.value.slice(edT.value.lastIndexOf('\n', edT.selectionStart - 1) + 1, edT.selectionStart).trim()) return;
+    e.preventDefault(); inserer(r);
+  });
+  edT.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+  edT.addEventListener('drop', async (e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); fichierLu(await e.dataTransfer.files[0].text()); });
+  function fichierLu(texte) { const r = Extraire.lire(texte); if (r.liens.length) inserer(r); else $('#ed-bilan').textContent = 'Aucun lien trouvé dans ce fichier.'; }
+  edR.addEventListener('change', () => { const c = !edR.checked; const l = Extraire.completer(Extraire.lire(edT.value).liens, c ? [] : [...edition.liens, ...CONNUS], !c); edition.liens = [...l, ...edition.liens]; edT.value = Extraire.enTexte(l, edR.checked); apercu(); });
+
+  const rangerEd = (i, agir) => {
+    const l = edition.apercu, x = l[i], j = { premier: 0, monter: i - 1, descendre: i + 1, dernier: l.length - 1 }[agir];
+    if (agir === 'oter') l.splice(i, 1); else { l.splice(i, 1); l.splice(j, 0, x); }
+    ecrireEd(l); return j ?? Math.min(i, l.length - 1);
+  };
+  edL.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-l]'); if (!b) return; const agir = b.dataset.l, j = rangerEd([...edL.children].indexOf(b.closest('li')), agir), li = edL.children[j];
+    if (li) { li.classList.add('bouge'); li.scrollIntoView({ block: 'nearest' }); ($(`[data-l="${agir}"]:not(:disabled)`, li) || $('button:not(:disabled)', li)).focus({ preventScroll: true }); }
+  });
+  let rang = -1;
+  edL.addEventListener('dragstart', (e) => { rang = [...edL.children].indexOf(e.target.closest('li')); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ' '); });
+  edL.addEventListener('dragover', (e) => { if (rang < 0) return; e.preventDefault(); const lis = [...edL.children]; let i = lis.findIndex((li) => { const r = li.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; }); if (i < 0) i = lis.length; lis.forEach((li, k) => { li.classList.toggle('ici', k === i); li.classList.toggle('fin', i === lis.length && k === i - 1); }); edL.dataset.i = i; });
+  edL.addEventListener('drop', (e) => { if (rang < 0) return; e.preventDefault(); const l = edition.apercu, [x] = l.splice(rang, 1); let i = Number(edL.dataset.i); if (i > rang) i--; l.splice(i, 0, x); ecrireEd(l); rang = -1; });
+  edL.addEventListener('dragend', () => { rang = -1; $$('li', edL).forEach((li) => li.classList.remove('ici', 'fin')); });
+
+  ed.addEventListener('click', (e) => {
+    const agir = e.target.closest('[data-ed]')?.dataset.ed; if (!agir) return;
+    if (agir === 'az') ecrireEd([...lireEd().liens].sort((a, b) => a.t.localeCompare(b.t, 'fr', { sensitivity: 'base', numeric: true })));
+    if (agir === 'origine') { const c = FWS_DEFAUT.find((x) => x.id === edition.id); $('#ed-nom').value = c.n; edition.liens = []; ecrireEd(copie(c.l)); }
+    if (agir === 'fichier') choisirFichier(fichierLu);
+    if (agir === 'supprimer') { const c = trouver(edition.id); ed.returnValue = 'fait'; ed.close('fait'); changer(`Carte ${c.n} supprimée.`, () => cartes.splice(cartes.indexOf(c), 1)); }
+  });
+  $('form', ed).addEventListener('submit', (e) => {
+    clearTimeout(minuteurEd); const { liens } = lireEd();
+    if (edT.value.trim() && !liens.length) { e.preventDefault(); $('#ed-bilan').textContent = 'Aucune adresse trouvée : rien à enregistrer.'; edT.focus(); return; }
+    if (edition.ajout) {
+      if (!liens.length) { e.preventDefault(); edT.focus(); return; }
+      const dest = $('#ed-dest').value, groupes = new Map();
+      if (dest === '+') liens.forEach((l) => { const g = l.g || 'Autres liens'; groupes.set(g, [...(groupes.get(g) || []), l]); }); else groupes.set(dest ? null : (liens.find((l) => l.g)?.g || 'Mes liens'), liens);
+      let premier = null;
+      changer(`${liens.length} lien${liens.length > 1 ? 's' : ''} enregistré${liens.length > 1 ? 's' : ''}.`, () => groupes.forEach((l, g) => {
+        let c = g === null ? trouver(dest) : cartes.find((x) => plat(x.n) === plat(g) && x.o === reg.onglet);
+        if (!c) { c = { id: nouvelId(), n: g.slice(0, 40), o: reg.onglet, z: 'bas', l: [] }; cartes.push(c); }
+        fusion(c.l, l.map(({ u, t, r }) => ({ u, t, r }))); premier ??= c.id;
+      }));
+      $(`.carte[data-id="${CSS.escape(premier)}"]`)?.scrollIntoView({ block: 'nearest' });
+    } else {
+      const c = trouver(edition.id), [o, z] = $('#ed-page').value.split(' '), n = $('#ed-nom').value.trim() || c?.n || 'Sans nom', l = liens.map(({ u, t, r }) => ({ u, t, r }));
+      changer(`Carte ${n} enregistrée.`, () => { if (c) Object.assign(c, { n, o, z, l }); else cartes.push({ id: nouvelId(), n, o, z, l }); });
+    }
+  });
+  ed.addEventListener('close', () => {
+    const fait = ed.returnValue; ed.returnValue = ''; if (fait) return;
+    const ici = $('#ed-nom').value + '\n' + $('#ed-page').value + '\n' + edT.value; if (ici === edition.depart || (edition.ajout && !edT.value.trim())) return;
+    const b = { ...edition, nom: $('#ed-nom').value, page: $('#ed-page').value, texte: edT.value, rech: edR.checked };
+    avis('Changements non enregistrés.', 'Les reprendre', () => ouvrirEditeur({ id: b.id, brouillon: b }));
+  });
+
+  // Coller n'importe où dans la page ouvre l'ajout ; dans le champ, seulement une liste d'au moins deux liens
+  addEventListener('paste', async (e) => {
+    if (document.querySelector('dialog[open]') || (e.target.matches?.('input, textarea, select') && e.target !== q)) return;
+    const brut = e.clipboardData.getData('text/plain'), r = await depuisTransfert({ getData: (t) => (t === 'text/plain' ? brut : e.clipboardData.getData(t)) });
+    if (r.liens.length < (e.target === q ? 2 : 1)) return;
+    if (e.target === q) vider(); ouvrirEditeur({ ajout: true }); inserer(r);
+  });
+
+  // ---------------------------------------------------------------- préférences, fichiers, onglets
+  let fichierPour = null;
+  function choisirFichier(f) { fichierPour = f; const x = $('#fichier'); x.value = ''; x.click(); }
+  $('#fichier').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) fichierPour(await f.text(), f.name); });
+  function telecharger(nom, texte) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texte], { type: 'application/json' })); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+
+  function regler(cle, valeur) {
+    reg[cle] = valeur; memoire.ecrire('fws-reglages', reg); appliquer();
+    if (cle === 'histo' && !valeur) memoire.oter('fws-histo');
+  }
+  function appliquer() {
+    if (!MOTEURS[reg.moteur]) reg.moteur = 'Google';
+    html.dataset.style = reg.style; html.dataset.onglet = reg.onglet; html.dataset.foxy = reg.foxy ? '' : 'non';
+    if (reg.theme === 'auto') delete html.dataset.theme; else html.dataset.theme = reg.theme;
+    $$('[data-style-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.styleChoix === reg.style)));
+    $$('nav [data-onglet]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.onglet === reg.onglet)));
+    if (!q.value) $('#indice').textContent = comprendre('').dit;
+    document.dispatchEvent(new Event('fws-theme'));
+  }
+  $('#pr-moteur').innerHTML = Object.keys(MOTEURS).filter((n) => MOTEURS[n]).map((n) => `<option>${esc(n)}</option>`).join('');
+  const pr = $('#preferences');
+  function ouvrirPreferences() { for (const x of $$('[data-reg]', pr)) { if (x.type === 'checkbox') x.checked = reg[x.dataset.reg]; else x.value = reg[x.dataset.reg]; } pr.showModal(); }
+  pr.addEventListener('change', (e) => { const x = e.target; if (x.dataset.reg) regler(x.dataset.reg, x.type === 'checkbox' ? x.checked : x.value); });
+  const enSection = () => cartes.map((c) => `# ${c.n}\n${Extraire.enTexte(c.l, true)}`).join('\n\n');
+  pr.addEventListener('click', async (e) => {
+    const agir = e.target.closest('[data-pr]')?.dataset.pr; if (!agir) return;
+    if (agir === 'exporter') { telecharger(`fast-web-start-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ fws: 2, cartes, reglages: reg, widgets: memoire.lire('fws-widgets', []) }, null, 1)); return; }
+    if (agir === 'copier') { try { await navigator.clipboard.writeText(enSection()); avis('Tous vos liens sont copiés, une adresse et un titre par ligne.'); } catch { avis('Copie refusée par le navigateur.'); } pr.close(); return; }
+    if (agir === 'oublier') { memoire.oter('fws-histo'); avis('Recherches effacées.'); pr.close(); return; }
+    if (agir === 'origine') { pr.close(); changer("Page d'origine rétablie.", () => { cartes = copie(FWS_DEFAUT); }); perso = null; memoire.oter('fws-cartes'); return; }
+    if (agir === 'importer') {
+      choisirFichier((texte) => {
+        pr.close(); let x = null; try { x = JSON.parse(texte); } catch { /* pas un export : lecture libre */ }
+        if (x?.fws === 2 && valides(x.cartes)) {
+          changer('Export rétabli.', () => { cartes = x.cartes.map((c) => ({ id: c.id, n: String(c.n), o: c.o === 'code' ? 'code' : 'accueil', z: c.z === 'bas' ? 'bas' : 'haut', l: c.l.filter((l) => Extraire.adresse(l.u)).map((l) => ({ u: Extraire.adresse(l.u), t: String(l.t), r: Extraire.adresse(l.r || '') })) })); });
+          if (x.reglages) { Object.keys(reg).forEach((k) => { if (typeof x.reglages[k] === typeof reg[k]) reg[k] = x.reglages[k]; }); memoire.ecrire('fws-reglages', reg); appliquer(); }
+          document.dispatchEvent(new CustomEvent('fws-widgets', { detail: x.widgets }));
+        } else { ouvrirEditeur({ ajout: true }); fichierLu(texte); }
+      });
+    }
+  });
+
+  const AIDE = [['/', 'Revenir au champ de recherche'], ['Flèches', 'Passer d\'un lien à l\'autre'], ['Une lettre', 'Sauter au lien suivant qui commence ainsi'], ['Alt + haut, bas', 'Monter ou descendre le lien'], ['Alt + Début, Fin', 'Le mettre en premier, en dernier'], ['Alt + gauche, droite', 'L\'envoyer dans la carte voisine'], ['Ctrl + Z', 'Annuler le dernier changement'], ['Ctrl + V', 'Coller des liens, n\'importe où dans la page'], ['Glisser', 'Déplacer un lien, ou en déposer un depuis un autre onglet']];
+  function ouvrirAide() {
+    $('#ai-liste').innerHTML = AIDE.map(([k, t]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(t)}</dd>`).join('');
+    $('#ai-alias').innerHTML = Object.entries(ALIAS).map(([k, t]) => `<li><kbd>${k}</kbd> ${esc(t)}</li>`).join(''); $('#aide').showModal();
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.onglet) regler('onglet', b.dataset.onglet); else if (b.dataset.styleChoix) regler('style', b.dataset.styleChoix); else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = `${reg.onglet} ${b.parentNode.id}`; }, organiser: () => organiser(html.dataset.organiser !== '1'), preferences: ouvrirPreferences, aide: ouvrirAide, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
+  });
+  // Clic à côté d'une fenêtre : elle se ferme (l'éditeur propose de reprendre ce qui n'était pas enregistré)
+  for (const d of $$('dialog')) { let hors = false; const dehors = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }; d.addEventListener('pointerdown', (e) => { hors = dehors(e); }); d.addEventListener('pointerup', (e) => { if (hors && dehors(e)) d.close(); }); }
+
+  // ---------------------------------------------------------------- heure, Foxy
+  function heure() {
+    const d = new Date(), t = $('#heure time'); t.dateTime = d.toISOString();
+    t.innerHTML = `<b>${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</b> ${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+    setTimeout(heure, 60050 - (Date.now() % 60000));
+  }
+  function foxy() {
+    const f = $('#foxy'); let x = innerWidth * 0.8, y = 300, prevu = 0, repos;
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !reg.foxy) return; x = e.clientX; y = e.clientY;
+      prevu ||= requestAnimationFrame(() => { prevu = 0; const r = f.getBoundingClientRect(), dx = x - r.left - r.width / 2, dy = y - r.top - 50, n = Math.hypot(dx, dy) || 1; f.style.setProperty('--ox', (dx / n * 3.5).toFixed(2) + 'px'); f.style.setProperty('--oy', (dy / n * 3).toFixed(2) + 'px'); });
+      clearTimeout(repos); if (!sobre.matches) repos = setTimeout(() => f.style.setProperty('--x', Math.round(Math.max(120, Math.min(innerWidth - 120, x))) + 'px'), 350);
+    }, { passive: true });
+  }
+
+  if (perso) dessiner();
+  delete html.dataset.attente;
+  appliquer(); heure(); foxy();
+  addEventListener('storage', (e) => {
+    if (e.key === 'fws-cartes') { perso = memoire.lire('fws-cartes', null); cartes = valides(perso) ? perso : copie(FWS_DEFAUT); dessiner(); }
+    if (e.key === 'fws-reglages') { Object.assign(reg, memoire.lire('fws-reglages', {})); appliquer(); }
+  });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  return { $, $$, esc, memoire, avis, choisirFichier, telecharger, html, sobre };
+})();

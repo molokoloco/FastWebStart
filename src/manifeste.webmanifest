@@ -1,0 +1,10 @@
+{
+  "name": "Fast Web Start",
+  "short_name": "Fast Web Start",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#41608f",
+  "theme_color": "#41608f",
+  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Widget</title>
+<style>html{color-scheme:light}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}</style>
+</head>
+<body>
+<script>
+/* Le bac : reçoit un widget de la page qui l'encadre, et rien d'autre. Contrat : FORMAT.md. */
+(() => {
+  'use strict';
+  const suites = { options: [], theme: [], pointeur: [], visible: [] };
+  const dire = (quoi, v) => { for (const f of suites[quoi]) { try { f(v); } catch (e) { console.error(e); } } };
+  let portee = { x: innerWidth, y: innerHeight }, monte = false, prevu = 0, dernier = null;
+  const borne = (n) => Math.max(-1, Math.min(1, n));
+  const pointer = (p) => { dernier = p; prevu ||= requestAnimationFrame(() => { prevu = 0; dire('pointeur', dernier); }); };
+  addEventListener('pointermove', (e) => pointer({ x: borne((e.clientX - innerWidth / 2) / portee.x), y: borne((e.clientY - innerHeight / 2) / portee.y) }), { passive: true });
+  addEventListener('message', ({ source, data: m }) => {
+    if (source !== parent || !m || typeof m !== 'object') return;
+    if (m.portee) portee = m.portee;
+    if (m.sorte === 'monter' && !monte) {
+      monte = true;
+      window.widget = { options: m.options, theme: m.theme, langue: m.langue, reduit: m.reduit, quand: (quoi, f) => { if (suites[quoi]) suites[quoi].push(f); } };
+      document.body.style.colorScheme = m.theme.sombre ? 'dark' : 'light';
+      const t = document.createElement('template'); t.innerHTML = m.html;
+      const scripts = [...t.content.querySelectorAll('script')].map((s) => { const n = document.createElement('script'); for (const a of s.attributes) n.setAttribute(a.name, a.value); n.textContent = s.textContent; const place = document.createComment(''); s.replaceWith(place); return [place, n]; });
+      document.body.append(t.content);
+      for (const [place, n] of scripts) place.replaceWith(n); // un script posé par innerHTML ne s'exécute pas : on le recrée
+      requestAnimationFrame(() => requestAnimationFrame(() => parent.postMessage({ fws: 'dessine' }, '*')));
+    } else if (!monte) return; else if (m.sorte === 'options') dire('options', window.widget.options = m.options); else if (m.sorte === 'theme') { document.body.style.colorScheme = m.theme.sombre ? 'dark' : 'light'; dire('theme', window.widget.theme = m.theme); } else if (m.sorte === 'pointeur') pointer(m.p); else if (m.sorte === 'visible') dire('visible', m.oui);
+  });
+  addEventListener('error', (e) => parent.postMessage({ fws: 'erreur', texte: String(e.message).slice(0, 200) }, '*'));
+  parent.postMessage({ fws: 'pret' }, '*');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+/*
+ * Fabrique la page dans site/ : node outils/construire.js
+ * CSS et cartes sont écrites dans index.html, pour que la page s'affiche dès le premier fichier reçu.
+ */
+const fs = require('fs'), path = require('path'), { createHash } = require('crypto'), { gzipSync } = require('zlib');
+const RACINE = path.join(__dirname, '..'), SRC = path.join(RACINE, 'src'), SITE = path.join(RACINE, 'site');
+const lire = (f) => fs.readFileSync(path.join(SRC, f), 'utf8').replace(/\r\n/g, '\n');
+const Extraire = require(path.join(SRC, 'extraire.js')), Rendu = require(path.join(SRC, 'rendu.js'));
+
+// liens.txt → cartes. « # Nom [accueil haut] » ouvre une carte, le reste est lu comme dans l'éditeur.
+const cartes = [];
+for (const bloc of lire('liens.txt').split(/^(?=# )/m).filter((b) => b.startsWith('# '))) {
+  const [tete, ...corps] = bloc.split('\n'), m = /^# (.+?) \[(accueil|code) (haut|bas)\]\s*$/.exec(tete);
+  if (!m) throw new Error('Titre de carte illisible : ' + tete);
+  const id = m[1].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  if (cartes.some((c) => c.id === id)) throw new Error('Carte en double : ' + id);
+  cartes.push({ id, n: m[1], o: m[2], z: m[3], l: Extraire.lire(corps.join('\n')).liens.map(({ u, t, r }) => ({ u, t, r })) });
+}
+
+const sortie = {};
+const init = lire('init.js').trim(), empreinte = createHash('sha256').update(init).digest('base64');
+const css = lire('style.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replace(/\s*([{};,])\s*/g, '$1').replace(/;}/g, '}');
+const poser = (s, repere, v) => { if (!s.includes(repere)) throw new Error('Repère absent : ' + repere); return s.replace(repere, () => v); };
+let page = lire('gabarit.html');
+page = poser(page, '/*CSS*/', css);
+page = poser(page, '<!--HAUT-->', Rendu.zone(cartes, 'haut'));
+page = poser(page, '<!--BAS-->', Rendu.zone(cartes, 'bas'));
+page = poser(page, '<script src="init.js"></script>', `<script>${init}</script>`);
+page = poser(page, "script-src 'self'", `script-src 'self' 'sha256-${empreinte}'`);
+sortie['index.html'] = page;
+const sansModule = (s) => s.replace(/^if \(typeof module.*$/m, '');
+sortie['app.js'] = [sansModule(lire('extraire.js')), sansModule(lire('rendu.js')), `const FWS_DEFAUT = ${JSON.stringify(cartes)};`, lire('app.js')].join('\n');
+for (const f of ['widgets.js', 'bac.html', 'icone.svg', 'manifeste.webmanifest']) sortie[f] = lire(f);
+for (const f of fs.readdirSync(path.join(SRC, 'widgets')).filter((x) => x.endsWith('.widget.json'))) sortie['widgets/' + f] = JSON.stringify(JSON.parse(lire('widgets/' + f)));
+for (const f of fs.readdirSync(path.join(SRC, 'polices'))) sortie['polices/' + f] = fs.readFileSync(path.join(SRC, 'polices', f));
+
+const version = createHash('sha256'); for (const [f, c] of Object.entries(sortie)) version.update(f).update(c);
+const copies = ['./', ...Object.keys(sortie).filter((f) => f !== 'index.html' && !f.endsWith('.txt'))];
+sortie['sw.js'] = poser(poser(lire('sw.js'), '/*VERSION*/', version.digest('hex').slice(0, 10)), '/*FICHIERS*/', copies.map((f) => `'${f}'`).join(', '));
+
+for (const [f, c] of Object.entries(sortie)) { const p = path.join(SITE, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, c); }
+const ko = (c) => (gzipSync(c).length / 1024).toFixed(1) + ' Ko';
+console.log(`site/ : ${cartes.length} cartes, ${cartes.reduce((n, c) => n + c.l.length, 0)} liens · compressé : index.html ${ko(sortie['index.html'])}, app.js ${ko(sortie['app.js'])}, widgets.js ${ko(sortie['widgets.js'])}`);
