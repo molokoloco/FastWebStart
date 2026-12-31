@@ -28,6 +28,18 @@ python -m http.server 8811 --directory site
 - `src/widgets/FORMAT.md` : le format d'un widget.
 - `v1-2011/` : la version d'origine, en PHP et jQuery, gardée telle quelle (étiquette `v1-2011`).
 
+## L'extension
+
+```
+node outils/construire-extension.js                    # fabrique extension/chrome, extension/firefox et leurs .zip
+node outils/tester-extension.js <dossier de travail>   # teste celle de Chrome dans un navigateur invisible
+```
+
+- `src/extension/pont.js` : ce que l'extension ajoute, moteur du navigateur, curseur dans le champ, copie de sauvegarde.
+- Chrome : `chrome://extensions`, mode développeur, « Charger l'extension non empaquetée », dossier `extension/chrome`.
+- Firefox 154 ou plus récent : `about:debugging`, « Ce Firefox », module temporaire, `extension/firefox/manifest.json`.
+- Textes et autorisations pour les boutiques : `CHROMEWEBSTORE.md`.
+
 ## Licence des polices
 
 Geo et Squada One, licence SIL Open Font (voir `src/polices/`).

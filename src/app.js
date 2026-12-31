@@ -9,10 +9,13 @@ const FWS = (() => {
   const html = document.documentElement, esc = Rendu.esc;
   const sobre = matchMedia('(prefers-reduced-motion: reduce)');
 
+  // Dans l'extension : recherche par le moteur du navigateur et copie de sauvegarde (src/extension/pont.js). Absent sur le web.
+  const EXT = window.FWS_EXT, NAV = 'Moteur du navigateur';
+
   const memoire = {
     lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-    ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { avis('Enregistrement impossible : le stockage du navigateur est plein ou bloqué.'); return false; } },
-    oter(k) { try { localStorage.removeItem(k); } catch { /* rien à ôter */ } },
+    ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); EXT?.garder(); return true; } catch { avis('Enregistrement impossible : le stockage du navigateur est plein ou bloqué.'); return false; } },
+    oter(k) { try { localStorage.removeItem(k); EXT?.garder(); } catch { /* rien à ôter */ } },
   };
   const copie = (v) => JSON.parse(JSON.stringify(v));
   const valides = (v) => Array.isArray(v) && v.every((c) => c && typeof c.id === 'string' && Array.isArray(c.l));
@@ -20,9 +23,9 @@ const FWS = (() => {
   // ---------------------------------------------------------------- état
   let perso = memoire.lire('fws-cartes', null);
   let cartes = valides(perso) ? perso : copie(FWS_DEFAUT);
-  const reg = { style: 'bleu', theme: 'auto', moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, foxy: true, onglet: 'accueil', ...memoire.lire('fws-reglages', {}) };
+  const reg = { style: 'bleu', theme: 'auto', moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, foxy: true, onglet: 'accueil', ...EXT?.reglages, ...memoire.lire('fws-reglages', {}) };
   const CONNUS = FWS_DEFAUT.flatMap((c) => c.l);
-  const MOTEURS = { Google: 'https://www.google.com/search?q={R}', 'Mode IA Google': 'https://www.google.com/search?udm=50&q={R}' };
+  const MOTEURS = { ...(EXT && { [NAV]: 'navigateur:{R}' }), Google: 'https://www.google.com/search?q={R}', 'Mode IA Google': 'https://www.google.com/search?udm=50&q={R}' };
   for (const n of ['DuckDuckGo', 'Brave Search', 'Qwant', 'Ecosia', 'Startpage', 'Bing', 'Perplexity', 'ChatGPT']) MOTEURS[n] = CONNUS.find((l) => l.t === n)?.r;
   const ALIAS = { yt: 'YouTube', w: 'Wikipédia', m: 'Maps', im: 'Images', tr: 'Traduction', dl: 'DeepL', gm: 'Gmail', gd: 'Drive', gpt: 'ChatGPT', cl: 'Claude', px: 'Perplexity', dd: 'DuckDuckGo', br: 'Brave Search', x: 'X', bs: 'Bluesky', rd: 'Reddit', li: 'LinkedIn', fb: 'Facebook', ig: 'Instagram', dz: 'Deezer', sp: 'Spotify', sc: 'SoundCloud', az: 'Amazon', lbc: 'Leboncoin', vt: 'Vinted', osm: 'OpenStreetMap', gh: 'GitHub', so: 'Stack Overflow', mdn: 'MDN', npm: 'npm', lg: 'Légifrance', hn: 'Hacker News' };
 
@@ -103,9 +106,9 @@ const FWS = (() => {
       if (l?.r) return { l, mots: m[2], url: remplir(l.r, m[2]), dit: `Entrée cherche « ${m[2]} » sur ${l.t}.` };
     }
     if (RE_ADRESSE.test(texte) && Extraire.adresse(texte)) { const u = Extraire.adresse(texte); return { url: u, direct: true, dit: `Entrée ouvre ${Rendu.site(u)}.` }; }
-    return { mots: texte, url: remplir(MOTEURS[reg.moteur] || MOTEURS.Google, texte), dit: `Entrée cherche sur ${reg.moteur}. Un clic sur un site y cherche votre texte.` };
+    return { mots: texte, url: remplir(MOTEURS[reg.moteur] || MOTEURS.Google, texte), dit: `Entrée cherche ${reg.moteur === NAV ? 'avec le moteur du navigateur' : `sur ${reg.moteur}`}. Un clic sur un site y cherche votre texte.` };
   }
-  function partir(url) { if (reg.ouvrir === 'toujours') window.open(url, '_blank', 'noopener'); else location.assign(url); }
+  function partir(url) { if (url.startsWith('navigateur:')) EXT.chercher(decodeURIComponent(url.slice(11)), reg.ouvrir === 'toujours'); else if (reg.ouvrir === 'toujours') window.open(url, '_blank', 'noopener'); else location.assign(url); }
   function retenir(texte) {
     if (!reg.histo || !texte) return;
     memoire.ecrire('fws-histo', [texte, ...memoire.lire('fws-histo', []).filter((x) => x !== texte)].slice(0, 60));
@@ -426,7 +429,7 @@ const FWS = (() => {
     if (cle === 'histo' && !valeur) memoire.oter('fws-histo');
   }
   function appliquer() {
-    if (!MOTEURS[reg.moteur]) reg.moteur = 'Google';
+    if (!MOTEURS[reg.moteur]) reg.moteur = EXT?.reglages.moteur || 'Google';
     html.dataset.style = reg.style; html.dataset.onglet = reg.onglet; html.dataset.foxy = reg.foxy ? '' : 'non';
     if (reg.theme === 'auto') delete html.dataset.theme; else html.dataset.theme = reg.theme;
     $$('[data-style-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.styleChoix === reg.style)));

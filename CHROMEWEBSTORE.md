@@ -1,0 +1,54 @@
+# Fiche des boutiques d'extensions
+
+Textes à copier dans le tableau de bord du Chrome Web Store et d'addons.mozilla.org. Rien n'est encore déposé.
+Mise à jour : 31/12/2026, version 2.0.0.
+
+## Fiche
+
+- **Nom** : Fast Web Start
+- **Résumé** (132 caractères au plus) : Un nouvel onglet immédiat : un champ pour chercher partout, vos liens en cartes, faciles à coller et à ranger, et des widgets.
+- **Catégorie** : Productivité · **Langue** : français
+- **But unique** : remplacer la page « nouvel onglet » par vos liens préférés et un champ de recherche.
+
+**Description**
+
+> Chaque nouvel onglet ouvre vos liens, rangés en cartes, autour d'un seul champ de recherche.
+>
+> Tapez votre recherche. Entrée la lance avec le moteur réglé dans votre navigateur ; un clic sur un site la lance chez lui.
+>
+> Vos liens se modifient dans un champ de texte, une adresse et son titre par ligne. Collez une page web, des marque-pages, du JSON ou un mail : les liens et leurs titres sont retrouvés.
+>
+> L'ordre se change à la souris ou au clavier, et chaque changement s'annule.
+>
+> Des widgets se placent sur les bords de la page. Une horloge est fournie, vous pouvez en importer ou en créer d'autres.
+>
+> Trois styles, en clair et en sombre. Vos liens et vos réglages s'exportent dans un fichier.
+
+## Autorisations
+
+| Autorisation | Raison à donner |
+|---|---|
+| Remplacer la page « nouvel onglet » | C'est la fonction de l'extension. |
+| `search` | La touche Entrée lance la recherche avec le moteur choisi par la personne dans son navigateur. |
+| `storage` | Garde une copie des liens et des réglages, pour les retrouver après un nettoyage du navigateur. |
+| Page d'accueil (Firefox seulement) | Au lancement, Firefox ouvre la page d'accueil et non un nouvel onglet : la même page s'y affiche. |
+
+Aucun accès aux sites visités, aucun code chargé à distance.
+
+## Données
+
+- Liens, réglages et historique de recherche restent sur l'appareil. Rien n'est envoyé à JulienWeb.
+- Suggestions de Wikipédia : éteintes au départ. Si la personne les allume, le texte tapé est envoyé à fr.wikipedia.org. Firefox demande alors son accord (`searchTerms`).
+- Un widget s'exécute dans un cadre isolé, sans accès au réseau, aux liens ni aux recherches.
+
+## Avant le dépôt
+
+- [ ] Compte développeur Chrome Web Store et compte addons.mozilla.org
+- [ ] Page de confidentialité en ligne, reprenant « Données »
+- [ ] Captures en 1280 × 800
+- [ ] Essai dans Firefox 154 ou plus récent
+- [ ] Marques citées dans les liens livrés : à garder dans la page, jamais dans le nom ni le résumé
+
+## Versions
+
+- **2.0.0** (31/12/2026, pas encore déposée) : première extension, d'après la page de démarrage de 2011 réécrite.
