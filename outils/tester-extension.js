@@ -28,7 +28,8 @@ const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matc
     const { targetId } = await dire('Target.createTarget', { url }), { sessionId: s } = await dire('Target.attachToTarget', { targetId, flatten: true });
     for (const x of ['Page.enable', 'Runtime.enable', 'Log.enable']) await dire(x, {}, s);
     await dire('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true }, s);
-    await w(1800);
+    // Sur un ordinateur chargé, la page peut mettre plus de deux secondes : on attend qu'elle soit finie, 15 s au plus
+    await w(1800); for (const t = Date.now(); Date.now() - t < 13000; await w(150)) { const r = await dire('Runtime.evaluate', { expression: "location.href !== 'about:blank' && document.readyState === 'complete'", returnByValue: true }, s).catch(() => null); if (r?.result?.value) break; }
     return { s, targetId, ev: async (expression) => { const r = await dire('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }, s); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; },
       image: async (nom) => fs.writeFileSync(path.join(travail, nom), Buffer.from((await dire('Page.captureScreenshot', { format: 'png' }, s)).data, 'base64')) };
   }

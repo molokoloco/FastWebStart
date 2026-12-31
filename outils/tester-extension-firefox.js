@@ -5,6 +5,8 @@
  */
 const { spawn } = require('child_process'), fs = require('fs'), http = require('http'), net = require('net'), path = require('path');
 const [travail, FIREFOX, DOSSIER] = process.argv.slice(2); if (!travail || !FIREFOX) { console.error('Attendu : <dossier de travail> <firefox.exe>'); process.exit(2); }
+// Celui du Microsoft Store est le Firefox personnel de Julien, soupçonné dans cinq écrans bleus le 31/12/2026 : jamais lancé en automatique
+if (/WindowsApps/i.test(FIREFOX)) { console.error('Firefox du Store refusé. Prendre C:/Program Files/Mozilla Firefox/firefox.exe'); process.exit(2); }
 const PORT = 2900 + (process.pid % 900), ext = path.resolve(DOSSIER || path.join(__dirname, '..', 'extension', 'firefox')), profil = fs.mkdtempSync(path.join(travail, 'profil-ff-'));
 const PREFS = { 'marionette.port': PORT, 'browser.shell.checkDefaultBrowser': false, 'datareporting.policy.dataSubmissionEnabled': false, 'browser.aboutwelcome.enabled': false, 'browser.startup.homepage_override.mstone': 'ignore', 'app.update.enabled': false, 'toolkit.telemetry.reportingpolicy.firstRun': false };
 fs.writeFileSync(path.join(profil, 'user.js'), Object.entries(PREFS).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
@@ -26,6 +28,9 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const lancer = async (contexte, script) => { await dire('Marionette:SetContext', { value: contexte }); return dire('WebDriver:ExecuteAsyncScript', { script: `const fin = arguments[arguments.length - 1]; (async () => { ${script} })().then(fin, (e) => fin('ERREUR ' + e));`, args: [], sandbox: null, newSandbox: true }); };
     const nav = (x) => lancer('chrome', x), page = (x) => lancer('content', x);
     const onglet = async () => { const avant = await dire('WebDriver:GetWindowHandles'); await nav('window.BrowserCommands.openTab();'); await w(2500); const h = (await dire('WebDriver:GetWindowHandles')).find((x) => !avant.includes(x)); await dire('WebDriver:SwitchToWindow', { handle: h, focus: true }); return h; };
+
+    // Attente bornée : sur un ordinateur chargé, une page met parfois plus de trois secondes. Rend la dernière valeur lue, bonne ou non
+    const jusqua = async (lire, bon, ms = 20000) => { let v; for (const t = Date.now(); Date.now() - t < ms; await w(250)) { v = await lire().catch((e) => 'ERREUR ' + e.message); if (bon(v)) break; } return v; };
 
     const id = await dire('Addon:Install', { path: path.resolve(ext), temporary: true }); voir('extension chargée', id === 'fast-web-start@julienweb.fr', id);
     await onglet();
@@ -72,8 +77,8 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     await page("localStorage.removeItem('fws-cartes'); localStorage.removeItem('fws-ajout');");
 
     // Wikipédia éteinte au départ ; l'allumer demande l'accord de Firefox, que l'on refuse ici
-    await page("setTimeout(() => location.assign('reglages.html#recherche'), 50);"); await w(2500);
-    voir('réglages : la page est dans le panneau de gauche', await page("return location.pathname === '/reglages.html' && document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length === 488;"));
+    await page("setTimeout(() => location.assign('reglages.html#recherche'), 50);");
+    const liensVus = await jusqua(() => page("return location.pathname === '/reglages.html' ? document.querySelector('#vue')?.contentDocument?.querySelectorAll('.carte li a').length ?? -1 : -2;"), (n) => n === 488); voir('réglages : la page est dans le panneau de gauche', liensVus === 488, `${liensVus} liens`);
     voir('Wikipédia éteinte au départ', await page("return !document.querySelector('[data-reg=wiki]').checked;"));
     const { x, y } = await page("const r = document.querySelector('[data-reg=wiki]').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };");
     await dire('WebDriver:PerformActions', { actions: [{ type: 'pointer', id: 'souris', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x, y, duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }); await w(1200);
@@ -90,8 +95,8 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     // Relevé avant la recherche : ensuite, la console est celle du moteur
     const journal = await nav("return Services.console.getMessageArray().filter((m) => m instanceof Ci.nsIScriptError && m.sourceName.startsWith('moz-extension:')).map((m) => (m.flags & 1 ? 'avert. ' : 'erreur ') + m.errorMessage + ' (' + m.sourceName.split('/').pop() + ':' + m.lineNumber + ')');");
     voir('console sans erreur', !journal.some((m) => m.startsWith('erreur')), [...new Set(journal)].join(' | ').slice(0, 700));
-    await page("const q = document.querySelector('#q'); q.value = 'été à Perpignan'; q.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => document.querySelector('#ok').click(), 50);"); await w(3000);
-    const but = await nav('return gBrowser.selectedBrowser.currentURI.spec;'); voir('recherche partie chez le moteur du navigateur', /^https:/.test(but) && decodeURIComponent(but.replaceAll('+', ' ')).includes('Perpignan'), but.slice(0, 90));
+    await page("const q = document.querySelector('#q'); q.value = 'été à Perpignan'; q.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => document.querySelector('#ok').click(), 50);");
+    const partie = (u) => /^https:/.test(u) && u.includes('Perpignan'), but = String(await jusqua(() => nav('return gBrowser.selectedBrowser.currentURI.spec;'), partie)); voir('recherche partie chez le moteur du navigateur', partie(but), but.slice(0, 90));
     await dire('Marionette:Quit', { flags: ['eForceQuit'] }).catch(() => {});
   } finally { s?.destroy(); p.kill(); }
   console.log(echecs ? `${echecs} échec(s)` : 'tout est bon'); process.exit(echecs ? 1 : 0);

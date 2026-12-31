@@ -44,7 +44,7 @@ python -m http.server 8811 --directory site
 ```
 node outils/construire-extension.js [dossier de sortie]   # fabrique chrome, firefox et leurs .zip, dans extension/ par défaut
 node outils/tester-extension.js <dossier de travail> [dossier de l'extension]   # teste celle de Chrome dans un navigateur invisible
-node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe> [dossier de l'extension]   # la même chose dans Firefox
+node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe> [dossier de l'extension]   # la même chose dans Firefox (C:/Program Files/Mozilla Firefox/firefox.exe, jamais celui du Store)
 ```
 
 - `src/extension/pont.js` : ce que l'extension ajoute, moteur du navigateur, curseur dans le champ, copie de sauvegarde.
