@@ -10,7 +10,7 @@ window.FWSGuide = (() => {
     ['#chercher', 'Cherchez partout', "Tapez votre recherche, puis Entrée. Ou cliquez sur un site, YouTube ou Wikipédia par exemple : la recherche s'ouvre chez lui."],
     ['[data-agir="ajouter"]', 'Collez vos liens', 'Copiez une page web, des marque-pages ou un mail, puis collez ici : les liens et leurs titres sont retrouvés.' + (bouton ? ' ' + bouton : '')],
     ['[data-agir="organiser"]', 'Rangez à la souris', "Glissez un lien pour le changer de place ou de carte. « Organiser » permet aussi de déplacer les cartes et les widgets. Tout s'annule."],
-    ['[data-agir="reglages"]', 'Choisissez votre style', 'Couleur de fond, taille du texte, moteur de recherche, cartes affichées : chaque changement se voit aussitôt sur votre page.'],
+    ['[data-agir="reglages"]', 'Choisissez votre style', 'Couleurs, tailles au pixel, moteur de recherche, cartes affichées : chaque changement se voit aussitôt sur votre page.'],
   ];
   document.head.insertAdjacentHTML('beforeend', `<style>
 #guide { inset: auto; margin: 0; padding: 0; width: min(350px, calc(100vw - 16px)); overflow: visible; box-shadow: 0 12px 36px rgb(0 0 0 / .4); }

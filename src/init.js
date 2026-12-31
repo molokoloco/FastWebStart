@@ -6,7 +6,9 @@ window.FWSPoser = (r, h = document.documentElement) => {
   if (r.couleur) d.couleur = r.couleur;
   if (r.police && r.police !== 'systeme') d.police = r.police; else delete d.police;
   if (r.theme && r.theme !== 'auto') d.theme = r.theme; else delete d.theme;
-  for (const k of ['taille', 'air', 'largeur']) if (r[k] && !r[k].startsWith('normal')) d[k] = r[k]; else delete d[k];
+  if (r.largeur && r.largeur !== 'normale') d.largeur = r.largeur; else delete d.largeur;
+  for (const k of ['px', 'pxTitre', 'ligne', 'col', 'ecart']) if (typeof r[k] === 'number') h.style.setProperty('--' + k, r[k] + 'px'); else h.style.removeProperty('--' + k); // au pixel
+  if (/^#/.test(r.titre)) { d.titre = 'libre'; h.style.setProperty('--tl', r.titre); } else { if (r.titre && r.titre !== 'ambre') d.titre = r.titre; else delete d.titre; h.style.removeProperty('--tl'); }
   for (const k of ['foxy', 'heure']) if (r[k] === false) d[k] = 'non'; else delete d[k];
   if (/^#[0-9a-f]{6}$/i.test(r.fond) && !/^(blanche|rouge)$/.test(r.couleur)) { // le fond choisi vaut pour la page bleue ; texte blanc ou noir, selon ce qui se lit le mieux ; « juste » : pas de texte adouci
     const [R, V, B] = [1, 3, 5].map((i) => { const c = parseInt(r.fond.substr(i, 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });

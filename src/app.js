@@ -32,6 +32,7 @@ const FWS = (() => {
   }
   let perso, cartes = lireCartes();
   const reg = { ...Commun.REGLAGES, ...EXT?.reglages, ...Commun.lireReglages(memoire.lire('fws-reglages', {})) };
+  if (memoire.lire('fws-reglages', {})?.taille) memoire.ecrire('fws-reglages', reg); // réglages d'avant les mesures au pixel : réécrits une fois pour toutes
   const CONNUS = FWS_DEFAUT.flatMap((c) => c.l);
   const MOTEURS = { ...(EXT && { [NAV]: 'navigateur:{R}' }), Google: 'https://www.google.com/search?q={R}', 'Mode IA Google': 'https://www.google.com/search?udm=50&q={R}' };
   for (const n of Commun.MOTEURS) MOTEURS[n] = CONNUS.find((l) => l.t === n)?.r;
@@ -42,6 +43,7 @@ const FWS = (() => {
   const q = $('#q'), zones = { haut: $('#haut'), bas: $('#bas') };
   const trouver = (id) => cartes.find((c) => c.id === id);
   const ici = (c) => c.p === 'toutes' || c.p === reg.couleur, visibles = () => cartes.filter(ici);
+  const partie = () => (reg.onglet === 'code' ? 'code' : 'accueil'); // « Tout » : une carte neuve va dans l'accueil
   const nommer = (c) => (ici(c) ? c.n : `${c.n} (page ${c.p})`);
   /** Tous les liens, ceux de la page ouverte d'abord, sans doublon. */
   const tous = () => { const vus = new Set(); return [...visibles(), ...cartes.filter((c) => !ici(c))].flatMap((c) => c.l).filter((l) => !vus.has(l.u) && vus.add(l.u)); };
@@ -54,7 +56,10 @@ const FWS = (() => {
     marquer();
   }
   /** Cartes décochées dans les réglages. */
-  function masquer() { for (const c of $$('.carte')) c.hidden = reg.cachees.includes(c.dataset.id); }
+  function masquer() {
+    for (const c of $$('.carte')) c.hidden = reg.cachees.includes(c.dataset.id);
+    html.style.setProperty('--n', Commun.colonnes(cartes.filter((c) => !reg.cachees.includes(c.id)), reg.couleur, reg.onglet));
+  }
   function sauver() { perso = cartes; return memoire.ecrire('fws-cartes', cartes); }
 
   // Chaque changement garde l'état d'avant : « Annuler » dans l'avis, ou Ctrl+Z.
@@ -112,7 +117,7 @@ const FWS = (() => {
     if (!texte) return;
     for (const a of liensVus().filter((a) => plat(a.textContent).startsWith(texte))) a.classList.add('pareil'); // la page affichée seulement
     // Agrandi de 35 % s'il y a la place dans la colonne, moins sinon ; un nom sur deux lignes ne grandit presque pas. Tout est lu avant d'écrire.
-    const la = $$('.carte a.pareil').filter((a) => a.offsetParent), ligne = parseFloat(getComputedStyle(document.body).fontSize) * 2.6;
+    const la = $$('.carte a.pareil').filter((a) => a.offsetParent), s = la[0] && getComputedStyle(la[0]), ligne = s && Math.max(parseFloat(s.lineHeight) + 2 * parseFloat(s.paddingTop), parseFloat(s.minHeight) || 0) * 1.15;
     la.map((a) => [a, a.offsetHeight > ligne ? 1.06 : (a.parentNode.offsetWidth + 6) / a.offsetWidth]).forEach(([a, k]) => a.style.setProperty('--zoom', Math.min(1.35, Math.max(1.06, k)).toFixed(3)));
   }
 
@@ -342,7 +347,7 @@ const FWS = (() => {
     const nouveau = !c && !edition.ajout;
     $('#ed-titre').textContent = edition.ajout ? 'Ajouter des liens' : nouveau ? 'Nouvelle carte' : `Modifier la carte ${c.n}`;
     $('#ed-p-nom').hidden = edition.ajout; $('#ed-p-dest').hidden = !edition.ajout; $('#ed-p-page').hidden = $('#ed-p-couleur').hidden = edition.ajout;
-    $('#ed-nom').value = brouillon?.nom ?? c?.n ?? ''; $('#ed-page').value = brouillon?.page ?? (c ? `${c.o} ${c.z}` : `${reg.onglet} haut`);
+    $('#ed-nom').value = brouillon?.nom ?? c?.n ?? ''; $('#ed-page').value = brouillon?.page ?? (c ? `${c.o} ${c.z}` : `${partie()} haut`);
     $('#ed-couleur').value = brouillon?.couleur ?? c?.p ?? reg.couleur;
     $('[data-ed="supprimer"]').hidden = !c || edition.ajout; $('[data-ed="origine"]').hidden = !FWS_DEFAUT.some((x) => x.id === edition.id);
     edT.value = brouillon?.texte ?? (texte || Extraire.enTexte(edition.liens));
@@ -416,8 +421,8 @@ const FWS = (() => {
       if (dest === '+') liens.forEach((l) => { const g = l.g || 'Autres liens'; groupes.set(g, [...(groupes.get(g) || []), l]); }); else groupes.set(dest ? null : (liens.find((l) => l.g)?.g || 'Mes liens'), liens);
       let premier = null;
       changer(`${liens.length} lien${liens.length > 1 ? 's' : ''} enregistré${liens.length > 1 ? 's' : ''}.`, () => groupes.forEach((l, g) => {
-        let c = g === null ? trouver(dest) : visibles().find((x) => plat(x.n) === plat(g) && x.o === reg.onglet);
-        if (!c) { c = { id: nouvelId(), n: g.slice(0, 40), o: reg.onglet, z: 'bas', p: reg.couleur, l: [] }; cartes.push(c); }
+        let c = g === null ? trouver(dest) : visibles().find((x) => plat(x.n) === plat(g) && (reg.onglet === 'tout' || x.o === reg.onglet));
+        if (!c) { c = { id: nouvelId(), n: g.slice(0, 40), o: partie(), z: 'bas', p: reg.couleur, l: [] }; cartes.push(c); }
         fusion(c.l, l.map(({ u, t, r }) => ({ u, t, r }))); premier ??= c.id;
       }));
       $(`.carte[data-id="${CSS.escape(premier)}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -498,7 +503,7 @@ const FWS = (() => {
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.onglet) regler('onglet', b.dataset.onglet); else if (b.dataset.styleChoix) { reg.fond = Commun.fondDe(b.dataset.styleChoix); regler('style', b.dataset.styleChoix); } else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = `${reg.onglet} ${b.parentNode.id}`; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, guide: () => { $('#aide').close(); guide(); }, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
+    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.onglet) regler('onglet', b.dataset.onglet); else if (b.dataset.styleChoix) { reg.fond = Commun.fondDe(b.dataset.styleChoix); regler('style', b.dataset.styleChoix); } else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = `${partie()} ${b.parentNode.id}`; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, guide: () => { $('#aide').close(); guide(); }, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
   });
   // Clic à côté d'une fenêtre : elle se ferme (l'éditeur propose de reprendre ce qui n'était pas enregistré)
   for (const d of $$('dialog')) { let hors = false; const dehors = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }; d.addEventListener('pointerdown', (e) => { hors = dehors(e); }); d.addEventListener('pointerup', (e) => { if (hors && dehors(e)) d.close(); }); }
