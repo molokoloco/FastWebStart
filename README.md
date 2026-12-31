@@ -29,7 +29,7 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 
 ## Trois pages, quatre mises en page
 
-- **Bleue** : les sites les plus officiels. **Rouge** : médias indépendants, Linux et logiciels libres, aucun lien Google. **Blanche** : un peu des deux, en plus court. On passe de l'une à l'autre par `Alt` + `B`, `W` ou `R`.
+- **Bleue** : les sites les plus officiels. **Rouge** : médias indépendants, Linux et logiciels libres, sans les services Google (restent deux outils pour développeurs, web.dev et PageSpeed). **Blanche** : un peu des deux, en plus court. On passe de l'une à l'autre par `Alt` + `B`, `W` ou `R`.
 - **Colonnes, couronne, côtés, lignes** : quatre mises en page autour d'un gros champ de recherche.
 
 ![La page rouge : médias indépendants, logiciels libres et outils sans Google](images/page-rouge.png "La page rouge")
