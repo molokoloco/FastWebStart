@@ -29,11 +29,24 @@
   --champ: light-dark(#fff, #0f1114); --champ-texte: var(--texte); --champ-bord: light-dark(#7b828d, #7b8490);
 }
 
+/* Fond choisi dans les réglages : init.js dit s'il est foncé ou clair, le reste s'en déduit */
+[data-fond] {
+  --fond: var(--p-fond); --doux: color-mix(in srgb, var(--texte) 86%, var(--fond)); --titre: color-mix(in srgb, var(--texte) 92%, var(--fond)); --surface: color-mix(in srgb, var(--texte) 7%, var(--fond));
+  --survol: color-mix(in srgb, var(--texte) 16%, transparent); --trait: color-mix(in srgb, var(--texte) 28%, transparent); --accent: var(--texte); --sur-accent: var(--fond);
+}
+[data-fond][data-fond^="fonce"] { color-scheme: dark; --texte: #fff; --fond2: color-mix(in srgb, var(--p-fond), #000 32%); --marque: #fff2a8; }
+[data-fond][data-fond^="clair"] { color-scheme: light; --texte: #1a1d22; --fond2: color-mix(in srgb, var(--p-fond), #fff 45%); --marque: #1a1d22; --champ-bord: #5b6370; }
+[data-fond][data-fond$="juste"] { --doux: var(--texte); --titre: var(--texte); }
+[data-style="clair"][data-fond] { --fond2: var(--fond); }
+
 /* ---------- base */
 * { box-sizing: border-box; }
 html { background: var(--fond); min-height: 100%; }
+[data-taille="petite"] { --ech: .9; } [data-taille="grande"] { --ech: 1.14; } [data-taille="tres-grande"] { --ech: 1.3; }
+[data-air="serre"] { --air: 0px; } [data-air="large"] { --air: 6px; }
+[data-largeur="etroite"] { --max: 1120px; } [data-largeur="pleine"] { --max: 100vw; }
 body {
-  margin: 0; min-height: 100vh; color: var(--texte); font: clamp(15px, .35vw + 10px, 18px)/1.35 var(--police); background: linear-gradient(var(--fond), var(--fond2));
+  margin: 0; min-height: 100vh; color: var(--texte); font: calc(clamp(15px, .35vw + 10px, 18px) * var(--ech, 1))/1.35 var(--police); background: linear-gradient(var(--fond), var(--fond2));
   display: grid; grid-template: "barre" "page" 1fr "gauche" "haut" "droite" "bas" "pied" / minmax(0, 1fr);
 }
 h1, h2, p, ul, ol, dl, dd { margin: 0; padding: 0; } ul, ol { list-style: none; }
@@ -55,7 +68,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 #barre button, #pied button, #avancee { min-height: 32px; padding: 4px 10px; border: 0; border-radius: var(--rayon); background: none; color: var(--doux); }
 #barre button:hover, #pied button:hover, #avancee:hover { background: var(--survol); color: var(--texte); }
 #barre [aria-pressed="true"] { background: var(--survol); color: var(--texte); font-weight: 600; }
-#heure { color: var(--doux); } #heure b { color: var(--texte); font-variant-numeric: tabular-nums; }
+[data-heure="non"] #heure { display: none; } #heure { color: var(--doux); } #heure b { color: var(--texte); font-variant-numeric: tabular-nums; }
 #outils { margin-left: auto; } #styles { border-left: 1px solid var(--trait); padding-left: 12px; }
 
 /* ---------- champ */
@@ -84,7 +97,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 .tete h2 { font: 400 1.4em/1.3 var(--titres); color: var(--titre); text-transform: uppercase; overflow-wrap: anywhere; }
 .mod { border: 0; border-radius: 4px; padding: 2px 8px; min-height: 26px; font-size: 13px; background: var(--survol); color: var(--texte); opacity: 0; position: absolute; right: 0; top: 2px; backdrop-filter: blur(6px); }
 .carte:hover .mod, .mod:focus-visible, [data-organiser="1"] .mod { opacity: 1; } [data-organiser="1"] .mod { position: static; flex: none; align-self: center; }
-.carte li a { display: block; padding: 2px 8px; min-height: 1.6em; border-radius: 4px; text-decoration: none; overflow-wrap: anywhere; }
+.carte li a { display: block; padding: var(--air, 2px) 8px; min-height: 1.6em; border-radius: 4px; text-decoration: none; overflow-wrap: anywhere; }
 .carte li a:hover { background: var(--survol); }
 .carte li a:visited { color: inherit; }
 [data-saisie] .carte a.sans { opacity: .42; }
@@ -117,6 +130,9 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 
 #pied { grid-area: pied; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; padding: 8px 16px; color: var(--doux); font-size: 14px; } #pied a { display: inline-block; padding: 4px 0; text-underline-offset: 3px; } #pied a:hover { color: var(--texte); }
 
+/* Dans la page des réglages, la page se montre sans ses propres boutons */
+[data-apercu] #outils, [data-apercu] #styles { visibility: hidden; }
+
 /* ---------- Foxy */
 #foxy { display: none; position: absolute; top: 100%; left: 0; height: 108px; overflow: hidden; pointer-events: none; transform: translateX(min(var(--x, 78vw) - 50%, 100vw - 100%)); transition: transform .3s ease-out; }
 #foxy svg { width: 240px; height: 135px; stroke: none; margin-top: -27px; } #foxy .pupilles { transform: translate(var(--ox, 0), var(--oy, 0)); }
@@ -125,7 +141,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 /* ---------- fenêtres */
 dialog, [popover] { color: var(--d-texte); background: var(--d-fond); border: 1px solid var(--d-trait); border-radius: 10px; }
 dialog { width: min(960px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; box-shadow: 0 24px 64px rgb(0 0 0 / .4); overscroll-behavior: contain; }
-#preferences, #aide { width: min(640px, calc(100vw - 24px)); }
+#aide { width: min(640px, calc(100vw - 24px)); }
 dialog::backdrop { background: rgb(8 12 24 / .55); overflow: hidden; overscroll-behavior: contain; }
 dialog form { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
 dialog h1 { font-size: 21px; line-height: 1.3; } dialog h2 { font-size: 16px; line-height: 1.4; margin-top: 4px; }
@@ -164,7 +180,7 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
 @media (min-width: 1100px) {
   /* Contenu au milieu de l'écran : le bord sans widget garde la largeur de l'autre, tant qu'il reste 900px aux liens */
   body { --g: var(--b-gauche, 0px); --d: var(--b-droite, 236px); --m: max(var(--g), var(--d)); --libre: min(var(--m), 100vw - var(--m) - 900px); }
-  #page { width: 100%; max-width: min(1400px, 100vw - 96px); margin-inline: auto; }
+  #page { width: 100%; max-width: min(var(--max, 1400px), 100vw - 96px); margin-inline: auto; }
   body { grid-template: "barre barre barre" "haut haut haut" "gauche page droite" 1fr "bas bas bas" "pied pied pied" / max(var(--g), var(--libre)) minmax(0, 1fr) max(var(--d), var(--libre)); }
   #bord-gauche, #bord-droite { flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: start; padding: 8px 8px 24px 0; overflow: clip; } #bord-gauche { padding: 8px 0 24px 8px; } #bord-gauche:empty, #bord-droite:empty { padding: 0; }
   #bord-haut, #bord-bas { justify-content: start; }

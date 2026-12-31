@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr" data-style="bleu" data-vue="page">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Réglages de Fast Web Start</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<script src="init.js"></script>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header id="tete">
+<h1>Réglages</h1><p id="etat" role="status">Chaque changement est enregistré tout de suite.</p>
+<p id="maquette" role="group" aria-label="Maquette : direction à comparer"><span>Maquette</span><button type="button" data-vue-choix="page">A. Page</button><button type="button" data-vue-choix="panneau">B. Panneau</button></p>
+<a id="retour" href="index.html?saisie" title="Revenir à ma page : ferme les réglages">Revenir à ma page</a>
+</header>
+
+<nav id="sommaire" aria-label="Parties des réglages"><a href="#apparence" title="Apparence : style, couleur, taille">Apparence</a><a href="#recherche" title="Recherche : moteur, propositions">Recherche</a><a href="#liens" title="Liens : cartes affichées">Liens</a><a href="#widgets" title="Widgets : horloge et autres">Widgets</a><a href="#donnees" title="Données : export, import, retour à l'origine">Données</a></nav>
+
+<main id="corps">
+<section id="apparence" aria-labelledby="h-apparence"><h2 id="h-apparence">Apparence</h2>
+<div class="bloc"><h3 id="l-style">Style</h3><div id="styles" class="vignettes" role="radiogroup" aria-labelledby="l-style"></div></div>
+<div class="ligne"><h3 id="l-fond">Couleur de fond</h3><div><div id="fonds" role="radiogroup" aria-labelledby="l-fond"></div></div></div>
+<div class="ligne"><h3 id="l-theme">Clair ou sombre</h3><div><div class="segments" data-choix="theme" role="radiogroup" aria-labelledby="l-theme" data-options="auto:Comme l'appareil|clair:Clair|sombre:Sombre"></div><p class="note" id="n-theme" hidden>La couleur de fond choisie en décide.</p></div></div>
+<div class="ligne"><h3 id="l-taille">Taille du texte</h3><div class="segments" data-choix="taille" role="radiogroup" aria-labelledby="l-taille" data-options="petite:Petite|normale:Normale|grande:Grande|tres-grande:Très grande"></div></div>
+<div class="ligne"><h3 id="l-air">Espace entre les liens</h3><div class="segments" data-choix="air" role="radiogroup" aria-labelledby="l-air" data-options="serre:Serré|normal:Normal|large:Large"></div></div>
+<div class="ligne"><h3 id="l-largeur">Largeur de la page</h3><div class="segments" data-choix="largeur" role="radiogroup" aria-labelledby="l-largeur" data-options="etroite:Étroite|normale:Normale|pleine:Tout l'écran"></div></div>
+<div class="ligne"><h3>À montrer</h3><div class="coches"><label class="coche"><input type="checkbox" data-reg="heure"> L'heure et la date</label><label class="coche"><input type="checkbox" data-reg="foxy"> <span>Foxy, qui suit la souris <small>dans le style Bleu 2011, sur grand écran</small></span></label></div></div>
+<div class="bloc"><h3>Mes styles</h3><p class="note">Gardez l'apparence du moment pour la retrouver en un clic, ou l'envoyer à quelqu'un.</p>
+<div id="miens" class="vignettes"></div>
+<form id="garder" class="actions"><label class="cache" for="nom-style">Nom du style</label><input id="nom-style" type="text" maxlength="30" autocomplete="off" placeholder="Nom du style" required><button type="submit" class="principal">Garder ce style</button></form>
+<p class="actions"><button type="button" data-agir="styles-exporter">Exporter mes styles</button><button type="button" data-agir="styles-importer">Importer des styles</button></p></div>
+</section>
+
+<section id="recherche" aria-labelledby="h-recherche"><h2 id="h-recherche">Recherche</h2>
+<div class="ligne"><label for="moteur">La touche Entrée cherche avec</label><select id="moteur" data-reg="moteur"></select></div>
+<div class="ligne"><h3 id="l-ouvrir">Ouvrir dans un nouvel onglet</h3><div class="segments" data-choix="ouvrir" role="radiogroup" aria-labelledby="l-ouvrir" data-options="auto:Pour chercher dans un site|toujours:Toujours|jamais:Jamais"></div></div>
+<div class="ligne"><h3>Pendant la frappe</h3><div class="coches"><label class="coche"><input type="checkbox" data-reg="wiki"> <span>Proposer des articles de Wikipédia <small>le texte tapé lui est envoyé</small></span></label><label class="coche"><input type="checkbox" data-reg="histo"> <span>Proposer mes recherches passées <small>gardées sur cet appareil seulement</small></span></label><label class="coche" id="p-curseur" hidden><input type="checkbox" data-reg="curseur"> <span>Curseur dans le champ à chaque nouvel onglet <small>sinon, il reste dans la barre d'adresse</small></span></label></div></div>
+<p class="actions"><button type="button" data-agir="oublier">Effacer mes recherches</button></p>
+</section>
+
+<section id="liens" aria-labelledby="h-liens"><h2 id="h-liens">Liens</h2>
+<p class="note">Décochez une carte pour la cacher sans perdre ses liens. Pour changer l'ordre, glissez les liens et les cartes sur la page avec « Organiser ».</p>
+<div id="cartes"></div>
+<p class="actions"><button type="button" class="principal" data-demande="ajouter">Ajouter des liens</button><button type="button" data-agir="copier">Copier tous mes liens</button></p>
+</section>
+
+<section id="widgets" aria-labelledby="h-widgets"><h2 id="h-widgets">Widgets</h2>
+<p class="note">Un widget se pose sur un bord de la page. Il ne voit ni vos liens ni vos recherches.</p>
+<ul id="poses"></ul>
+<p class="actions"><button type="button" class="principal" data-demande="widgets">Ajouter, importer ou créer un widget</button></p>
+</section>
+
+<section id="donnees" aria-labelledby="h-donnees"><h2 id="h-donnees">Données</h2>
+<p class="note">Tout reste dans ce navigateur. L'export contient vos cartes, vos réglages, vos styles et vos widgets : il sert de sauvegarde, ou à passer sur un autre ordinateur.</p>
+<p class="actions"><button type="button" class="principal" data-agir="exporter">Exporter</button><button type="button" data-agir="importer">Importer</button></p>
+<div class="ligne"><h3>Revenir au départ</h3><p class="actions"><button type="button" class="danger" data-agir="reglages-origine">Réglages d'origine</button><button type="button" class="danger" data-agir="liens-origine">Liens d'origine</button></p></div>
+<div class="ligne"><h3>À propos</h3><p>Fast Web Start 2, par <a href="https://julienweb.fr/" title="JulienWeb : ouvre le site de l'auteur">JulienWeb</a>, depuis 2011.<br><a href="https://github.com/molokoloco/FastWebStart" title="Code source : ouvre le dépôt sur GitHub">Code source sur GitHub</a><br><button type="button" class="lien" data-demande="aide">Raccourcis et aide</button></p></div>
+</section>
+</main>
+
+<aside id="apercu" aria-label="Aperçu en direct"><p>Votre page, en direct</p><div id="ecran"><iframe id="vue" src="index.html?apercu" title="Aperçu de votre page"></iframe></div></aside>
+
+<div id="avis" role="status"></div>
+<input type="file" id="fichier" hidden aria-label="Fichier à importer">
+<script src="reglages.js"></script>
+</body>
+</html>

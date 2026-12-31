@@ -20,17 +20,22 @@ for (const bloc of lire('liens.txt').split(/^(?=# )/m).filter((b) => b.startsWit
 
 const sortie = {};
 const init = lire('init.js').trim(), empreinte = createHash('sha256').update(init).digest('base64');
-const css = lire('style.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replace(/\s*([{};,])\s*/g, '$1').replace(/;}/g, '}');
+const serrer = (x) => x.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replace(/\s*([{};,])\s*/g, '$1').replace(/;}/g, '}');
 const poser = (s, repere, v) => { if (!s.includes(repere)) throw new Error('Repère absent : ' + repere); return s.replace(repere, () => v); };
 let page = lire('gabarit.html');
-page = poser(page, '/*CSS*/', css);
+page = poser(page, '/*CSS*/', serrer(lire('style.css')));
 page = poser(page, '<!--HAUT-->', Rendu.zone(cartes, 'haut'));
 page = poser(page, '<!--BAS-->', Rendu.zone(cartes, 'bas'));
 page = poser(page, '<script src="init.js"></script>', `<script>${init}</script>`);
 page = poser(page, "script-src 'self'", `script-src 'self' 'sha256-${empreinte}'`);
 sortie['index.html'] = page;
 const sansModule = (s) => s.replace(/^if \(typeof module.*$/m, '');
-sortie['app.js'] = [sansModule(lire('extraire.js')), sansModule(lire('rendu.js')), `const FWS_DEFAUT = ${JSON.stringify(cartes)};`, lire('app.js')].join('\n');
+const tete = [sansModule(lire('extraire.js')), sansModule(lire('rendu.js')), lire('commun.js'), `const FWS_DEFAUT = ${JSON.stringify(cartes)};`].join('\n');
+sortie['app.js'] = tete + '\n' + lire('app.js');
+// La page des réglages reprend les couleurs de style.css : ses vignettes suivent les vrais styles
+const couleurs = lire('style.css').split('/* ---------- base */')[0];
+sortie['reglages.html'] = poser(lire('reglages.html'), '/*CSS*/', serrer(couleurs + lire('reglages.css')));
+sortie['reglages.js'] = tete + '\n' + lire('reglages.js'); sortie['init.js'] = init;
 for (const f of ['widgets.js', 'bac.html', 'icone.svg', 'manifeste.webmanifest']) sortie[f] = lire(f);
 for (const f of fs.readdirSync(path.join(SRC, 'widgets')).filter((x) => x.endsWith('.widget.json'))) sortie['widgets/' + f] = JSON.stringify(JSON.parse(lire('widgets/' + f)));
 for (const f of fs.readdirSync(path.join(SRC, 'polices'))) sortie['polices/' + f] = fs.readFileSync(path.join(SRC, 'polices', f));

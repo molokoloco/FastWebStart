@@ -32,7 +32,7 @@
 <h1>Fast Web Start</h1>
 <nav aria-label="Pages"><button type="button" data-onglet="accueil" aria-pressed="true">Accueil</button><button type="button" data-onglet="code" aria-pressed="false">Code</button></nav>
 <p id="heure"><time></time></p>
-<div id="outils"><button type="button" data-agir="ajouter">Ajouter des liens</button><button type="button" data-agir="organiser" aria-pressed="false">Organiser</button><button type="button" data-agir="widgets">Widgets</button><button type="button" data-agir="preferences">Préférences</button></div>
+<div id="outils"><button type="button" data-agir="ajouter">Ajouter des liens</button><button type="button" data-agir="organiser" aria-pressed="false">Organiser</button><button type="button" data-agir="widgets">Widgets</button><button type="button" data-agir="reglages">Réglages</button></div>
 <div id="styles" role="group" aria-label="Style de la page"><button type="button" data-style-choix="bleu" aria-pressed="true">Bleu 2011</button><button type="button" data-style-choix="nuit" aria-pressed="false">Nuit</button><button type="button" data-style-choix="clair" aria-pressed="false">Répertoire</button></div>
 </header>
 
@@ -71,21 +71,6 @@
 <p class="ed-options"><label class="coche"><input type="checkbox" id="ed-rech"> Montrer les adresses de recherche</label><button type="button" class="lien" data-ed="fichier">Ouvrir un fichier</button></p></div>
 <div class="ed-droite"><p id="ed-bilan" role="status"></p><ol id="ed-liste"></ol></div></div>
 <div class="d-pied"><button type="button" class="lien" data-ed="az">Trier de A à Z</button><button type="button" class="lien" data-ed="origine">Reprendre les liens d'origine</button><button type="button" class="lien danger" data-ed="supprimer">Supprimer la carte</button><span></span><button type="button" data-fermer>Annuler</button><button type="submit" class="principal" value="ok">Enregistrer</button></div>
-</form></dialog>
-
-<dialog id="preferences" aria-labelledby="pr-titre"><form method="dialog">
-<div class="d-tete"><h1 id="pr-titre">Préférences</h1><button type="button" class="fermer" data-fermer title="Fermer" aria-label="Fermer"><svg><use href="#i-oter"/></svg></button></div>
-<div class="d-champs">
-<p><label for="pr-style">Style</label><select id="pr-style" data-reg="style"><option value="bleu">Bleu 2011</option><option value="nuit">Nuit</option><option value="clair">Répertoire</option></select></p>
-<p><label for="pr-theme">Clair ou sombre</label><select id="pr-theme" data-reg="theme"><option value="auto">Comme l'appareil</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select></p>
-<p><label for="pr-moteur">La touche Entrée cherche sur</label><select id="pr-moteur" data-reg="moteur"></select></p>
-<p><label for="pr-ouvrir">Nouvel onglet</label><select id="pr-ouvrir" data-reg="ouvrir"><option value="auto">Pour chercher dans un site</option><option value="toujours">Toujours</option><option value="jamais">Jamais</option></select></p></div>
-<p class="coches"><label class="coche"><input type="checkbox" data-reg="wiki"> Proposer des articles de Wikipédia pendant la frappe (le texte tapé lui est envoyé)</label>
-<label class="coche"><input type="checkbox" data-reg="histo"> Garder mes recherches sur cet appareil</label>
-<label class="coche"><input type="checkbox" data-reg="foxy"> Montrer Foxy</label></p>
-<h2>Vos données</h2><p>Tout reste dans ce navigateur. Un fichier d'export contient vos cartes, vos réglages et vos widgets.</p>
-<p class="d-actions"><button type="button" data-pr="exporter">Exporter</button><button type="button" data-pr="importer">Importer</button><button type="button" data-pr="copier">Copier tous mes liens</button><button type="button" data-pr="oublier">Effacer mes recherches</button><button type="button" class="danger" data-pr="origine">Revenir à la page d'origine</button></p>
-<div class="d-pied"><span></span><button type="submit" class="principal">Terminé</button></div>
 </form></dialog>
 
 <dialog id="aide" aria-labelledby="ai-titre"><form method="dialog">

@@ -2,7 +2,7 @@
  * app.js : la page. construire.js met devant ce fichier extraire.js, rendu.js et la liste d'origine (FWS_DEFAUT).
  * Tout est gardé dans localStorage : fws-cartes (absent tant qu'on n'a rien changé), fws-reglages, fws-histo.
  */
-/* global Extraire, Rendu, FWS_DEFAUT */
+/* global Extraire, Rendu, Commun, FWS_DEFAUT */
 const FWS = (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -10,7 +10,9 @@ const FWS = (() => {
   const sobre = matchMedia('(prefers-reduced-motion: reduce)');
 
   // Dans l'extension : recherche par le moteur du navigateur et copie de sauvegarde (src/extension/pont.js). Absent sur le web.
-  const EXT = window.FWS_EXT, NAV = 'Moteur du navigateur';
+  const EXT = window.FWS_EXT, { NAV, valides } = Commun;
+  // Montrée par reglages.html dans un cadre : les liens n'y ouvrent rien
+  const APERCU = window !== parent && new URLSearchParams(location.search).has('apercu');
 
   const memoire = {
     lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -18,15 +20,14 @@ const FWS = (() => {
     oter(k) { try { localStorage.removeItem(k); EXT?.garder(); } catch { /* rien à ôter */ } },
   };
   const copie = (v) => JSON.parse(JSON.stringify(v));
-  const valides = (v) => Array.isArray(v) && v.every((c) => c && typeof c.id === 'string' && Array.isArray(c.l));
 
   // ---------------------------------------------------------------- état
   let perso = memoire.lire('fws-cartes', null);
   let cartes = valides(perso) ? perso : copie(FWS_DEFAUT);
-  const reg = { style: 'bleu', theme: 'auto', moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, foxy: true, onglet: 'accueil', ...EXT?.reglages, ...memoire.lire('fws-reglages', {}) };
+  const reg = { ...Commun.REGLAGES, ...EXT?.reglages, ...Commun.lireReglages(memoire.lire('fws-reglages', {})) };
   const CONNUS = FWS_DEFAUT.flatMap((c) => c.l);
   const MOTEURS = { ...(EXT && { [NAV]: 'navigateur:{R}' }), Google: 'https://www.google.com/search?q={R}', 'Mode IA Google': 'https://www.google.com/search?udm=50&q={R}' };
-  for (const n of ['DuckDuckGo', 'Brave Search', 'Qwant', 'Ecosia', 'Startpage', 'Bing', 'Perplexity', 'ChatGPT']) MOTEURS[n] = CONNUS.find((l) => l.t === n)?.r;
+  for (const n of Commun.MOTEURS) MOTEURS[n] = CONNUS.find((l) => l.t === n)?.r;
   const ALIAS = { yt: 'YouTube', w: 'Wikipédia', m: 'Maps', im: 'Images', tr: 'Traduction', dl: 'DeepL', gm: 'Gmail', gd: 'Drive', gpt: 'ChatGPT', cl: 'Claude', px: 'Perplexity', dd: 'DuckDuckGo', br: 'Brave Search', x: 'X', bs: 'Bluesky', rd: 'Reddit', li: 'LinkedIn', fb: 'Facebook', ig: 'Instagram', dz: 'Deezer', sp: 'Spotify', sc: 'SoundCloud', az: 'Amazon', lbc: 'Leboncoin', vt: 'Vinted', osm: 'OpenStreetMap', gh: 'GitHub', so: 'Stack Overflow', mdn: 'MDN', npm: 'npm', lg: 'Légifrance', hn: 'Hacker News' };
 
   const q = $('#q'), zones = { haut: $('#haut'), bas: $('#bas') };
@@ -37,9 +38,11 @@ const FWS = (() => {
   function dessiner() {
     zones.haut.innerHTML = Rendu.zone(cartes, 'haut');
     zones.bas.innerHTML = Rendu.zone(cartes, 'bas');
-    organiser(html.dataset.organiser === '1');
+    masquer(); organiser(html.dataset.organiser === '1');
     marquer();
   }
+  /** Cartes décochées dans les réglages. */
+  function masquer() { for (const c of $$('.carte')) c.hidden = reg.cachees.includes(c.dataset.id); }
   function sauver() { perso = cartes; return memoire.ecrire('fws-cartes', cartes); }
 
   // Chaque changement garde l'état d'avant : « Annuler » dans l'avis, ou Ctrl+Z.
@@ -418,7 +421,7 @@ const FWS = (() => {
     if (e.target === q) vider(); ouvrirEditeur({ ajout: true }); inserer(r);
   });
 
-  // ---------------------------------------------------------------- préférences, fichiers, onglets
+  // ---------------------------------------------------------------- réglages, fichiers, onglets
   let fichierPour = null;
   function choisirFichier(f) { fichierPour = f; const x = $('#fichier'); x.value = ''; x.click(); }
   $('#fichier').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) fichierPour(await f.text(), f.name); });
@@ -426,39 +429,26 @@ const FWS = (() => {
 
   function regler(cle, valeur) {
     reg[cle] = valeur; memoire.ecrire('fws-reglages', reg); appliquer();
-    if (cle === 'histo' && !valeur) memoire.oter('fws-histo');
   }
   function appliquer() {
     if (!MOTEURS[reg.moteur]) reg.moteur = EXT?.reglages.moteur || 'Google';
-    html.dataset.style = reg.style; html.dataset.onglet = reg.onglet; html.dataset.foxy = reg.foxy ? '' : 'non';
-    if (reg.theme === 'auto') delete html.dataset.theme; else html.dataset.theme = reg.theme;
+    window.FWSPoser(reg); masquer();
     $$('[data-style-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.styleChoix === reg.style)));
     $$('nav [data-onglet]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.onglet === reg.onglet)));
     if (!q.value) $('#indice').textContent = comprendre('').dit;
     document.dispatchEvent(new Event('fws-theme'));
   }
-  $('#pr-moteur').innerHTML = Object.keys(MOTEURS).filter((n) => MOTEURS[n]).map((n) => `<option>${esc(n)}</option>`).join('');
-  const pr = $('#preferences');
-  function ouvrirPreferences() { for (const x of $$('[data-reg]', pr)) { if (x.type === 'checkbox') x.checked = reg[x.dataset.reg]; else x.value = reg[x.dataset.reg]; } pr.showModal(); }
-  pr.addEventListener('change', (e) => { const x = e.target; if (x.dataset.reg) regler(x.dataset.reg, x.type === 'checkbox' ? x.checked : x.value); });
-  const enSection = () => cartes.map((c) => `# ${c.n}\n${Extraire.enTexte(c.l, true)}`).join('\n\n');
-  pr.addEventListener('click', async (e) => {
-    const agir = e.target.closest('[data-pr]')?.dataset.pr; if (!agir) return;
-    if (agir === 'exporter') { telecharger(`fast-web-start-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ fws: 2, cartes, reglages: reg, widgets: memoire.lire('fws-widgets', []) }, null, 1)); return; }
-    if (agir === 'copier') { try { await navigator.clipboard.writeText(enSection()); avis('Tous vos liens sont copiés, une adresse et un titre par ligne.'); } catch { avis('Copie refusée par le navigateur.'); } pr.close(); return; }
-    if (agir === 'oublier') { memoire.oter('fws-histo'); avis('Recherches effacées.'); pr.close(); return; }
-    if (agir === 'origine') { pr.close(); changer("Page d'origine rétablie.", () => { cartes = copie(FWS_DEFAUT); }); perso = null; memoire.oter('fws-cartes'); return; }
-    if (agir === 'importer') {
-      choisirFichier((texte) => {
-        pr.close(); let x = null; try { x = JSON.parse(texte); } catch { /* pas un export : lecture libre */ }
-        if (x?.fws === 2 && valides(x.cartes)) {
-          changer('Export rétabli.', () => { cartes = x.cartes.map((c) => ({ id: c.id, n: String(c.n), o: c.o === 'code' ? 'code' : 'accueil', z: c.z === 'bas' ? 'bas' : 'haut', l: c.l.filter((l) => Extraire.adresse(l.u)).map((l) => ({ u: Extraire.adresse(l.u), t: String(l.t), r: Extraire.adresse(l.r || '') })) })); });
-          if (x.reglages) { Object.keys(reg).forEach((k) => { if (typeof x.reglages[k] === typeof reg[k]) reg[k] = x.reglages[k]; }); memoire.ecrire('fws-reglages', reg); appliquer(); }
-          document.dispatchEvent(new CustomEvent('fws-widgets', { detail: x.widgets }));
-        } else { ouvrirEditeur({ ajout: true }); fichierLu(texte); }
-      });
-    }
-  });
+  const ouvrirReglages = () => { if (!APERCU) location.assign('reglages.html'); };
+  /** Demandes venues de la page des réglages : index.html?saisie#modifier=ia, #ajouter, #arrivee, #widgets=w0, #aide. */
+  function consigne() {
+    const [quoi, id] = decodeURIComponent(location.hash.slice(1)).split('='); if (!quoi) return;
+    history.replaceState(null, '', location.pathname + location.search); $$('dialog[open]').forEach((d) => d.close());
+    if (quoi === 'modifier' && trouver(id)) ouvrirEditeur({ id });
+    if (quoi === 'ajouter') ouvrirEditeur({ ajout: true });
+    if (quoi === 'arrivee') { const texte = sessionStorage.getItem('fws-arrivee'); sessionStorage.removeItem('fws-arrivee'); if (texte) { ouvrirEditeur({ ajout: true }); fichierLu(texte); } }
+    if (quoi === 'widgets') { if (window.FWSWidgets) window.FWSWidgets.ouvrir(id); else addEventListener('load', () => window.FWSWidgets?.ouvrir(id), { once: true }); }
+    if (quoi === 'aide') ouvrirAide();
+  }
 
   const AIDE = [['/', 'Revenir au champ de recherche'], ['Flèches', 'Passer d\'un lien à l\'autre'], ['Une lettre', 'Sauter au lien suivant qui commence ainsi'], ['Alt + haut, bas', 'Monter ou descendre le lien'], ['Alt + Début, Fin', 'Le mettre en premier, en dernier'], ['Alt + gauche, droite', 'L\'envoyer dans la carte voisine'], ['Ctrl + Z', 'Annuler le dernier changement'], ['Ctrl + V', 'Coller des liens, n\'importe où dans la page'], ['Glisser', 'Déplacer un lien, ou en déposer un depuis un autre onglet']];
   function ouvrirAide() {
@@ -468,7 +458,7 @@ const FWS = (() => {
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.onglet) regler('onglet', b.dataset.onglet); else if (b.dataset.styleChoix) regler('style', b.dataset.styleChoix); else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = `${reg.onglet} ${b.parentNode.id}`; }, organiser: () => organiser(html.dataset.organiser !== '1'), preferences: ouvrirPreferences, aide: ouvrirAide, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
+    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.onglet) regler('onglet', b.dataset.onglet); else if (b.dataset.styleChoix) regler('style', b.dataset.styleChoix); else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = `${reg.onglet} ${b.parentNode.id}`; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
   });
   // Clic à côté d'une fenêtre : elle se ferme (l'éditeur propose de reprendre ce qui n'était pas enregistré)
   for (const d of $$('dialog')) { let hors = false; const dehors = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }; d.addEventListener('pointerdown', (e) => { hors = dehors(e); }); d.addEventListener('pointerup', (e) => { if (hors && dehors(e)) d.close(); }); }
@@ -489,11 +479,12 @@ const FWS = (() => {
   }
 
   if (perso) dessiner();
+  if (APERCU) { html.dataset.apercu = '1'; const enHaut = () => { if (document.activeElement === q) { q.blur(); scrollTo(0, 0); } }; q.addEventListener('focus', () => setTimeout(enHaut, 0), { once: true }); addEventListener('load', enHaut); document.addEventListener('click', (e) => { if (e.target.closest('a[href]')) { e.preventDefault(); e.stopPropagation(); } }, true); document.addEventListener('submit', (e) => { if (e.target.id === 'chercher') { e.preventDefault(); e.stopPropagation(); } }, true); }
   delete html.dataset.attente;
-  appliquer(); heure(); foxy();
+  appliquer(); heure(); foxy(); consigne(); addEventListener('hashchange', consigne);
   addEventListener('storage', (e) => {
     if (e.key === 'fws-cartes') { perso = memoire.lire('fws-cartes', null); cartes = valides(perso) ? perso : copie(FWS_DEFAUT); dessiner(); }
-    if (e.key === 'fws-reglages') { Object.assign(reg, memoire.lire('fws-reglages', {})); appliquer(); }
+    if (e.key === 'fws-reglages') { Object.assign(reg, Commun.REGLAGES, EXT?.reglages, Commun.lireReglages(memoire.lire('fws-reglages', {}))); appliquer(); }
   });
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   return { $, $$, esc, memoire, avis, choisirFichier, telecharger, html, sobre };
