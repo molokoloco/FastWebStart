@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], esc = Rendu.esc;
-  const EXT = window.FWS_EXT, { NAV, APPARENCE, lireReglages, valides } = Commun, ORIGINE = { ...Commun.REGLAGES, ...EXT?.reglages };
+  const EXT = window.FWS_EXT, { NAV, APPARENCE, MESURES, DENSITES, lireReglages, valides } = Commun, ORIGINE = { ...Commun.REGLAGES, ...EXT?.reglages };
   const memoire = {
     lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
     ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); EXT?.garder(); return true; } catch { avis('Enregistrement impossible : le stockage du navigateur est plein ou bloqué.'); return false; } },
@@ -38,7 +38,12 @@
   const rang = '<span class="rang"><i></i><i></i><i></i><i></i></span>', mini = (s) => `<span class="mini" data-style="${s}" aria-hidden="true">${s === 'bleu' ? rang : ''}<span class="champ"></span>${rang}</span>`;
   $('#styles').innerHTML = Object.entries(NOMS).map(([k, n]) => `<label><input type="radio" name="style" value="${k}">${mini(k)}<b>${n}</b></label>`).join('');
   $('#fonds').innerHTML = `<label title="Couleurs du style"><input type="radio" name="fond" value="" aria-label="Couleurs du style"><i class="origine"></i></label>` + FONDS.map(([c, n]) => `<label title="${n}"><input type="radio" name="fond" value="${c}" aria-label="${n}"><i style="--c:${c}"></i></label>`).join('') + '<label class="libre"><input type="color" id="fond-libre"> Autre couleur</label>';
-  for (const s of $$('.segments')) s.innerHTML = s.dataset.options.split('|').map((o) => { const [v, n] = o.split(':'); return `<label><input type="radio" name="${s.dataset.choix}" value="${v}"><span>${esc(n)}</span></label>`; }).join('');
+  const TITRES = [['ambre', 'Ambre', '#ffbf47'], ['ciel', 'Ciel', '#63cdff'], ['menthe', 'Menthe', '#6fe3b0'], ['corail', 'Corail', '#ff9d85'], ['lilas', 'Lilas', '#cdb4ff']];
+  $('#titres').innerHTML = TITRES.map(([v, n, c]) => `<label title="${n}"><input type="radio" name="titre" value="${v}" aria-label="${n}"><i style="--c:${c}"></i></label>`).join('') + '<label title="Comme les liens"><input type="radio" name="titre" value="liens" aria-label="Comme les liens"><i style="--c:var(--texte)"></i></label><label class="libre"><input type="color" id="titre-libre"> Autre couleur</label>';
+  const NOMS_D = { tres: 'Très dense', condensee: 'Dense', aeree: 'Aérée', grande: 'Grande' }, NOMS_M = { px: 'Taille des liens', pxTitre: 'Taille des titres', ligne: 'Hauteur des lignes', col: 'Largeur des colonnes', ecart: 'Écart entre les cartes' };
+  $('#densites').innerHTML = Object.entries(NOMS_D).map(([k, n]) => `<button type="button" data-densite="${k}">${n}</button>`).join('');
+  $('#mesures').innerHTML = Object.entries(NOMS_M).map(([k, n]) => { const [min, max, pas] = MESURES[k]; return `<div class="mesure"><label for="m-${k}">${n}</label><button type="button" data-pas="${k}" data-sens="-1" aria-label="${n} : moins" title="Moins ${String(pas).replace('.', ',')} pixel">−</button><input type="range" id="m-${k}" data-mesure="${k}" min="${min}" max="${max}" step="${pas}"><button type="button" data-pas="${k}" data-sens="1" aria-label="${n} : plus" title="Plus ${String(pas).replace('.', ',')} pixel">+</button><output for="m-${k}"></output></div>`; }).join('');
+  for (const s of $$('.segments[data-options]')) s.innerHTML = s.dataset.options.split('|').map((o) => { const [v, n] = o.split(':'); return `<label><input type="radio" name="${s.dataset.choix}" value="${v}"><span>${esc(n)}</span></label>`; }).join('');
   $('#moteur').innerHTML = [...(EXT ? [NAV] : []), 'Google', 'Mode IA Google', ...Commun.MOTEURS].map((n) => `<option>${esc(n)}</option>`).join('');
   $('#p-curseur').hidden = !EXT;
 
@@ -50,10 +55,21 @@
     if ($('#moteur').selectedIndex < 0) $('#moteur').value = ORIGINE.moteur;
     for (const m of $$('#styles .mini')) window.FWSPoser({ style: m.dataset.style, theme: reg.theme, fond: Commun.fondDe(m.dataset.style) }, m);
     window.FWSPoser({ style: reg.style, theme: reg.theme }, $('#fonds .origine'));
+    for (const x of $$('[data-mesure]')) { const k = x.dataset.mesure, dit = `${String(reg[k]).replace('.', ',')} px`; if (k === 'ligne') x.min = Math.ceil(reg.px); x.value = reg[k]; x.setAttribute('aria-valuetext', dit); x.parentNode.querySelector('output').value = dit; for (const b of $$(`[data-pas="${k}"]`)) b.disabled = b.dataset.sens < 0 ? reg[k] <= x.min : reg[k] >= x.max; }
+    for (const b of $$('[data-densite]')) b.setAttribute('aria-pressed', String(Object.entries(DENSITES[b.dataset.densite]).every(([k, v]) => reg[k] === v)));
+    const tl = $('#titre-libre'), t = TITRES.find((x) => x[0] === reg.titre); if (document.activeElement !== tl) tl.value = /^#/.test(reg.titre) ? reg.titre : t ? t[2] : '#ffffff';
+    $('#n-titre').hidden = !/^#/.test(reg.titre) || contraste(reg.titre, getComputedStyle($('#fonds .origine').closest('html')).getPropertyValue('--fond')) >= 3;
     const libre = $('#fond-libre'); if (document.activeElement !== libre) libre.value = reg.fond || '#2c5f7c';
     $('#n-theme').hidden = !reg.fond; $('#n-fond').hidden = reg.couleur === 'bleue';
     montrerStyles(); montrerCartes(); montrerWidgets();
   }
+  /** Contraste entre une couleur et celle du fond, lue une fois calculée par le navigateur. */
+  function contraste(a, b) {
+    const l = (c) => { const e = $('#avis'); e.style.outlineColor = c; const v = getComputedStyle(e).outlineColor; e.style.outlineColor = ''; const [R, V, B] = v.match(/[\d.]+/g).map((n) => { const x = n / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * R + 0.7152 * V + 0.0722 * B; };
+    const [x, y] = [l(a), l(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05);
+  }
+  /** Une mesure change ; une ligne n'est jamais plus basse que ses lettres. */
+  function mesurer(k, v) { const [min, max] = MESURES[k], r = { [k]: Math.min(max, Math.max(min, v)) }; const px = r.px ?? reg.px, ligne = r.ligne ?? reg.ligne; if (ligne < px) r.ligne = Math.ceil(px); regler(r); }
   function montrerStyles() {
     const v = styles(), actuel = JSON.stringify(apparence(reg));
     $('#miens').innerHTML = v.map((s, i) => `<div><button type="button" class="vignette" data-style-mien="${i}" title="Appliquer ce style" aria-pressed="${JSON.stringify(s.r) === actuel}">${mini(s.r.style)}<b>${esc(s.n)}</b></button><button type="button" class="lien oter" data-style-oter="${i}" aria-label="Supprimer le style ${esc(s.n)}">Supprimer</button></div>`).join('');
@@ -82,6 +98,9 @@
     else if (x.dataset.carte) regler({ cachees: x.checked ? reg.cachees.filter((i) => i !== x.dataset.carte) : [...reg.cachees, x.dataset.carte] });
   });
   let trame = 0;
+  const bientot = (f) => { cancelAnimationFrame(trame); trame = requestAnimationFrame(f); };
+  $('#mesures').addEventListener('input', (e) => { const x = e.target; bientot(() => mesurer(x.dataset.mesure, Number(x.value))); });
+  $('#titre-libre').addEventListener('input', (e) => { const v = e.target.value; bientot(() => regler({ titre: v })); });
   $('#fond-libre').addEventListener('input', (e) => { const v = e.target.value; cancelAnimationFrame(trame); trame = requestAnimationFrame(() => regler({ fond: v })); });
   $('#garder').addEventListener('submit', (e) => {
     e.preventDefault(); const n = $('#nom-style').value.trim(); if (!n) return;
@@ -127,6 +146,8 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button, #sommaire a'); if (!b) return; const d = b.dataset;
     if (d.agir) ACTIONS[d.agir]();
+    else if (d.densite) regler(DENSITES[d.densite]);
+    else if (d.pas) mesurer(d.pas, reg[d.pas] + d.sens * MESURES[d.pas][2]);
     else if (d.demande) demander(d.demande);
     else if (d.styleMien) regler(styles()[d.styleMien].r);
     else if (d.styleOter) { const s = styles()[d.styleOter]; avecRetour(`Style « ${s.n} » supprimé.`, () => memoire.ecrire('fws-styles', styles().filter((_, i) => i !== Number(d.styleOter)))); }

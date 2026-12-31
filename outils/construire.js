@@ -27,7 +27,10 @@ const init = lire('init.js').trim().replaceAll('/*FOND*/', FOND), empreinte = cr
 const serrer = (x) => x.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replace(/\s*([{};,])\s*/g, '$1').replace(/;}/g, '}');
 const poser = (s, repere, v) => { if (!s.includes(repere)) throw new Error('Repère absent : ' + repere); return s.replace(repere, () => v); };
 let page = lire('gabarit.html');
-page = poser(page, '/*CSS*/', serrer(lire('style.css')));
+// Nombre de colonnes de chaque page, écrit d'avance : rien ne bouge quand app.js arrive
+const { colonnes } = new Function(lire('commun.js') + '; return Commun;')();
+const grilles = ['bleue', 'blanche', 'rouge'].map((c) => `[data-couleur="${c}"] { --n: ${colonnes(cartes, c)}; }`).join('');
+page = poser(page, '/*CSS*/', serrer(poser(lire('style.css'), '/*COLONNES*/', grilles)));
 page = poser(page, '<!--HAUT-->', Rendu.zone(cartes, 'haut'));
 page = poser(page, '<!--BAS-->', Rendu.zone(cartes, 'bas'));
 page = poser(page, '<script src="init.js"></script>', `<script>${init}</script>`);

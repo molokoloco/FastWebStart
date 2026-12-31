@@ -32,6 +32,7 @@ const FWS = (() => {
   }
   let perso, cartes = lireCartes();
   const reg = { ...Commun.REGLAGES, ...EXT?.reglages, ...Commun.lireReglages(memoire.lire('fws-reglages', {})) };
+  if (memoire.lire('fws-reglages', {})?.taille) memoire.ecrire('fws-reglages', reg); // réglages d'avant les mesures au pixel : réécrits une fois pour toutes
   const CONNUS = FWS_DEFAUT.flatMap((c) => c.l);
   const MOTEURS = { ...(EXT && { [NAV]: 'navigateur:{R}' }), Google: 'https://www.google.com/search?q={R}', 'Mode IA Google': 'https://www.google.com/search?udm=50&q={R}' };
   for (const n of Commun.MOTEURS) MOTEURS[n] = CONNUS.find((l) => l.t === n)?.r;
@@ -54,7 +55,10 @@ const FWS = (() => {
     marquer();
   }
   /** Cartes décochées dans les réglages. */
-  function masquer() { for (const c of $$('.carte')) c.hidden = reg.cachees.includes(c.dataset.id); }
+  function masquer() {
+    for (const c of $$('.carte')) c.hidden = reg.cachees.includes(c.dataset.id);
+    html.style.setProperty('--n', Commun.colonnes(cartes.filter((c) => !reg.cachees.includes(c.id)), reg.couleur));
+  }
   function sauver() { perso = cartes; return memoire.ecrire('fws-cartes', cartes); }
 
   // Chaque changement garde l'état d'avant : « Annuler » dans l'avis, ou Ctrl+Z.
@@ -112,7 +116,7 @@ const FWS = (() => {
     if (!texte) return;
     for (const a of liensVus().filter((a) => plat(a.textContent).startsWith(texte))) a.classList.add('pareil'); // la page affichée seulement
     // Agrandi de 35 % s'il y a la place dans la colonne, moins sinon ; un nom sur deux lignes ne grandit presque pas. Tout est lu avant d'écrire.
-    const la = $$('.carte a.pareil').filter((a) => a.offsetParent), ligne = parseFloat(getComputedStyle(document.body).fontSize) * 2.6;
+    const la = $$('.carte a.pareil').filter((a) => a.offsetParent), s = la[0] && getComputedStyle(la[0]), ligne = s && Math.max(parseFloat(s.lineHeight) + 2 * parseFloat(s.paddingTop), parseFloat(s.minHeight) || 0) * 1.15;
     la.map((a) => [a, a.offsetHeight > ligne ? 1.06 : (a.parentNode.offsetWidth + 6) / a.offsetWidth]).forEach(([a, k]) => a.style.setProperty('--zoom', Math.min(1.35, Math.max(1.06, k)).toFixed(3)));
   }
 
@@ -304,7 +308,7 @@ const FWS = (() => {
     const b = cible; if (!e.target.closest('.zone')) return; e.preventDefault(); lacher(); if (!b) return;
     if (tire?.sorte === 'lien') deplacer(tire.id, tire.i, b, false); else if (tire?.sorte === 'carte') {
       const c = trouver(tire.id), v = trouver(b.id);
-      changer(`Carte ${c.n} déplacée.`, () => { cartes.splice(cartes.indexOf(c), 1); c.o = v.o; c.z = v.z; cartes.splice(cartes.indexOf(v) + (b.apres ? 1 : 0), 0, c); });
+      changer(`Carte ${c.n} déplacée.`, () => { cartes.splice(cartes.indexOf(c), 1); c.z = v.z; cartes.splice(cartes.indexOf(v) + (b.apres ? 1 : 0), 0, c); });
     } else ajouterA(b.id, await depuisTransfert(e.dataTransfer), b.i);
   });
   addEventListener('dragend', () => { tire = null; lacher(); $$('.tire').forEach((x) => x.classList.remove('tire')); });

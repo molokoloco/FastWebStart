@@ -13,7 +13,8 @@ Extension en français seulement pour commencer. Accord de Julien avant chaque m
 - [x] Prise en main : guide en quatre étapes au premier lancement, bouton du navigateur « Ajouter cette page à mes liens » (autorisation `activeTab`), 31/12
 - [x] Demandes de Julien du 31/12 : Foxy lent et insaisissable, fond Marine et horloge « Julien » en bas à droite au départ, heure et date à droite de la barre, police des liens au choix (les cinq de Flat Clock 3D). Pas encore dans la démo en ligne
 - [x] La lettre qui allume les sites, comme en 2011 : `t` agrandit tous les noms en T, `tw` resserre (`outils/tester-clavier.js`), 31/12. Pas encore dans la démo en ligne
-- [ ] Finition : icône, mode clair, clavier, petits écrans (« OpenStreetMap » coupé à 1 120 px en style Nuit), relecture indépendante
+- [x] Dense et au pixel, demandé par Julien le 31/12 : couleur propre aux titres, cinq mesures réglables, quatre densités, tous les liens sur une page. Pas encore dans la démo en ligne
+- [ ] Finition : icône, mode clair, clavier, petits écrans, relecture indépendante
 - [ ] GitHub : licence MIT, CHANGELOG, README avec captures, release avec les deux fichiers, champ « site web » (vaut https://julienweb.fr/bonus/#fast-web-start depuis le 31/12, à remplacer par l'adresse définitive)
 - [ ] Site : page de confidentialité, tutoriel en images
 - [ ] Article dans Réalisations, mot-clé réservé d'abord au KEYWORD-MAP de Julienweb.fr
