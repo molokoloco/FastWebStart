@@ -78,7 +78,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
 
     // Wikipédia éteinte au départ ; l'allumer demande l'accord de Firefox, que l'on refuse ici
     await page("setTimeout(() => location.assign('reglages.html#recherche'), 50);");
-    const vue = await jusqua(() => page("return location.pathname === '/reglages.html' ? document.querySelector('#vue')?.contentDocument?.querySelectorAll('.carte li a').length ?? -1 : -2;"), (n) => n === 488); voir('réglages : la page est dans le panneau de gauche', vue === 488, `${vue} liens`);
+    const liensVus = await jusqua(() => page("return location.pathname === '/reglages.html' ? document.querySelector('#vue')?.contentDocument?.querySelectorAll('.carte li a').length ?? -1 : -2;"), (n) => n === 488); voir('réglages : la page est dans le panneau de gauche', liensVus === 488, `${liensVus} liens`);
     voir('Wikipédia éteinte au départ', await page("return !document.querySelector('[data-reg=wiki]').checked;"));
     const { x, y } = await page("const r = document.querySelector('[data-reg=wiki]').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };");
     await dire('WebDriver:PerformActions', { actions: [{ type: 'pointer', id: 'souris', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x, y, duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }); await w(1200);
