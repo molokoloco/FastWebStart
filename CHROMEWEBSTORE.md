@@ -59,7 +59,9 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
   - 🔴 Adresse à donner aux boutiques : https://fastwebstart.julienweb.fr/confidentialite/, pas celle de `/demo/`. Sous-domaine pas encore ouvert le 31/12/2026 : ne rien déclarer avant d'avoir vu la page y répondre.
   - Search Console : facultative. Elle sert seulement au champ « Official URL » de Chrome (lien officiel sous le titre) ; une propriété de type domaine sur julienweb.fr couvre le sous-domaine. Pas demandée pour la confidentialité, l'accueil ni l'assistance.
   - Dépôt depuis Julienweb.fr : `node ops/scripts/_sftp_op.js --no-mirror put demo/fast-web-start-k7m2qd/confidentialite/index.html <source>` (`MSYS_NO_PATHCONV=1`).
-- [ ] Captures en 1280 × 800
+- [x] Captures en 1280 × 800 (31/12/2026) : cinq images dans `boutiques/captures/`, les mêmes pour Chrome et Firefox, à déposer dans l'ordre des numéros
+  - Prises dans l'extension construite depuis `8acd117`, profil neuf. À refaire si la page change d'allure : `node outils/construire-extension.js <dossier>`, puis `node boutiques/captures.js <dossier de travail> <dossier>/chrome` (30 s).
+- [ ] Petite image de présentation en 440 × 280 : facultative, mais Chrome affiche après les autres les extensions qui n'en ont pas
 - [x] Essai dans Firefox 162 (31/12/2026)
 - [ ] Marques citées dans les liens livrés : à garder dans la page, jamais dans le nom ni le résumé
 
