@@ -49,7 +49,7 @@ for (const f of fs.readdirSync(path.join(SRC, 'widgets')).filter((x) => x.endsWi
 for (const f of fs.readdirSync(path.join(SRC, 'polices'))) sortie['polices/' + f] = fs.readFileSync(path.join(SRC, 'polices', f));
 
 const version = createHash('sha256'); for (const [f, c] of Object.entries(sortie)) version.update(f).update(c);
-const copies = ['./', ...Object.keys(sortie).filter((f) => f !== 'index.html' && !f.endsWith('.txt') && !f.startsWith('polices/liens-'))];
+const copies = ['./', ...Object.keys(sortie).filter((f) => !f.endsWith('.txt') && !f.startsWith('polices/liens-'))];
 sortie['sw.js'] = poser(poser(lire('sw.js'), '/*VERSION*/', version.digest('hex').slice(0, 10)), '/*FICHIERS*/', copies.map((f) => `'${f}'`).join(', '));
 
 for (const [f, c] of Object.entries(sortie)) { const p = path.join(SITE, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, c); }

@@ -11,11 +11,12 @@ a { color: var(--d-accent); text-underline-offset: 3px; }
 /* ---------- barre du haut, aux couleurs de la page */
 #tete { grid-area: tete; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: linear-gradient(90deg, var(--fond), var(--fond2)); color: var(--texte); border-bottom: 1px solid var(--trait); }
 #tete :focus-visible { outline-color: var(--marque); }
+#tete h1:focus { outline: none; }
 #tete h1 { font: 400 26px/1 var(--titres); color: var(--titre); text-transform: uppercase; }
 #retour { padding: 7px 16px; border-radius: 6px; background: var(--accent); color: var(--sur-accent); font-weight: 650; text-decoration: none; } #retour:hover { filter: brightness(1.1); }
 
 /* ---------- contenu */
-section { display: grid; gap: 18px; padding: 16px 16px 32px; }
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px 16px 32px; }
 h3, .ligne > label { font-size: 15px; line-height: 1.4; font-weight: 600; }
 .ligne { display: grid; gap: 8px; justify-items: start; } .ligne > * { min-width: 0; max-width: 100%; }
 .bloc { display: grid; gap: 10px; } .note, small { color: var(--d-doux); font-size: 14px; } .note { max-width: 62ch; } small { display: block; }
@@ -76,6 +77,6 @@ body { display: grid; height: 100dvh; overflow: hidden; grid-template: "apercu t
 #mises { grid-template-columns: repeat(2, 1fr); gap: 12px; }
 @media (max-width: 900px) { body { grid-template: "apercu" 38dvh "tete" auto "sommaire" auto "corps" minmax(0, 1fr) / minmax(0, 1fr); } :is(#tete, #sommaire, #corps) { border-left: 0; } }
 
-@media (max-width: 480px) { #sommaire a { padding-inline: 3px; font-size: 14px; } }
+@media (max-width: 480px) { .mesure { grid-template-columns: 44px minmax(0, 1fr) 44px 62px; } .mesure label { grid-column: 1 / -1; margin-top: 6px; } #sommaire a { padding-inline: 3px; font-size: 14px; } }
 @media (pointer: coarse) { button, select, .segments span, #sommaire a, .coche, #retour { min-height: 44px !important; } .segments span { padding-block: 11px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

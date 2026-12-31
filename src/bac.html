@@ -12,6 +12,8 @@
 /* Le bac : reçoit un widget de la page qui l'encadre, et rien d'autre. Contrat : FORMAT.md. */
 (() => {
   'use strict';
+  // La politique de sécurité ci-dessus ne couvre pas les liaisons directes entre navigateurs : on les ôte avant de lancer le widget
+  for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConnection', 'WebTransport']) { try { delete window[k]; } catch { /* absente */ } }
   const suites = { options: [], theme: [], pointeur: [], visible: [] };
   const dire = (quoi, v) => { for (const f of suites[quoi]) { try { f(v); } catch (e) { console.error(e); } } };
   let portee = { x: innerWidth, y: innerHeight }, monte = false, prevu = 0, dernier = null;

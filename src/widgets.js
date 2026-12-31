@@ -70,9 +70,12 @@ window.FWSWidgets = (() => {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', direTheme);
 
   // ---------------------------------------------------------------- poser sur les bords
+  let garde = true;
   function sauver() {
-    memoire.ecrire('fws-widgets', etat);
+    garde = memoire.ecrire('fws-widgets', etat);
   }
+  /** Dit que c'est fait, sauf si l'enregistrement vient d'échouer : l'avis d'échec reste affiché. */
+  const annoncer = (...a) => { if (garde) avis(...a); };
   /** Largeur des bords latéraux, gardée pour que init.js la réserve avant le premier affichage. */
   function largeurs(modeles) {
     const b = { gauche: 0, droite: 0 };
@@ -102,7 +105,7 @@ window.FWSWidgets = (() => {
   function retirer(k) {
     const i = etat.poses.findIndex((p) => p.k === k); if (i < 0) return; const p = etat.poses[i];
     changer(() => etat.poses.splice(i, 1)); lister();
-    avis('Widget retiré de la page.', 'Annuler', () => { changer(() => etat.poses.splice(i, 0, p)); lister(); });
+    annoncer('Widget retiré de la page.', 'Annuler', () => { changer(() => etat.poses.splice(i, 0, p)); lister(); });
   }
   function ajouter(id, bord = 'droite') { const k = 'w' + Date.now().toString(36); return changer(() => etat.poses.push({ k, id, bord, place: 'debut', o: {} })).then(() => { lister(k); }); }
 
@@ -113,7 +116,7 @@ window.FWSWidgets = (() => {
   document.addEventListener('dragstart', (e) => { const w = e.target.closest?.('.w-prise')?.parentNode; if (!w) return; porte = w.dataset.k; e.dataTransfer.setData('application/x-fws-widget', porte); e.dataTransfer.effectAllowed = 'move'; setTimeout(() => { cibles.hidden = false; }); });
   document.addEventListener('dragend', () => { porte = null; cibles.hidden = true; });
   cibles.addEventListener('dragover', (e) => { if (!porte) return; const c = e.target.closest('[data-bord]'); $$('.ici', cibles).forEach((x) => x.classList.toggle('ici', x === c)); if (c) { e.preventDefault(); c.classList.add('ici'); } });
-  cibles.addEventListener('drop', (e) => { const c = e.target.closest('[data-bord]'); if (!porte || !c) return; e.preventDefault(); const p = etat.poses.find((x) => x.k === porte); cibles.hidden = true; changer(() => { p.bord = c.dataset.bord; }); avis(`Widget placé : ${BORDS[c.dataset.bord].toLowerCase()}.`); });
+  cibles.addEventListener('drop', (e) => { const c = e.target.closest('[data-bord]'); if (!porte || !c) return; e.preventDefault(); const p = etat.poses.find((x) => x.k === porte); cibles.hidden = true; changer(() => { p.bord = c.dataset.bord; }); annoncer(`Widget placé : ${BORDS[c.dataset.bord].toLowerCase()}.`); });
   document.addEventListener('click', (e) => { const b = e.target.closest('.w-prise [data-w]'); if (!b) return; const k = b.closest('.widget').dataset.k; if (b.dataset.w === 'oter') retirer(k); else ouvrir(k); });
 
   // ---------------------------------------------------------------- la fenêtre
@@ -137,7 +140,7 @@ window.FWSWidgets = (() => {
       blocs.push(`<details data-k="${esc(p.k)}"${ouvert === p.k || (!ouvert && etat.poses.length === 1) ? ' open' : ''}><summary>${esc(m.nom)}</summary><div class="d-champs">`
         + `<p><label for="b-${esc(p.k)}">Bord</label><select id="b-${esc(p.k)}" data-p="bord">${choix(BORDS, p.bord)}</select></p><p><label for="pl-${esc(p.k)}">Place sur le bord</label><select id="pl-${esc(p.k)}" data-p="place">${choix(PLACES, p.place)}</select></p>`
         + `<p><label for="l-${esc(p.k)}">Taille</label><input id="l-${esc(p.k)}" type="range" data-p="l" min="${m.taille.min}" max="${m.taille.max}" value="${t.l}"></p>${m.taille.ratio ? '' : `<p><label for="h-${esc(p.k)}">Hauteur</label><input id="h-${esc(p.k)}" type="range" data-p="h" min="40" max="900" value="${t.h}"></p>`}`
-        + `${m.options.map((x) => champ(x, o[x.cle], p.k)).join('')}</div><p class="d-actions"><button type="button" data-w="exporter">Exporter</button><button type="button" data-w="modifier">${etat.miens.includes(m) ? 'Modifier le code' : 'Copier et modifier'}</button>${etat.poses.length > 1 ? '<button type="button" data-w="avant">Passer devant</button>' : ''}<button type="button" class="danger" data-w="oter">Retirer</button></p></details>`);
+        + `${m.options.map((x) => champ(x, o[x.cle], p.k)).join('')}</div><p class="d-actions"><button type="button" data-w="exporter">Exporter</button><button type="button" data-w="modifier">${etat.miens.includes(m) ? 'Modifier le code' : 'Copier et modifier'}</button>${etat.poses.length > 1 ? '<button type="button" data-w="avant">Monter dans l’ordre</button>' : ''}<button type="button" class="danger" data-w="oter">Retirer</button></p></details>`);
     }
     $('#w-poses').innerHTML = blocs.join('') || "<p>Aucun widget pour l'instant.</p>";
     const dispo = []; for (const id of new Set([...LIVRES, ...etat.miens.map((x) => x.id)])) { const m = await modele(id); if (m) dispo.push(`<li data-id="${esc(id)}"><div><b>${esc(m.nom)}</b><small>${esc([m.description, m.auteur && `par ${m.auteur}`].filter(Boolean).join(' '))}</small></div><button type="button" data-w="ajouter" aria-label="Ajouter ${esc(m.nom)}">Ajouter</button>${etat.miens.includes(m) ? `<button type="button" class="danger" data-w="effacer" aria-label="Supprimer ${esc(m.nom)}">Supprimer</button>` : ''}</li>`); }
@@ -157,7 +160,7 @@ window.FWSWidgets = (() => {
     if (agir === 'avant' && i > 0) { await changer(() => etat.poses.splice(i - 1, 0, ...etat.poses.splice(i, 1))); lister(k); }
     if (agir === 'exporter') { const m = await modele(id); FWS.telecharger(`${id}.widget.json`, JSON.stringify(m, null, 1)); }
     if (agir === 'ajouter') ajouter(id);
-    if (agir === 'effacer') { const avant = JSON.parse(JSON.stringify(etat)); await changer(() => { etat.miens = etat.miens.filter((x) => x.id !== id); etat.poses = etat.poses.filter((p) => p.id !== id); }); lister(); avis('Widget supprimé.', 'Annuler', () => { changer(() => { etat = avant; }); lister(); }); }
+    if (agir === 'effacer') { const avant = JSON.parse(JSON.stringify(etat)); await changer(() => { etat.miens = etat.miens.filter((x) => x.id !== id); etat.poses = etat.poses.filter((p) => p.id !== id); }); lister(); annoncer('Widget supprimé.', 'Annuler', () => { changer(() => { etat = avant; }); lister(); }); }
     if (agir === 'importer') FWS.choisirFichier(importer);
     if (agir === 'creer') creer();
     if (agir === 'modifier') creer(await modele(id));
@@ -165,7 +168,9 @@ window.FWSWidgets = (() => {
   async function importer(texte) {
     let m; try { m = valider(JSON.parse(texte)); } catch (e) { avis(e instanceof SyntaxError ? "Ce fichier n'est pas un widget Fast Web Start." : e.message); return; }
     if (LIVRES.includes(m.id)) m.id = m.id.slice(0, 34) + '-perso';
-    await enregistrer(m); avis(`${m.nom} importé.`);
+    const deja = etat.miens.find((x) => x.id === m.id);
+    if (deja && JSON.stringify(deja) !== JSON.stringify(m)) { m.id = `${m.id.slice(0, 32)}-${Date.now().toString(36).slice(-5)}`; m.nom = `${m.nom.slice(0, 56)} (2)`; } // celui d'ici, peut-être retouché, reste
+    await enregistrer(m); annoncer(`${m.nom} importé.`);
   }
   async function enregistrer(m) {
     const i = etat.miens.findIndex((x) => x.id === m.id); if (i < 0) etat.miens.push(m); else etat.miens[i] = m;
@@ -191,16 +196,21 @@ window.FWSWidgets = (() => {
   widget.quand('options', dessiner);
 </scr` + `ipt>`;
   const OPTIONS = '[\n  { "cle": "mot", "nom": "Texte", "type": "texte", "defaut": "jours avant le Nouvel An" }\n]';
-  let atelier = null, essai = null, minuteur, base = null;
+  let atelier = null, essai = null, minuteur, base = null, depart = '';
+  const champs = () => $$('input, textarea', atelier), saisie = () => champs().map((x) => x.value).join('\n');
+  const brouillons = new Map(); // par widget, '' pour un nouveau : ce qui a été tapé sans être enregistré
   function construireAtelier() {
     atelier = document.createElement('dialog'); atelier.id = 'atelier'; atelier.setAttribute('aria-labelledby', 'at-titre');
     atelier.innerHTML = `<form method="dialog"><div class="d-tete"><h1 id="at-titre">Créer un widget</h1>${croix}</div><div class="d-champs"><p><label for="at-nom">Nom</label><input id="at-nom" type="text" maxlength="60" required></p><p><label for="at-auteur">Auteur</label><input id="at-auteur" type="text" maxlength="80"></p><p><label for="at-l">Largeur</label><input id="at-l" type="number" min="40" max="900" required></p><p><label for="at-h">Hauteur</label><input id="at-h" type="number" min="40" max="900" required></p></div><div class="ed-corps"><div class="ed-gauche"><label for="at-html">Code du widget, en HTML, CSS et JavaScript</label><textarea id="at-html" spellcheck="false"></textarea><label for="at-options">Réglages proposés, en JSON</label><textarea id="at-options" spellcheck="false" rows="4"></textarea></div><div class="ed-droite"><p id="at-bilan" role="status">Aperçu</p><div id="at-vue"></div></div></div><div class="d-pied"><button type="button" class="lien" id="at-exporter">Exporter</button><span></span><button type="button" data-fermer>Annuler</button><button type="submit" class="principal">Enregistrer</button></div></form>`;
     document.body.append(atelier);
     atelier.addEventListener('input', () => { clearTimeout(minuteur); minuteur = setTimeout(voirEssai, 300); });
     // croix et Annuler : le clic remonte jusqu'à app.js, qui ferme la fenêtre
-    atelier.addEventListener('close', () => { clearTimeout(minuteur); essai?.finir(); essai = null; });
+    atelier.addEventListener('close', () => {
+      clearTimeout(minuteur); essai?.finir(); essai = null; if (saisie() === depart) return;
+      const m = base; brouillons.set(m?.id || '', champs().map((x) => x.value)); avis('Widget non enregistré.', 'Le reprendre', () => creer(m));
+    });
     $('#at-exporter').onclick = () => { const m = lireAtelier(); if (m) FWS.telecharger(`${m.id}.widget.json`, JSON.stringify(m, null, 1)); };
-    $('form', atelier).addEventListener('submit', (e) => { const m = lireAtelier(); if (!m) { e.preventDefault(); return; } enregistrer(m); avis(`${m.nom} enregistré.`); });
+    $('form', atelier).addEventListener('submit', (e) => { const m = lireAtelier(); if (!m) { e.preventDefault(); return; } depart = saisie(); brouillons.delete(base?.id || ''); enregistrer(m); annoncer(`${m.nom} enregistré.`); });
   }
   function lireAtelier() {
     const v = (id) => $('#at-' + id).value;
@@ -218,12 +228,15 @@ window.FWSWidgets = (() => {
     essai.f.style.cssText = `width:${m.taille.l}px;height:${m.taille.h}px`; $('#at-vue').append(essai.f);
   }
   let jeton = '';
-  function creer(m) {
-    if (!atelier) construireAtelier(); base = m || null; jeton = Date.now().toString(36).slice(-5);
+  function creer(m, neuf) {
+    if (!atelier) construireAtelier();
+    base = m || null; jeton = Date.now().toString(36).slice(-5);
     $('#at-titre').textContent = m ? `Modifier ${m.nom}` : 'Créer un widget';
     $('#at-nom').value = m ? m.nom + (etat.miens.includes(m) ? '' : ' (copie)') : 'Compte à rebours'; $('#at-auteur').value = m?.auteur || '';
     $('#at-l').value = m?.taille.l ?? 200; $('#at-h').value = m?.taille.h ?? 120; $('#at-html').value = m?.html ?? EXEMPLE; $('#at-options').value = m ? JSON.stringify(m.options, null, 1) : OPTIONS;
-    atelier.showModal(); voirEssai();
+    depart = saisie(); const cle = m?.id || '', b = !neuf && brouillons.get(cle); brouillons.delete(cle);
+    if (b) champs().forEach((x, i) => { x.value = b[i]; });
+    if (!atelier.open) atelier.showModal(); voirEssai(); if (b) avis('Brouillon repris.', 'Repartir du modèle', () => creer(m, true));
   }
 
   document.addEventListener('fws-widgets', (e) => { if (e.detail?.poses) { etat = lireEtat(e.detail); sauver(); poser(); } });

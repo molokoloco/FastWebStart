@@ -35,7 +35,7 @@ Mise à jour : 31/12/2026, version 2.0.0.
 | Remplacer la page « nouvel onglet » | C'est la fonction de l'extension. |
 | `search` | La touche Entrée lance la recherche avec le moteur choisi par la personne dans son navigateur. |
 | `activeTab` | Lit l'adresse et le titre de l'onglet ouvert, seulement au clic sur le bouton de l'extension, pour ajouter cette page aux liens. |
-| `storage` | Garde une copie des liens et des réglages, pour les retrouver après un nettoyage du navigateur. |
+| `storage` | Garde sur l'appareil une copie des liens, des réglages, des widgets et des recherches passées, pour les retrouver après un nettoyage du navigateur. Rien n'est envoyé. |
 | Page d'accueil (Firefox seulement) | Au lancement, Firefox ouvre la page d'accueil et non un nouvel onglet : la même page s'y affiche. |
 
 Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
@@ -45,7 +45,7 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 - Bouton « Ajouter cette page » : l'adresse et le titre de l'onglet sont lus au clic, puis gardés sur l'appareil avec les autres liens.
 - Liens, réglages et historique de recherche restent sur l'appareil. Rien n'est envoyé à JulienWeb.
 - Suggestions de Wikipédia : éteintes au départ. Si la personne les allume, le texte tapé est envoyé à fr.wikipedia.org. Firefox demande alors son accord (`searchTerms`).
-- Un widget s'exécute dans un cadre isolé, sans accès au réseau, aux liens ni aux recherches.
+- Un widget s'exécute dans un cadre isolé : il ne voit ni les liens, ni les réglages, ni les recherches, et la politique de sécurité de ce cadre bloque ses requêtes vers le réseau.
 
 ## Avant le dépôt
 

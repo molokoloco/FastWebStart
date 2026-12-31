@@ -9,7 +9,7 @@ window.FWSGuide = (() => {
   const ETAPES = [
     ['#chercher', 'Cherchez partout', "Tapez votre recherche, puis Entrée. Ou cliquez sur un site, YouTube ou Wikipédia par exemple : la recherche s'ouvre chez lui."],
     ['[data-agir="ajouter"]', 'Collez vos liens', 'Copiez une page web, des marque-pages ou un mail, puis collez ici : les liens et leurs titres sont retrouvés.' + (bouton ? ' ' + bouton : '')],
-    ['[data-agir="organiser"]', 'Rangez à la souris', "Glissez un lien pour le changer de place ou de carte. « Organiser » permet aussi de déplacer les cartes et les widgets. Tout s'annule."],
+    ['[data-agir="organiser"]', 'Rangez à la souris', "Glissez un lien pour le changer de place ou de carte, Ctrl + Z annule. « Organiser » permet aussi de déplacer les cartes et les widgets."],
     ['[data-agir="reglages"]', 'Choisissez votre style', 'Couleurs, tailles au pixel, moteur de recherche, cartes affichées : chaque changement se voit aussitôt sur votre page.'],
   ];
   document.head.insertAdjacentHTML('beforeend', `<style>

@@ -47,5 +47,11 @@ const Commun = (() => {
     });
     return r;
   }
-  return { completer, colonnes, MESURES, DENSITES, REGLAGES, APPARENCE, WIDGETS, NAV, MOTEURS, lireReglages, valides };
+  /** Page reprise telle quelle par « Précédent » : si les liens ou les réglages ont changé entre-temps, elle se recharge. */
+  function auRetour() {
+    const etat = () => { try { return JSON.stringify(Object.entries(localStorage).filter(([k]) => /^fws-(cartes|reglages|widgets|styles)$/.test(k)).sort()); } catch { return ''; } };
+    let parti = ''; addEventListener('pagehide', () => { parti = etat(); });
+    addEventListener('pageshow', (e) => { if (e.persisted && parti !== etat()) location.reload(); });
+  }
+  return { completer, auRetour, colonnes, MESURES, DENSITES, REGLAGES, APPARENCE, WIDGETS, NAV, MOTEURS, lireReglages, valides };
 })();

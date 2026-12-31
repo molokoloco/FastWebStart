@@ -20,7 +20,7 @@
 :root[data-theme="clair"] { color-scheme: light; }
 :root[data-theme="sombre"] { color-scheme: dark; }
 [data-mise] {
-  --fond: light-dark(#41608f, #1d3157); --fond2: light-dark(#0e6f8b, #0a4456); --texte: #fff; --doux: #deefff;
+  --fond: light-dark(#41608f, #1d3157); --fond2: light-dark(#0b647e, #0a4456); --texte: #fff; --doux: #deefff;
   --surface: transparent; --survol: rgb(255 255 255 / .14); --trait: rgb(255 255 255 / .28); --accent: #f0f7ff; --sur-accent: #17375e; --marque: #fff2a8; --titres: Geo, var(--police);
   --champ: #fff; --champ-texte: #16202f; --champ-bord: transparent;
 }
@@ -233,5 +233,6 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
   .ed-corps { grid-template-columns: minmax(0, 1fr); } #ed-liste { max-height: none; } dialog form { padding: 16px; } .d-pied { margin-bottom: -16px; } #ed-texte { min-height: 180px; }
   [data-mise="lignes"] .carte { grid-template-columns: minmax(0, 1fr); } #ed-liste [data-l="premier"], #ed-liste [data-l="dernier"] { width: 26px; }
 }
+@media (max-width: 360px) { #q { font-size: 17px; } #q:placeholder-shown { padding-right: 8px; } }
 @media (pointer: coarse) { .zone { grid-template-columns: repeat(auto-fit, minmax(max(var(--col), 140px), 1fr)); } .carte li a { font-size: max(var(--px), 15px); line-height: max(var(--ligne), 20px); } #q { height: 48px; } .mod { opacity: 1; position: static; flex: none; min-height: 44px; min-width: 44px; } .tete, [data-mise="lignes"] .tete { align-items: center; min-height: 44px; } .carte li a { padding: 10px 8px; min-height: 44px; } #barre button, #pied button, #avancee, dialog button, [popover] button { min-height: 44px !important; } [data-l] { width: 38px; } #pied a { padding: 12px 0; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

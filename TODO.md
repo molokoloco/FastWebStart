@@ -15,7 +15,7 @@ Extension en français seulement pour commencer. Accord de Julien avant chaque m
 - [x] La lettre qui allume les sites, comme en 2011 : `t` agrandit tous les noms en T, `tw` resserre (`outils/tester-clavier.js`), 31/12. Pas encore dans la démo en ligne
 - [x] Dense et au pixel, demandé par Julien le 31/12 : couleur propre aux titres, cinq mesures réglables, quatre densités, tous les liens sur une page. Pas encore dans la démo en ligne
 - [x] Couleurs et tailles choisies par Julien le 31/12 : fond marine, titres ambre à 14 px, liens à 12 px. **Présentation figée** (« ne touche à rien d'autre ») : la finition ne change ni la place des éléments ni le principe de la page
-- [ ] Finition : icône, mode clair, clavier, petits écrans, relecture indépendante
+- [x] Finition : icône, mode clair, clavier, petits écrans, relecture indépendante (trois passages), 31/12
 - [ ] GitHub : licence MIT, CHANGELOG, README avec captures, release avec les deux fichiers, champ « site web » (vaut https://julienweb.fr/bonus/#fast-web-start depuis le 31/12, à remplacer par l'adresse définitive)
 - [ ] Site : page de confidentialité, tutoriel en images
 - [ ] Article dans Réalisations, mot-clé réservé d'abord au KEYWORD-MAP de Julienweb.fr

@@ -45,6 +45,6 @@
     const [lien] = Extraire.completer([{ u, t: $('#titre').value.trim() }], FWS_DEFAUT.flatMap((x) => x.l)); c.l.push(lien);
     try { localStorage.setItem('fws-cartes', JSON.stringify(v)); localStorage.setItem('fws-ajout', JSON.stringify(c.id)); } catch { dire('Enregistrement impossible : le stockage du navigateur est plein ou bloqué.'); return; }
     EXT.garder(); dire(`${lien.t} est maintenant dans ${nommer(c)}.`, true); $('#annuler').focus();
-    $('#annuler').onclick = () => { if (avant === null) localStorage.removeItem('fws-cartes'); else localStorage.setItem('fws-cartes', avant); EXT.garder(); dire('Ajout annulé.'); };
+    $('#annuler').onclick = () => { if (avant === null) localStorage.removeItem('fws-cartes'); else localStorage.setItem('fws-cartes', avant); EXT.garder(...(avant === null ? ['fws-cartes'] : [])); dire('Ajout annulé.'); };
   });
 })();
