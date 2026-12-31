@@ -18,6 +18,7 @@ Extension en français seulement pour commencer. Accord de Julien avant chaque m
 - [x] Finition : icône, mode clair, clavier, petits écrans, relecture indépendante (trois passages), 31/12
 - [x] GitHub : licence MIT, CHANGELOG, README avec captures, release 2.0.0 avec les deux fichiers, fabriqués depuis une copie neuve du dépôt, 31/12
 - [ ] Quand fastwebstart.julienweb.fr répond : `homepage_url` des deux manifestes, lien « Essayer » du README, champ « site web » de GitHub (vaut https://julienweb.fr/bonus/#fast-web-start depuis le 31/12)
+- [ ] Page montrée dans un cadre (article) : ouvrir les liens dans un nouvel onglet quand `window.top !== window`, dans `viser()` et `partir()` (`src/app.js`). Sinon le site s'ouvre dans le cadre, et beaucoup le refusent.
 - [ ] Site : page de confidentialité, tutoriel en images
 - [ ] Article dans Réalisations, mot-clé réservé d'abord au KEYWORD-MAP de Julienweb.fr
 - [ ] Boutiques Chrome et Firefox : fiche développeur, captures, visuels, questionnaires (`CHROMEWEBSTORE.md`)
