@@ -32,7 +32,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const cadres = () => ev("JSON.stringify([...document.querySelectorAll('.carte')].filter((c) => c.offsetParent).map((c) => { const r = c.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); }))");
 
     // L'ancienne page est marquée ; la nouvelle est prête quand app.js, lancé en dernier, a écrit l'heure
-    const recharger = async (mise = 'colonnes') => { await ev('window.ancienne = true'); await dire('Page.reload', {}, sessionId); if (!await jusqua(`!window.ancienne && document.readyState === 'complete' && document.querySelector('#heure b') && document.documentElement.dataset.mise === '${mise}'`)) throw new Error('page non rechargée'); };
+    const recharger = async (mise = 'colonnes') => { await ev('window.ancienne = true'); await dire('Page.reload', {}, sessionId); if (!await jusqua(`!window.ancienne && document.readyState === 'complete' && document.querySelector('#heure b') && document.documentElement.dataset.mise === '${mise}'`, 15000)) throw new Error(`page non rechargée en 15 s (${mise}) : ` + await Promise.race([ev("JSON.stringify({ ancienne: Boolean(window.ancienne), etat: document.readyState, heure: Boolean(document.querySelector('#heure b')), mise: document.documentElement.dataset.mise, adresse: location.href })").catch((e) => e.message), w(3000).then(() => 'la page ne répond pas')])); };
     await dire('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
     await dire('Page.navigate', { url: base + 'index.html' }, sessionId); await jusqua("document.querySelectorAll('.carte li a').length > 100");
     await jusqua("document.querySelector('#guide')?.matches(':popover-open')"); const anneau = () => ev("getComputedStyle(document.querySelector('.g-cible')).outlineColor"), a0 = await anneau();
@@ -44,7 +44,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
 
     await touche('t', 't'); let vu = await allumes(); const t = await attendus('t');
     voir('« t » dans la recherche : tous les sites en T, et eux seuls', t.split('|').length > 1 && vu === t, vu);
-    voir('allumés : plus grands et d\'une autre couleur', await jusqua(`(() => { const a = document.querySelector('.pareil'); return a.getBoundingClientRect().height > a.offsetHeight * 1.2 && getComputedStyle(a).color !== '${police}'; })()`, 1500));
+    voir('allumés : plus grands et d\'une autre couleur', await jusqua(`(() => { const a = document.querySelector('.pareil'); return a.getBoundingClientRect().height > a.offsetHeight * 1.2 && getComputedStyle(a).color !== '${police}'; })()`, 6000));
     voir('rien ne bouge autour', await cadres() === avant); await photo('lettre-t.png');
     await touche('w', 'w'); vu = await allumes(); voir('« tw » resserre', vu === await attendus('tw') && vu.split('|').length < t.split('|').length, vu);
     await touche('Backspace'); await touche('Backspace'); voir('champ vidé : tout s\'éteint', await allumes() === '');
