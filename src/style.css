@@ -56,7 +56,7 @@
 * { box-sizing: border-box; }
 html { background: var(--fond); min-height: 100%; }
 /* Mesures choisies au pixel dans les réglages (init.js) : liens, titres, hauteur d'une ligne, largeur d'une colonne, écart entre les cartes */
-:root { --px: 12px; --pxTitre: 16px; --ligne: 16px; --col: 124px; --ecart: 12px; }
+:root { --px: 12px; --pxTitre: 14px; --ligne: 16px; --col: 124px; --ecart: 12px; }
 /*COLONNES*/
 [data-police="orbitron"] { --police-liens: "FWS Orb"; } [data-police="montserrat"] { --police-liens: "FWS Mon"; } [data-police="bebas"] { --police-liens: "FWS Beb"; } [data-police="playfair"] { --police-liens: "FWS Pla"; } [data-police="squada"] { --police-liens: "FWS Squ"; } [data-police="tahoma"] { --police-liens: Tahoma, Verdana; } [data-police="verdana"] { --police-liens: Verdana, Tahoma; } [data-police="geo"] { --police-liens: Geo; }
 [data-largeur="etroite"] { --max: 1120px; } [data-largeur="pleine"] { --max: 100vw; }

@@ -1,14 +1,14 @@
 /* commun.js : ce que la page de démarrage et la page des réglages partagent. construire.js le met devant app.js et reglages.js. */
 const Commun = (() => {
   'use strict';
-  const REGLAGES = { mise: 'colonnes', theme: 'auto', fond: '#14213d', titre: 'ambre', police: 'systeme', px: 12, pxTitre: 16, ligne: 16, col: 124, ecart: 12, largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], couleur: 'bleue' };
+  const REGLAGES = { mise: 'colonnes', theme: 'auto', fond: '#14213d', titre: 'ambre', police: 'systeme', px: 12, pxTitre: 14, ligne: 16, col: 124, ecart: 12, largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], couleur: 'bleue' };
   /** Ce qu'un style enregistré retient ; le reste (recherche, données) ne change pas quand on l'applique. */
   const APPARENCE = ['mise', 'theme', 'fond', 'titre', 'police', 'px', 'pxTitre', 'ligne', 'col', 'ecart', 'largeur', 'heure', 'foxy'];
   const CHOIX = { mise: ['colonnes', 'couronne', 'cotes', 'lignes'], theme: ['auto', 'clair', 'sombre'], police: ['systeme', 'orbitron', 'montserrat', 'bebas', 'playfair', 'squada', 'tahoma', 'verdana', 'geo'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], couleur: ['bleue', 'blanche', 'rouge'] };
   /** Mesures en pixels : la plus petite, la plus grande, le pas. */
   const MESURES = { px: [9, 24, 0.5], pxTitre: [9, 36, 0.5], ligne: [9, 48, 1], col: [60, 260, 2], ecart: [0, 40, 1] };
   /** Les cinq mesures d'un coup. */
-  const DENSITES = { tres: { px: 10, pxTitre: 13, ligne: 13, col: 104, ecart: 8 }, condensee: { px: 12, pxTitre: 16, ligne: 16, col: 124, ecart: 12 }, aeree: { px: 14, pxTitre: 19, ligne: 21, col: 146, ecart: 16 }, grande: { px: 18, pxTitre: 24, ligne: 28, col: 186, ecart: 18 } };
+  const DENSITES = { tres: { px: 10, pxTitre: 13, ligne: 13, col: 104, ecart: 8 }, condensee: { px: 12, pxTitre: 14, ligne: 16, col: 124, ecart: 12 }, aeree: { px: 14, pxTitre: 19, ligne: 21, col: 146, ecart: 16 }, grande: { px: 18, pxTitre: 24, ligne: 28, col: 186, ecart: 18 } };
   const COULEURS = ['ambre', 'ciel', 'menthe', 'corail', 'lilas', 'liens'];
   const NAV = 'Moteur du navigateur', MOTEURS = ['DuckDuckGo', 'Brave Search', 'Qwant', 'Ecosia', 'Startpage', 'Bing', 'Perplexity', 'ChatGPT'];
 
