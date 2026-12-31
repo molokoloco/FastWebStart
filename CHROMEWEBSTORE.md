@@ -49,7 +49,10 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 
 ## Avant le dépôt
 
-- [ ] Compte développeur Chrome Web Store et compte addons.mozilla.org
+- [x] Compte développeur Chrome Web Store (31/12/2026) : inscription payée, profil rempli et contact vérifié par Julien
+  - Nom d'éditeur affiché : **JulienWeb**, comme sur Google Play. Statut : commerçant.
+  - Chrome interdit aux extensions d'agir sur les pages du Chrome Web Store : Claude in Chrome n'y lit ni n'y clique rien, le dépôt se fera à la main.
+- [ ] Compte addons.mozilla.org
 - [ ] Page de confidentialité en ligne, reprenant « Données »
 - [ ] Captures en 1280 × 800
 - [x] Essai dans Firefox 162 (31/12/2026)
