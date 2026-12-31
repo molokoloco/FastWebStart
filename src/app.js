@@ -13,6 +13,7 @@ const FWS = (() => {
   const EXT = window.FWS_EXT, { NAV, valides } = Commun;
   // Montrée par reglages.html dans un cadre : les liens n'y ouvrent rien
   const APERCU = window !== parent && new URLSearchParams(location.search).has('apercu');
+  const CADRE = window !== parent && !APERCU; // montrée dans la page d'un autre site : beaucoup de sites refusent de s'y ouvrir
 
   const memoire = {
     lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -105,7 +106,7 @@ const FWS = (() => {
     const l = lienDe(a); if (!l) return;
     const texte = q.value.trim(), cherche = Boolean(texte && l.r);
     a.href = cherche ? remplir(l.r, texte) : l.u;
-    const neuf = reg.ouvrir === 'toujours' || (reg.ouvrir === 'auto' && cherche);
+    const neuf = CADRE || reg.ouvrir === 'toujours' || (reg.ouvrir === 'auto' && cherche);
     if (neuf) { a.target = '_blank'; a.rel = 'noopener'; } else a.removeAttribute('target');
     return cherche;
   }
@@ -145,7 +146,7 @@ const FWS = (() => {
     if (RE_ADRESSE.test(texte) && Extraire.adresse(texte)) { const u = Extraire.adresse(texte); return { url: u, direct: true, dit: `Entrée ouvre ${Rendu.site(u)}.` }; }
     return { mots: texte, url: remplir(MOTEURS[moteur()] || MOTEURS.Google, texte), dit: `Entrée cherche ${moteur() === NAV ? 'avec le moteur du navigateur' : `sur ${moteur()}`}. Un clic sur un site y cherche votre texte.` };
   }
-  function partir(url) { if (url.startsWith('navigateur:')) EXT.chercher(decodeURIComponent(url.slice(11)), reg.ouvrir === 'toujours'); else if (reg.ouvrir === 'toujours') window.open(url, '_blank', 'noopener'); else location.assign(url); }
+  function partir(url) { if (url.startsWith('navigateur:')) EXT.chercher(decodeURIComponent(url.slice(11)), reg.ouvrir === 'toujours'); else if (CADRE || reg.ouvrir === 'toujours') window.open(url, '_blank', 'noopener'); else location.assign(url); }
   function retenir(texte) {
     if (!reg.histo || !texte) return;
     memoire.ecrire('fws-histo', [texte, ...memoire.lire('fws-histo', []).filter((x) => x !== texte)].slice(0, 60));
@@ -583,6 +584,7 @@ const FWS = (() => {
     f.addEventListener('transitionend', bientot);
     const replacer = () => { if (!f.offsetWidth) return; lu = -1e4; if (venu) bientot(); else { f.style.transition = 'none'; f.style.setProperty('--x', degager(borner(innerWidth * 0.78), 0) + 'px'); } };
     new ResizeObserver(replacer).observe($('#page')); document.fonts.addEventListener('loadingdone', replacer); // les titres changent de largeur quand leur police arrive
+    addEventListener('load', () => { replacer(); setTimeout(() => { if (!venu) replacer(); }, 1000); }); // place revue une fois la page posée
   }
 
   if (perso) dessiner();

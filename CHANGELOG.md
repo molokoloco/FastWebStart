@@ -2,12 +2,13 @@
 
 La plus récente en haut. À compléter à chaque version, avant de fabriquer l'extension.
 
-## À venir, après la 2.0.0
+## 2.1.0, 31/12/2026
 
 - Réglages : une seule densité, quatre crans, à la place des cinq mesures au pixel. « Aérée » au départ ; les anciennes mesures passent à la densité la plus proche.
 - Titres en Poppins, plus grands que les liens.
 - Foxy ne se pose plus sur un nom de site, dans aucune mise en page.
 - Petite fenêtre ou grandes lettres : le champ de recherche est à l'écran dès l'ouverture.
+- Page montrée dans le cadre d'un autre site : les liens s'ouvrent dans un nouvel onglet, pas dans le cadre.
 
 ## 2.0.0, sur GitHub depuis le 31/12/2026
 

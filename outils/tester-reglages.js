@@ -96,9 +96,11 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const f0 = await ou(); await souris(1420, 400); await jusqua('window.t1', 6000); const f2 = await ou(), duree = Math.round(await ev('window.t1 - window.t0'));
     voir('Foxy lent : deux secondes pour se poser à une demi-page', duree > 1800 && duree < 2600 && Math.abs(f2 - 620) < 5, `départ ${f0}, arrivé ${f2} en ${duree} ms`);
     // Écart relevé par la page à l'arrivée de Foxy, pas après un délai fixe : son trajet prend 650 ms, une machine chargée le retarde. Seul un trajet court compte : le trajet lent dure au moins 1,4 s. Sans fuite, 0 et le contrôle échoue
-    const approcher = async (sens) => {
-      const sx = await ou() + sens * 60; await ev("window.pose = 0; document.querySelector('#foxy').addEventListener('transitionend', (e) => { if (e.propertyName === 'transform' && e.elapsedTime < 1) window.pose = 1; }); true");
-      await souris(sx, 110); return await jusqua('window.pose', 2500) ? Math.abs(await ou() - sx) : 0;
+    // Foxy se promène : si la souris arrive à plus de 150 px de lui, il n'a pas à fuir. L'approche est alors refaite, cinq fois au plus
+    const approcher = async (sens) => { for (let i = 0; i < 5; i++) { const e = await approche(sens); if (e !== null) return e; } return 0; };
+    const approche = async (sens) => {
+      const sx = await ou() + sens * 60; await ev("window.pose = 0; window.arrivee = null; addEventListener('pointermove', (e) => requestAnimationFrame(() => { const r = document.querySelector('#foxy').getBoundingClientRect(); window.arrivee = Math.abs(r.left + r.width / 2 - e.clientX); }), { once: true }); document.querySelector('#foxy').addEventListener('transitionend', (e) => { if (e.propertyName === 'transform' && e.elapsedTime < 1 && !window.pose) { const r = document.querySelector('#foxy').getBoundingClientRect(); window.pose = Math.round(r.left + r.width / 2); } }); true");
+      await souris(sx, 110); await jusqua('window.arrivee !== null', 5000); const loin = await ev('window.arrivee === null || window.arrivee >= 140'); return await jusqua('window.pose', loin ? 700 : 2500) ? Math.abs(await ev('window.pose') - sx) : loin ? null : 0;
     };
     const ecarts = []; for (let i = 0; i < 10; i++) ecarts.push(await approcher(i % 2 ? 1 : -1));
     voir('Foxy insaisissable : dix approches', Math.min(...ecarts) >= 150, ecarts.join(' '));

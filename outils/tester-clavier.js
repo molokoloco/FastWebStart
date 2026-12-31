@@ -63,6 +63,18 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     for (const c of ['rouge', 'blanche', 'bleue']) { await ev(`document.querySelector('[data-couleur-choix=${c}]').click()`); await w(100); const la = await allumes(); suivis.push(la !== '' && la === await attendus('t') && await ev("document.querySelector('#q').value === 't'") ? la.split('|').length : 0); }
     voir('changer de page pendant la frappe : les sites allumés suivent', suivis.every(Boolean), suivis.join(', '));
 
+    // Montrée dans la page d'un autre site : rien ne s'ouvre dans le cadre
+    const cadre = await ev(`(async () => {
+      document.querySelector('#q').value = '';
+      const f = document.createElement('iframe'); f.src = 'index.html'; f.width = 1200; f.height = 800; document.body.append(f);
+      const viser = (d) => { const a = [...d.querySelectorAll('.carte li a')].find((x) => x.offsetParent); a.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return a.target; };
+      for (let i = 0; i < 100 && !(f.contentDocument?.readyState === 'complete' && f.contentDocument.querySelector('#heure b')); i++) await new Promise((r) => setTimeout(r, 100));
+      const g = f.contentWindow, d = f.contentDocument, ouverts = []; g.open = (u, ou) => { ouverts.push(ou + ' ' + u); };
+      const lien = viser(d); d.querySelector('#q').value = 'potager'; d.querySelector('#chercher').requestSubmit(); await new Promise((r) => setTimeout(r, 400));
+      const resultat = { dedans: lien, dehors: viser(document), ouverts, reste: /index\\.html$/.test(g.location.pathname) }; f.remove(); return resultat;
+    })()`);
+    voir('dans un cadre : liens et recherche dans un nouvel onglet, comme avant hors du cadre', cadre.dedans === '_blank' && cadre.dehors === '' && cadre.ouverts.length === 1 && /^_blank https.*potager/.test(cadre.ouverts[0]) && cadre.reste, JSON.stringify(cadre));
+
     // Toutes les lettres, sur les trois pages, dans les trois styles et à trois largeurs : rien de terne, rien qui morde sur un voisin, rien qui bouge
     const BALAYAGE = `(async () => {
       const q = document.querySelector('#q'), faux = [], poser = (v) => { q.value = v; q.dispatchEvent(new Event('input')); };
