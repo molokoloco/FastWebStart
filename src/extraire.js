@@ -4,7 +4,7 @@
  * HTML, OPML, RSS, Atom, XBEL, sitemap, Markdown, CSV, tableau copié, YAML simple, texte libre.
  * Aucune dépendance, aucun accès à la page : le même fichier sert au navigateur, à l'extension et aux tests Node.
  *
- * Extraire.lire(texte) → { format, liens: [{ u, t, r, g }], ecartes }
+ * Extraire.lire(texte, connus) → { format, liens: [{ u, t, r, g }], ecartes }
  *   u : adresse · t : titre · r : adresse de recherche avec {R} · g : dossier ou rubrique d'origine
  */
 const Extraire = (() => {
@@ -48,10 +48,16 @@ const Extraire = (() => {
     if (!RE_ENTIERE.test(s)) return '';
     if (!/^(https?|ftp|mailto):/i.test(s)) s = 'https://' + s;
     try {
-      const u = new URL(s.replaceAll('{R}', 'R'));
-      if (u.protocol !== 'mailto:' && !/\.|^localhost$|^\[/.test(u.hostname)) return '';
+      new URL(s.replaceAll('{R}', 'R'));
     } catch { return ''; }
     return s;
+  }
+
+  /** Une adresse déjà enregistrée : rendue telle quelle si elle est utilisable, vide sinon (« javascript: », « data: »…). */
+  function exacte(brut) {
+    if (typeof brut !== 'string') return '';
+    const s = brut.trim().replace(/\s/g, encodeURIComponent);
+    try { return /^(?:https?|ftp|mailto):$/.test(new URL(s.replaceAll('{R}', 'R')).protocol) ? s : ''; } catch { return ''; }
   }
 
   /** Forme de comparaison : sans protocole, sans www, sans barre finale. */
@@ -257,6 +263,24 @@ const Extraire = (() => {
     return out;
   }
 
+  /**
+   * « https://… Titre », la forme de l'éditeur : l'adresse s'arrête au premier blanc, le reste est le titre, gardé presque
+   * tel quel (« (Perso) Mail », « [Pro] CRM », « 1. Banque »). Rend null si la ligne n'a pas cette forme.
+   */
+  const RE_DIRECT = /^\s*((?:https?|ftp):\/\/(?:[^\s;|?]|;(?=[\w.-]+=))+(?:\?(?:[^\s;]|;(?=[\w.-]+=))*)?|mailto:[^\s;]+)[ \t]+(\S.*)$/i;
+  function ligneDirecte(ligne) {
+    const m = RE_DIRECT.exec(ligne);
+    if (!m || new RegExp(MOTIF_URL, 'i').test(m[2]) || /^\w+:\/\/[^/?#]*,/.test(m[1]) || /\{(?:R|q|query|searchTerms\??)\}|%s(?![\da-z])|%7BR%7D/i.test(m[1])) return null;
+    let a = decoder(m[1]).replace(/[,:;!'"»*>]+$/, '');
+    while (a.endsWith(')') && a.split('(').length < a.split(')').length) a = a.slice(0, -1);
+    const u = exacte(a);
+    if (!u) return null;
+    let t = decoder(m[2]).replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+    t = t.replace(/^(?:[-–—:=>→|•;,]+\s+)+/, '').replace(/(?:\s*[|;,]|\s+[-–—])+$/, '');
+    t = t.replace(/^"([^"]*)"$|^“([^”]*)”$|^«\s*([^»]*?)\s*»$|^\(([^()]*)\)$/, (tout, ...g) => g.slice(0, 4).find((x) => x !== undefined)).trim();
+    return { u, t: nettoyer(t.slice(0, TITRE_MAX)) && t.length <= 2 * TITRE_MAX ? t : '', r: '' };
+  }
+
   /** Une ligne → { liens, reste } ; reste : le texte d'une ligne qui n'a pas d'adresse. */
   function lireLigne(ligne, refs) {
     const liens = [];
@@ -265,9 +289,9 @@ const Extraire = (() => {
     if (refs.size) s = s.replace(/\[([^\]]+)\](?:\[([^\]]*)\])?/g, (tout, t, k) => { const a = refs.get((k || t).toLowerCase()); if (!a) return tout; liens.push({ u: a, t: nettoyer(t), r: '' }); return ' '; });
     if (liens.length && !/https?:\/\//i.test(s)) return { liens, reste: '' };
 
-    // adresse d'abord : la forme de l'éditeur, « https://… Titre »
-    const direct = /^\s*((?:https?|ftp):\/\/[^\s;]+|mailto:[^\s;]+)[ \t]+(\S.*)$/i.exec(s);
-    if (!direct || /https?:\/\//i.test(direct[2])) {
+    const direct = liens.length ? null : ligneDirecte(s);
+    if (direct) return { liens: [direct], reste: '' };
+    if (!/^\s*(?:(?:https?|ftp):\/\/|mailto:)[^\s;]+[ \t]+[^\s;|]/i.test(s) || /https?:\/\/.*https?:\/\//i.test(s)) {
       for (const sep of ['\t', ';', '|', ',']) {
         if (!s.includes(sep)) continue;
         const c = cellules(s.replace(/^\s*\|/, '').replace(/\|\s*$/, ''), sep).filter(Boolean), a = c.map((x) => adresse(x));
@@ -320,9 +344,11 @@ const Extraire = (() => {
 
   // ---------------------------------------------------------------- assemblage
 
-  function finir(bruts) {
-    const liens = [], vus = new Map(); let ecartes = 0;
+  /** retouchees : les liens connus dont la ligne a changé. Deux liens de même adresse dans une carte y restent, même si l'un change de titre. */
+  function finir(bruts, retouchees = []) {
+    const liens = [], vus = new Map(), surs = new Set(bruts.filter((b) => b.sur).map((b) => cle(b.u))); let ecartes = 0;
     for (const b of bruts) {
+      if (b.sur) { liens.push({ u: b.u, t: b.t, r: b.r, g: b.g, sue: b.sue }); continue; }
       if (!b.u && b.r) {
         const p = liens.at(-1);
         if (p && !p.r && (b.suite || domaine(hote(p.u)) === domaine(hote(b.r)))) { p.r = b.r; continue; }
@@ -331,6 +357,10 @@ const Extraire = (() => {
       if (!b.u) continue;
       if (b.u.includes('{R}')) { b.r ||= b.u; b.u = new URL(b.u.replaceAll('{R}', 'R')).origin + '/'; }
       const k = cle(b.u), deja = vus.get(k);
+      if (surs.has(k)) {
+        const i = b.neuf ? -1 : retouchees.findIndex((c) => cle(c.u) === k); if (i < 0) { ecartes++; continue; }
+        const [c] = retouchees.splice(i, 1); liens.push({ u: b.u, t: b.t || '', r: b.r || '', g: b.g || '', sue: c.r || '' }); continue;
+      }
       if (deja) { deja.t ||= b.t; deja.r ||= b.r; ecartes++; continue; }
       const l = { u: b.u, t: b.t || '', r: b.r || '', g: b.g || '' };
       vus.set(k, l); liens.push(l);
@@ -338,8 +368,9 @@ const Extraire = (() => {
     return { liens, ecartes };
   }
 
-  function lire(texte) {
-    let s = String(texte ?? '').replace(/^\uFEFF/, '').trim();
+  /** Un bloc sans lien connu → { format, bruts }. */
+  function lireBloc(bloc) {
+    let s = bloc.trim();
     const cloture = /^```[\w-]*\s*\n([\s\S]*?)\n```\s*$/.exec(s);
     if (cloture) s = cloture[1].trim();
     const essais = [];
@@ -350,18 +381,46 @@ const Extraire = (() => {
     for (const [format, f] of essais) {
       let bruts = [];
       try { bruts = f(s); } catch { /* pas ce format-là : on passe au suivant */ }
-      const r = finir(bruts);
-      if (r.liens.length) return { format, ...r };
+      if (bruts.some((b) => b.u || b.r)) return { format, bruts };
     }
-    return { format: '', liens: [], ecartes: 0 };
+    return { format: '', bruts: [] };
+  }
+
+  /**
+   * connus : les liens affichés par l'éditeur avant la saisie. Une de leurs lignes laissée intacte est reprise mot pour mot,
+   * quels que soient sa longueur et ses signes ; seul ce qui a changé passe par la lecture.
+   * Un lien connu marqué « neuf » vient d'être collé : il est lu mot pour mot aussi, mais s'efface devant le même lien déjà là.
+   */
+  function lire(texte, connus = []) {
+    const parLigne = new Map(), bruts = []; let format = '', bloc = [], haut = null, dossier = '';
+    for (const c of connus) { const l = `${c.u} ${c.t}`.trim(); parLigne.set(l, [...(parLigne.get(l) || []), c]); }
+    const vider = () => {
+      if (!bloc.join('').trim()) { bloc = []; return; }
+      const b = lireBloc(bloc.join('\n'));
+      if (haut && b.bruts[0] && !b.bruts[0].u && /^\s/.test(bloc.find((x) => x.trim()))) b.bruts[0].suite = true;
+      for (const x of b.bruts) x.g ||= dossier;
+      for (const x of bloc) { const m = /^\s*#{1,6}\s+(.+?)#*\s*$/.exec(x); if (m) dossier = nettoyer(m[1]) || dossier; }
+      format ||= b.format; bruts.push(...b.bruts); bloc = []; haut = null;
+    };
+    for (const ligne of String(texte ?? '').replace(/^\uFEFF/, '').split(/\r\n?|\n/)) {
+      if (haut?.c.r && !bloc.length && ligne.trim() === haut.c.r && /^\s/.test(ligne)) { haut.b.r = haut.c.r; continue; }
+      const c = parLigne.get(ligne.trim())?.shift();
+      if (!c) { bloc.push(ligne); continue; }
+      vider();
+      haut = { c, b: { u: c.u, t: c.t, r: '', g: dossier, sur: !c.neuf, neuf: c.neuf, sue: c.r || '' } };
+      bruts.push(haut.b); format ||= 'texte';
+    }
+    vider();
+    const r = finir(bruts, [...parLigne.values()].flat().filter((c) => !c.neuf));
+    return { format: r.liens.length ? format : '', ...r };
   }
 
   /** Complète titres et recherches manquants depuis des liens connus, puis depuis le nom de domaine. */
   function completer(liens, connus = [], avecRecherche = true) {
-    const parCle = new Map(connus.map((c) => [cle(c.u), c]));
+    const parCle = new Map([...connus].reverse().map((c) => [cle(c.u), c])); // le premier de la liste l'emporte
     return liens.map((l) => {
       const c = parCle.get(cle(l.u));
-      return { u: l.u, t: l.t || c?.t || nomDeDomaine(l.u), r: l.r || (avecRecherche ? c?.r || '' : '') };
+      return { u: l.u, t: l.t || c?.t || nomDeDomaine(l.u), r: l.r || (avecRecherche ? l.sue ?? (c?.r || '') : '') }; // sue : la recherche de cette ligne-là, même si une autre a la même adresse
     });
   }
 
@@ -370,6 +429,6 @@ const Extraire = (() => {
     return liens.map((l) => `${l.u} ${l.t}${avecRecherche && l.r ? `\n    ${l.r}` : ''}`).join('\n');
   }
 
-  return { lire, completer, enTexte, adresse, cle, hote, nomDeDomaine };
+  return { lire, completer, enTexte, adresse, exacte, cle, hote, nomDeDomaine };
 })();
 if (typeof module !== 'undefined') module.exports = Extraire;

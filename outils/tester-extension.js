@@ -24,6 +24,8 @@ const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matc
       if (m.id) { att.get(m.id)?.(m); att.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') journal.push('exception ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)); else if (m.method === 'Log.entryAdded' && m.params.entry.level !== 'info') journal.push(`${m.params.entry.level} ${m.params.entry.text}`); else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) journal.push(m.params.args.map((a) => a.value ?? a.description).join(' ')); else if (m.method === 'Target.attachedToTarget') for (const x of ['Runtime.enable', 'Log.enable']) dire(x, {}, m.params.sessionId).catch(() => {});
     }
   });
+  /** Attend que ce soit vrai, 10 s au plus : une machine chargée répond plus tard, pas autrement. */
+  const bientot = async (o, expression, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await w(150)) if (await o.ev(expression).catch(() => false)) return true; return false; };
   async function onglet(url = 'chrome://newtab') {
     const { targetId } = await dire('Target.createTarget', { url }), { sessionId: s } = await dire('Target.attachToTarget', { targetId, flatten: true });
     for (const x of ['Page.enable', 'Runtime.enable', 'Log.enable']) await dire(x, {}, s);
@@ -73,32 +75,32 @@ const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matc
     if (a) {
       let v = await a.ev(lue); voir('bouton : titre et site lus', v.titre === 'Le jardin d’essai' && v.site === '127.0.0.1' && v.visible && v.foyer === 'titre', JSON.stringify(v)); await a.image('ajout-1.png');
       await a.ev("carte.value = 'ia'; carte.dispatchEvent(new Event('change')); ajout.requestSubmit()"); await w(300); v = await a.ev(lue); voir('bouton : lien ajouté', v.dit === 'Le jardin d’essai est maintenant dans IA.', v.dit); await a.image('ajout-2.png');
-      const present = `[...document.querySelectorAll('[data-id=ia] li a')].at(-1).href === ${JSON.stringify(jardin)}`; voir('bouton : la page ouverte montre le lien', await o.ev(present));
-      voir('bouton : copie de sauvegarde écrite', (await o.ev("chrome.storage.local.get('copie').then((x) => x.copie['fws-cartes'] || '')")).includes('/tomates'));
+      const present = `[...document.querySelectorAll('[data-id=ia] li a')].at(-1).href === ${JSON.stringify(jardin)}`; voir('bouton : la page ouverte montre le lien', await bientot(o, present));
+      voir('bouton : copie de sauvegarde écrite', await bientot(o, "chrome.storage.local.get('copie').then((x) => (x.copie?.['fws-cartes'] || '').includes('/tomates'))"));
       await a.ev('annuler.click()'); await w(300); voir('bouton : ajout annulé', !(await o.ev(present)) && await o.ev("localStorage.getItem('fws-cartes')") === null);
       await dire('Target.closeTarget', { targetId: a.targetId }); await w(300);
       a = await ouvrir(j); v = await a.ev(lue); voir('bouton : dernière carte retenue', v.carte === 'ia', v.carte);
       await a.ev("carte.value = ''; carte.dispatchEvent(new Event('change')); nom.value = 'Jardin'; ajout.requestSubmit()"); await w(300); voir('bouton : nouvelle carte', await o.ev("[...document.querySelectorAll('.carte h2')].some((x) => x.textContent === 'Jardin')")); await dire('Target.closeTarget', { targetId: a.targetId }); await w(300);
       a = await ouvrir(j); v = await a.ev(lue); voir('bouton : doublon refusé', v.bloque && v.deja === 'Cette page est déjà dans Jardin.', v.deja); await a.image('ajout-3.png'); await dire('Target.closeTarget', { targetId: a.targetId }); await w(300);
       const c = await onglet('chrome://version'); a = await ouvrir(c); v = await a.ev(lue); voir('bouton : page du navigateur refusée', !v.visible && v.dit.startsWith('Cette page appartient au navigateur'), v.dit); await dire('Target.closeTarget', { targetId: a.targetId }); await dire('Target.closeTarget', { targetId: c.targetId });
-      await o.ev("localStorage.removeItem('fws-cartes'); localStorage.removeItem('fws-ajout')");
+      await o.ev("localStorage.removeItem('fws-cartes'); localStorage.removeItem('fws-ajout'); FWS_EXT.garder('fws-cartes', 'fws-ajout')");
     }
     await dire('Target.closeTarget', { targetId: j.targetId }); await dire('Target.activateTarget', { targetId: o.targetId }); await o.ev('location.reload()'); await w(1500);
 
     // Sauvegarde : un style choisi, puis localStorage effacé comme par un nettoyage du navigateur
     await o.ev("document.querySelector('[data-mise-choix=couronne]').click()"); await w(400);
-    voir('copie de sauvegarde écrite', await o.ev("chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).mise)") === 'couronne');
+    voir('copie de sauvegarde écrite', await bientot(o, "chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).mise === 'couronne')"));
     await o.ev('localStorage.clear()'); await dire('Target.closeTarget', { targetId: o.targetId });
     o = await onglet(); await w(800);
-    voir('réglages retrouvés après effacement', await o.ev('document.documentElement.dataset.mise') === 'couronne');
+    voir('réglages retrouvés après effacement', await bientot(o, "document.documentElement.dataset.mise === 'couronne'"));
 
     // Page des réglages
     const r = await onglet(`chrome-extension://${id}/reglages.html`);
-    voir('réglages : la page est dans le panneau de gauche', await r.ev("location.pathname === '/reglages.html' && document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length === 488"));
+    voir('réglages : la page est dans le panneau de gauche', await bientot(r, "location.pathname === '/reglages.html' && document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length === 488"));
     voir('réglages : départ de l’extension', await r.ev("!document.querySelector('[data-reg=wiki]').checked && document.querySelector('[data-reg=curseur]').checked && !document.querySelector('#p-curseur').hidden && document.querySelector('#moteur').value === 'Moteur du navigateur'"));
     await r.ev("document.querySelector('[name=fond][value=\"#17392f\"]').click()"); await w(500);
-    voir('réglages : la page ouverte à côté suit', (await o.ev('document.documentElement.dataset.fond')) === 'fonce');
-    voir('réglages : copie de sauvegarde écrite', await r.ev("chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).fond)") === '#17392f');
+    voir('réglages : la page ouverte à côté suit', await bientot(o, "document.documentElement.dataset.fond === 'fonce'"));
+    voir('réglages : copie de sauvegarde écrite', await bientot(r, "chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).fond === '#17392f')"));
     await r.image('ext-chrome-reglages.png');
 
     // Curseur laissé à la barre d'adresse

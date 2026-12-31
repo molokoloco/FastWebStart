@@ -11,11 +11,12 @@ a { color: var(--d-accent); text-underline-offset: 3px; }
 /* ---------- barre du haut, aux couleurs de la page */
 #tete { grid-area: tete; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: linear-gradient(90deg, var(--fond), var(--fond2)); color: var(--texte); border-bottom: 1px solid var(--trait); }
 #tete :focus-visible { outline-color: var(--marque); }
-#tete h1 { font: 400 26px/1 var(--titres); color: var(--titre); text-transform: uppercase; }
+#tete h1:focus { outline: none; }
+#tete h1 { font: 600 22px/1.2 var(--titres); color: var(--titre); letter-spacing: -.02em; }
 #retour { padding: 7px 16px; border-radius: 6px; background: var(--accent); color: var(--sur-accent); font-weight: 650; text-decoration: none; } #retour:hover { filter: brightness(1.1); }
 
 /* ---------- contenu */
-section { display: grid; gap: 18px; padding: 16px 16px 32px; }
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px 16px 32px; }
 h3, .ligne > label { font-size: 15px; line-height: 1.4; font-weight: 600; }
 .ligne { display: grid; gap: 8px; justify-items: start; } .ligne > * { min-width: 0; max-width: 100%; }
 .bloc { display: grid; gap: 10px; } .note, small { color: var(--d-doux); font-size: 14px; } .note { max-width: 62ch; } small { display: block; }
@@ -37,7 +38,6 @@ input[type="text"] { flex: 1 1 160px; min-width: 0; background: var(--d-creux); 
 [data-choix="police"] [value="tahoma"] + span { font-family: Tahoma; } [data-choix="police"] [value="verdana"] + span { font-family: Verdana; } [data-choix="police"] [value="geo"] + span { font-family: Geo; font-size: 18px; } [data-choix="police"] [value="orbitron"] + span { font-family: "FWS Orb"; } [data-choix="police"] [value="montserrat"] + span { font-family: "FWS Mon"; } [data-choix="police"] [value="bebas"] + span { font-family: "FWS Beb"; } [data-choix="police"] [value="playfair"] + span { font-family: "FWS Pla"; } [data-choix="police"] [value="squada"] + span { font-family: "FWS Squ"; }
 .segments :disabled + span { opacity: .5; } .segments :disabled { cursor: default; }
 
-/* Mesures au pixel : un curseur, un pas de moins, un pas de plus */
 .segments [aria-pressed="true"] { background: var(--d-accent) !important; border-color: var(--d-accent); color: var(--d-sur-accent); font-weight: 600; }
 
 /* Vignettes : la page en miniature, aux vraies couleurs du style */

@@ -17,7 +17,7 @@ const FWS = (() => {
   const memoire = {
     lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
     ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); EXT?.garder(); return true; } catch { avis('Enregistrement impossible : le stockage du navigateur est plein ou bloqué.'); return false; } },
-    oter(k) { try { localStorage.removeItem(k); EXT?.garder(); } catch { /* rien à ôter */ } },
+    oter(k) { try { localStorage.removeItem(k); EXT?.garder(k); } catch { /* rien à ôter */ } },
   };
   const copie = (v) => JSON.parse(JSON.stringify(v));
   // Relevé avant toute écriture : rien de gardé, c'est le premier lancement
@@ -25,14 +25,14 @@ const FWS = (() => {
 
   // ---------------------------------------------------------------- état
   /** La liste de la personne, complétée si elle date d'avant les trois pages, sinon celle d'origine. */
-  function lireCartes() {
+  function lireCartes(ecrire = true) {
     perso = memoire.lire('fws-cartes', null); if (!valides(perso)) { perso = null; return copie(FWS_DEFAUT); }
-    const avant = perso; perso = Commun.completer(perso, FWS_DEFAUT); if (!avant.every((c) => c.p && !c.o)) memoire.ecrire('fws-cartes', perso);
+    const avant = perso; perso = Commun.completer(perso, FWS_DEFAUT); if (ecrire && !avant.every((c) => c.p && !c.o)) memoire.ecrire('fws-cartes', perso);
     return perso;
   }
   let perso, cartes = lireCartes();
   const reg = { ...Commun.REGLAGES, ...EXT?.reglages, ...Commun.lireReglages(memoire.lire('fws-reglages', {})) };
-  if (memoire.lire('fws-reglages', {})?.taille) memoire.ecrire('fws-reglages', reg); // réglages d'avant les mesures au pixel : réécrits une fois pour toutes
+  { const avant = memoire.lire('fws-reglages', {}); if (avant?.taille || (avant?.px !== undefined && Object.keys(Commun.DENSITES.tres).some((k) => avant[k] !== reg[k]))) memoire.ecrire('fws-reglages', reg); } // mesures d'avant les quatre densités : réécrites une fois pour toutes
   const CONNUS = FWS_DEFAUT.flatMap((c) => c.l);
   const MOTEURS = { ...(EXT && { [NAV]: 'navigateur:{R}' }), Google: 'https://www.google.com/search?q={R}', 'Mode IA Google': 'https://www.google.com/search?udm=50&q={R}' };
   for (const n of Commun.MOTEURS) MOTEURS[n] = CONNUS.find((l) => l.t === n)?.r;
@@ -76,23 +76,26 @@ const FWS = (() => {
   const passe = [];
   function changer(message, f) {
     passe.push({ cartes: copie(cartes), perso: Boolean(perso) }); if (passe.length > 30) passe.shift();
-    f(); sauver(); dessiner(); avis(message, 'Annuler', annuler);
+    f(); const garde = sauver(); dessiner(); if (garde) avis(message, 'Annuler', annuler); // sinon l'avis d'échec reste affiché
   }
   function annuler() {
     const p = passe.pop(); if (!p) return;
     cartes = p.cartes;
-    if (p.perso) sauver(); else { perso = null; memoire.oter('fws-cartes'); }
-    dessiner(); avis('Changement annulé.');
+    let ok = true; if (p.perso) ok = sauver(); else { perso = null; memoire.oter('fws-cartes'); }
+    dessiner(); if (ok) avis('Changement annulé.');
   }
 
   let minuteurAvis;
   function avis(message, action, f) {
-    const b = $('#avis'); clearTimeout(minuteurAvis);
+    const b = $('#avis'), ou = $$('dialog[open]').at(-1) || document.body; clearTimeout(minuteurAvis);
+    if (b.parentNode !== ou) ou.append(b); // une fenêtre ouverte passe devant toute la page : l'avis s'affiche dedans
     b.innerHTML = `<span>${esc(message)}</span>${action ? `<button type="button">${esc(action)}</button>` : ''}`;
     b.classList.add('vu');
     if (action) $('button', b).onclick = () => { b.classList.remove('vu'); f(); };
     minuteurAvis = setTimeout(() => { b.classList.remove('vu'); b.innerHTML = ''; }, action ? 9000 : 4000);
   }
+
+  document.addEventListener('close', (e) => { const b = $('#avis'); if (b.parentNode === e.target) document.body.append(b); }, true);
 
   // ---------------------------------------------------------------- liens : ouvrir ou chercher
   const lienDe = (a) => { const c = a.closest('.carte'); return c && trouver(c.dataset.id)?.l[[...a.closest('ul').children].indexOf(a.parentNode)]; };
@@ -111,7 +114,7 @@ const FWS = (() => {
   $('#page').addEventListener('click', (e) => {
     const a = e.target.closest('.carte li a');
     if (a) {
-      if (html.dataset.organiser === '1') { e.preventDefault(); menuLien(a); return; }
+      if (html.dataset.organiser === '1') { e.preventDefault(); menuLien(a); if (!e.detail) $('button:not(:disabled)', menu)?.focus(); return; } // ouvert au clavier : le menu prend la main
       if (viser(a)) retenir(q.value.trim());
       return;
     }
@@ -227,6 +230,8 @@ const FWS = (() => {
     return mieux;
   }
   $('#page').addEventListener('keydown', (e) => {
+    const m = e.altKey && !e.ctrlKey && !e.metaKey && e.target.closest?.('.carte [data-agir="modifier"]'), pas = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
+    if (m && pas) { e.preventDefault(); deplacerCarte(m.closest('.carte').dataset.id, pas); return; }
     const a = e.target.closest?.('.carte li a'); if (!a || e.ctrlKey || e.metaKey) return;
     if (e.altKey) { const sens = { ArrowUp: 'monter', ArrowDown: 'descendre', Home: 'premier', End: 'dernier', ArrowLeft: 'avant', ArrowRight: 'apres' }[e.key]; if (sens) { e.preventDefault(); deplacer(...place(a), sens); } return; }
     if (/^Arrow/.test(e.key)) { e.preventDefault(); const v = voisin(a, e.key); if (v) v.focus(); else if (e.key === 'ArrowUp') q.focus(); }
@@ -251,12 +256,23 @@ const FWS = (() => {
   function deplacer(id, i, ou, garderFocus = true) {
     const c = trouver(id), l = c?.l[i]; if (!l) return null;
     let but = c, j = i; const n = c.l.length;
-    if (typeof ou === 'object') { but = trouver(ou.id); j = ou.i; if (but === c && j > i) j--; } else if (ou === 'premier') j = 0; else if (ou === 'dernier') j = n - 1; else if (ou === 'monter') j = Math.max(0, i - 1); else if (ou === 'descendre') j = Math.min(n - 1, i + 1); else { const rang = visibles().sort((a, b) => (a.z === b.z ? 0 : a.z === 'haut' ? -1 : 1)), k = rang.indexOf(c) + (ou === 'avant' ? -1 : 1); if (!rang[k]) return null; but = rang[k]; j = Math.min(i, but.l.length); }
+    if (typeof ou === 'object') { but = trouver(ou.id); j = ou.i; if (but === c && j > i) j--; } else if (ou === 'premier') j = 0; else if (ou === 'dernier') j = n - 1; else if (ou === 'monter') j = Math.max(0, i - 1); else if (ou === 'descendre') j = Math.min(n - 1, i + 1); else { const rang = visibles().filter((x) => !reg.cachees.includes(x.id)).sort((a, b) => (a.z === b.z ? 0 : a.z === 'haut' ? -1 : 1)), k = rang.indexOf(c) + (ou === 'avant' ? -1 : 1); if (!rang[k]) return null; but = rang[k]; j = Math.min(i, but.l.length); }
     if (but === c && j === i) return { id, i };
     j = Math.min(j, but === c ? n - 1 : but.l.length);
     changer(but === c ? `${l.t} : place ${j + 1} sur ${n} dans ${c.n}.` : `${l.t} est maintenant dans ${nommer(but)}.`, () => { c.l.splice(i, 1); but.l.splice(j, 0, l); });
     if (garderFocus) montrer(but.id, j);
     return { id: but.id, i: j };
+  }
+
+  /** Déplace une carte d'une place parmi celles qui se voient ; au bout d'une zone, elle passe dans l'autre. */
+  function deplacerCarte(id, sens) {
+    const c = trouver(id), vues = ['haut', 'bas'].flatMap((z) => visibles().filter((x) => x.z === z && !reg.cachees.includes(x.id))), v = vues[vues.indexOf(c) + sens], autre = sens < 0 ? 'haut' : 'bas';
+    if (!v && c.z === autre) return;
+    changer(`Carte ${c.n} déplacée.`, () => {
+      const passe = !v || v.z !== c.z; if (passe) c.z = autre;
+      if (v) { cartes.splice(cartes.indexOf(c), 1); cartes.splice(cartes.indexOf(v) + ((sens > 0) !== passe ? 1 : 0), 0, c); }
+    });
+    $(`.carte[data-id="${CSS.escape(id)}"] [data-agir="modifier"]`)?.focus();
   }
 
   const menu = $('#menu'); let vise = null;
@@ -271,7 +287,11 @@ const FWS = (() => {
     menu.style.left = Math.max(8, Math.min(r.left, innerWidth - m.width - 8)) + 'px';
     menu.style.top = (r.bottom + m.height + 12 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - m.height - 6)) + 'px';
   }
-  menu.addEventListener('toggle', (e) => { if (e.newState === 'closed') for (const x of $$('.carte a.vise')) x.classList.remove('vise'); });
+  menu.addEventListener('toggle', (e) => {
+    if (e.newState !== 'closed') return;
+    const a = $('.carte a.vise'); if (a && (document.activeElement === document.body || menu.contains(document.activeElement))) a.focus({ preventScroll: true }); // la carte redessinée : le clavier retrouve son lien
+    for (const x of $$('.carte a.vise')) x.classList.remove('vise');
+  });
   function suite(p, agir) { if (!p) return; const a = montrer(p.id, p.i); if (!a?.offsetParent) menu.hidePopover(); else { menuLien(a); ($(`[data-m="${agir}"]:not(:disabled)`, menu) || $('button:not(:disabled)', menu))?.focus(); } }
   menu.addEventListener('click', (e) => {
     const agir = e.target.closest('[data-m]')?.dataset.m; if (!agir || !vise) return; const { id, i } = vise;
@@ -327,7 +347,7 @@ const FWS = (() => {
   /** Collage ou dépôt : on garde la lecture qui a trouvé le plus de liens et de titres (HTML de la page copiée, ou texte). */
   async function depuisTransfert(dt) {
     if (dt.files?.length) return Extraire.lire(await dt.files[0].text());
-    const essais = ['text/html', 'text/x-moz-url', 'text/plain', 'text/uri-list'].map((t) => dt.getData(t)).filter(Boolean).map(Extraire.lire);
+    const essais = ['text/html', 'text/x-moz-url', 'text/plain', 'text/uri-list'].map((t) => dt.getData(t)).filter(Boolean).map((x) => Extraire.lire(x));
     const note = (r) => r.liens.length * 2 + r.liens.filter((l) => l.t).length;
     return essais.sort((a, b) => note(b) - note(a))[0] || { liens: [], ecartes: 0 };
   }
@@ -346,13 +366,13 @@ const FWS = (() => {
   const ed = $('#editeur'), edT = $('#ed-texte'), edL = $('#ed-liste'), edR = $('#ed-rech');
   let edition = null, minuteurEd;
   const lireEd = () => {
-    const r = Extraire.lire(edT.value);
+    const r = Extraire.lire(edT.value, edition.lignes);
     // recherches masquées : on les reprend de la carte puis de la liste connue ; montrées : le texte fait foi
     return { ...r, liens: Extraire.completer(r.liens, edR.checked ? [] : [...edition.liens, ...CONNUS], !edR.checked).map((l, i) => ({ ...l, g: r.liens[i].g })) };
   };
   function ouvrirEditeur({ id = null, texte = '', ajout = false, brouillon = null }) {
     const c = trouver(id);
-    edition = brouillon || { id, ajout, liens: copie(c?.l || []), depart: '' };
+    edition = brouillon || { id, ajout, liens: copie(c?.l || []), depuis: copie(c?.l || []), lignes: copie(c?.l || []), depart: '' }; // liens : pour compléter ; lignes : celles du texte, reprises mot pour mot
     edR.checked = brouillon?.rech ?? false;
     const nouveau = !c && !edition.ajout;
     $('#ed-titre').textContent = edition.ajout ? 'Ajouter des liens' : nouveau ? 'Nouvelle carte' : `Modifier la carte ${c.n}`;
@@ -376,11 +396,11 @@ const FWS = (() => {
     const b = (agir, nom, l, off) => `<button type="button" data-l="${agir}" title="${nom}" aria-label="${nom} : ${esc(l.t)}"${off ? ' disabled' : ''}><svg aria-hidden="true"><use href="#i-${agir}"/></svg></button>`;
     edL.innerHTML = r.liens.map((l, i) => `<li draggable="true"><svg class="prise" aria-hidden="true"><use href="#i-prise"/></svg><span class="quoi"><b>${esc(l.t)}</b><small>${esc(Rendu.site(l.u))}${l.r ? ', avec recherche' : ''}</small></span>${b('premier', 'En premier', l, !i)}${b('monter', 'Plus haut', l, !i)}${b('descendre', 'Plus bas', l, i === n - 1)}${b('dernier', 'En dernier', l, i === n - 1)}${b('oter', 'Retirer', l)}</li>`).join('');
   }
-  const ecrireEd = (liens) => { edition.liens = [...liens, ...edition.liens]; edT.value = Extraire.enTexte(liens, edR.checked); apercu(); };
+  const ecrireEd = (liens) => { edition.liens = [...liens, ...edition.liens]; edition.lignes = copie(liens); edT.value = Extraire.enTexte(liens, edR.checked); apercu(); };
   edT.addEventListener('input', () => { clearTimeout(minuteurEd); minuteurEd = setTimeout(apercu, 120); });
   function inserer(trouve) {
     // Le collage devient tout de suite des lignes propres ; insertText garde l'annulation du navigateur (Ctrl+Z)
-    const liens = Extraire.completer(trouve.liens, CONNUS); edition.liens.push(...liens);
+    const liens = Extraire.completer(trouve.liens, CONNUS); edition.liens.push(...liens); edition.lignes.push(...liens.map((l) => ({ ...l, neuf: true })));
     const groupes = edition.ajout && new Set(trouve.liens.map((l) => l.g).filter(Boolean)).size > 1; let g = null;
     const texte = groupes ? trouve.liens.map((l, i) => { const t = l.g !== g ? `\n# ${l.g || 'Autres liens'}\n` : ''; g = l.g; return t + Extraire.enTexte([liens[i]], edR.checked); }).join('\n').trim() : Extraire.enTexte(liens, edR.checked);
     const a = edT.value.slice(0, edT.selectionStart), z = edT.value.slice(edT.selectionEnd);
@@ -389,7 +409,7 @@ const FWS = (() => {
   }
   edT.addEventListener('paste', (e) => {
     const dt = e.clipboardData, brut = dt.getData('text/plain').trim();
-    const essais = [dt.getData('text/html'), brut].filter(Boolean).map(Extraire.lire).sort((a, b) => b.liens.length - a.liens.length || b.liens.filter((l) => l.t).length - a.liens.filter((l) => l.t).length);
+    const essais = [dt.getData('text/html'), brut].filter(Boolean).map((x) => Extraire.lire(x)).sort((a, b) => b.liens.length - a.liens.length || b.liens.filter((l) => l.t).length - a.liens.filter((l) => l.t).length);
     const r = essais[0]; if (!r?.liens.length) return;
     // une adresse collée au milieu d'une ligne : on laisse faire
     if (r.liens.length === 1 && Extraire.adresse(brut) && edT.value.slice(edT.value.lastIndexOf('\n', edT.selectionStart - 1) + 1, edT.selectionStart).trim()) return;
@@ -398,7 +418,7 @@ const FWS = (() => {
   edT.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
   edT.addEventListener('drop', async (e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); fichierLu(await e.dataTransfer.files[0].text()); });
   function fichierLu(texte) { const r = Extraire.lire(texte); if (r.liens.length) inserer(r); else $('#ed-bilan').textContent = 'Aucun lien trouvé dans ce fichier.'; }
-  edR.addEventListener('change', () => { const c = !edR.checked; const l = Extraire.completer(Extraire.lire(edT.value).liens, c ? [] : [...edition.liens, ...CONNUS], !c); edition.liens = [...l, ...edition.liens]; edT.value = Extraire.enTexte(l, edR.checked); apercu(); });
+  edR.addEventListener('change', () => { const c = !edR.checked; const l = Extraire.completer(Extraire.lire(edT.value, edition.lignes).liens, c ? [] : [...edition.liens, ...CONNUS], !c); edition.liens = [...l, ...edition.liens]; edition.lignes = copie(l); edT.value = Extraire.enTexte(l, edR.checked); apercu(); });
 
   const rangerEd = (i, agir) => {
     const l = edition.apercu, x = l[i], j = { premier: 0, monter: i - 1, descendre: i + 1, dernier: l.length - 1 }[agir];
@@ -438,12 +458,14 @@ const FWS = (() => {
       $(`.carte[data-id="${CSS.escape(premier)}"]`)?.scrollIntoView({ block: 'nearest' });
     } else {
       const c = trouver(edition.id), z = $('#ed-page').value, n = $('#ed-nom').value.trim() || c?.n || 'Sans nom', p = $('#ed-couleur').value, l = liens.map(({ u, t, r }) => ({ u, t, r }));
+      // un lien arrivé dans la carte pendant ce temps, depuis un autre onglet ou le bouton du navigateur, reste
+      const connu = new Set(edition.depuis.map((x) => Extraire.cle(x.u))); if (c) fusion(l, c.l.filter((x) => !connu.has(Extraire.cle(x.u))));
       changer(`Carte ${nommer({ n, p })} enregistrée.`, () => { if (c) Object.assign(c, { n, z, p, l }); else cartes.push({ id: nouvelId(), n, z, p, l }); });
     }
   });
+  const edModifie = () => $('#ed-nom').value + '\n' + $('#ed-page').value + $('#ed-couleur').value + '\n' + edT.value !== edition.depart && !(edition.ajout && !edT.value.trim());
   ed.addEventListener('close', () => {
-    const fait = ed.returnValue; ed.returnValue = ''; if (fait) return;
-    const fin = $('#ed-nom').value + '\n' + $('#ed-page').value + $('#ed-couleur').value + '\n' + edT.value; if (fin === edition.depart || (edition.ajout && !edT.value.trim())) return;
+    const fait = ed.returnValue; ed.returnValue = ''; if (fait || !edModifie()) return;
     const b = { ...edition, nom: $('#ed-nom').value, page: $('#ed-page').value, couleur: $('#ed-couleur').value, texte: edT.value, rech: edR.checked };
     avis('Changements non enregistrés.', 'Les reprendre', () => ouvrirEditeur({ id: b.id, brouillon: b }));
   });
@@ -485,7 +507,9 @@ const FWS = (() => {
   /** Demandes venues de la page des réglages : index.html?saisie#modifier=ia, #ajouter, #arrivee, #widgets=w0, #aide. */
   function consigne() {
     const [quoi, id] = decodeURIComponent(location.hash.slice(1)).split('='); if (!quoi) return;
-    history.replaceState(null, '', location.pathname + location.search); $$('dialog[open]').forEach((d) => d.close());
+    history.replaceState(null, '', location.pathname + location.search);
+    if (ed.open && edModifie()) { avis("Enregistrez ou fermez d'abord la carte ouverte."); return; }
+    $$('dialog[open]').forEach((d) => d.close());
     if (quoi === 'modifier' && trouver(id)) ouvrirEditeur({ id });
     if (quoi === 'ajouter') ouvrirEditeur({ ajout: true });
     if (quoi === 'arrivee') { const texte = sessionStorage.getItem('fws-arrivee'); sessionStorage.removeItem('fws-arrivee'); if (texte) { ouvrirEditeur({ ajout: true }); fichierLu(texte); } }
@@ -493,7 +517,7 @@ const FWS = (() => {
     if (quoi === 'aide') ouvrirAide();
   }
 
-  const AIDE = [['/', 'Revenir au champ de recherche'], ['Alt + B, W, R', 'Page bleue, blanche (« white »), rouge'], ['Flèches', 'Passer d\'un lien à l\'autre'], ['Une lettre', 'Allumer tous les sites qui commencent ainsi'], ['Alt + haut, bas', 'Monter ou descendre le lien'], ['Alt + Début, Fin', 'Le mettre en premier, en dernier'], ['Alt + gauche, droite', 'L\'envoyer dans la carte voisine'], ['Ctrl + Z', 'Annuler le dernier changement'], ['Ctrl + V', 'Coller des liens, n\'importe où dans la page'], ['Glisser', 'Déplacer un lien, ou en déposer un depuis un autre onglet']];
+  const AIDE = [['/', 'Revenir au champ de recherche'], ['Alt + B, W, R', 'Page bleue, blanche (« white »), rouge'], ['Flèches', 'Passer d\'un lien à l\'autre'], ['Une lettre', 'Allumer tous les sites qui commencent ainsi'], ['Alt + haut, bas', 'Monter ou descendre le lien'], ['Alt + Début, Fin', 'Le mettre en premier, en dernier'], ['Alt + gauche, droite', 'L\'envoyer dans la carte voisine'], ['Alt + flèches, sur « Modifier »', 'Déplacer la carte'], ['Ctrl + Z', 'Annuler le dernier changement'], ['Ctrl + V', 'Coller des liens, n\'importe où dans la page'], ['Glisser', 'Déplacer un lien, ou en déposer un depuis un autre onglet']];
   function ouvrirAide() {
     $('#ai-liste').innerHTML = AIDE.map(([k, t]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(t)}</dd>`).join('');
     $('#ai-alias').innerHTML = Object.entries(ALIAS).map(([k, t]) => `<li><kbd>${k}</kbd> ${esc(t)}</li>`).join(''); $('#aide').showModal();
@@ -528,11 +552,10 @@ const FWS = (() => {
     const f = $('#foxy'); let x = innerWidth * 0.8, y = 300, prevu = 0, libre = 0, fuite = 0, but = 0;
     const borner = (v) => Math.round(Math.max(120, Math.min(innerWidth - 120, v)));
     const filer = (v, ms, courbe) => { but = v; libre = performance.now() + ms; f.style.transition = `transform ${Math.round(ms)}ms ${courbe}`; f.style.setProperty('--x', v + 'px'); };
-    // Couronne et Côtés : les liens montent jusqu'en haut de la page, Foxy se pose à l'endroit libre le plus proche, jamais sous la souris
-    const serre = () => reg.mise === 'couronne' || reg.mise === 'cotes'; let pris = [], lu = -1e4, venu = false;
+    // Là où des liens montent jusqu'en haut de la page, Foxy se pose à l'endroit libre le plus proche, jamais sous la souris
+    let pris = [], lu = -1e4, venu = false;
     const couverts = (v) => pris.filter(([g, d]) => v > g && v < d).length;
     function degager(v, loin = 200) {
-      if (!serre()) { pris = []; return v; }
       if (performance.now() - lu > 500) {
         lu = performance.now(); const r = f.getBoundingClientRect(), t = document.createRange(); pris = [];
         for (const c of $$('.carte')) if (c.offsetWidth && c.getBoundingClientRect().top < r.bottom) for (const a of c.querySelectorAll('h2, li a')) { t.selectNodeContents(a); const b = t.getBoundingClientRect(); if (b.width && b.top < r.bottom && b.bottom > r.top) pris.push([b.left - 24, b.right + 38]); }
@@ -558,18 +581,26 @@ const FWS = (() => {
     const bientot = () => { prevu ||= requestAnimationFrame(vivre); };
     addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !reg.foxy) return; venu = true; x = e.clientX; y = e.clientY; bientot(); }, { passive: true });
     f.addEventListener('transitionend', bientot);
-    new ResizeObserver(() => { if (!serre() || !f.offsetWidth) return; lu = -1e4; if (venu) bientot(); else { f.style.transition = 'none'; f.style.setProperty('--x', degager(borner(innerWidth * 0.78), 0) + 'px'); } }).observe($('#page'));
+    const replacer = () => { if (!f.offsetWidth) return; lu = -1e4; if (venu) bientot(); else { f.style.transition = 'none'; f.style.setProperty('--x', degager(borner(innerWidth * 0.78), 0) + 'px'); } };
+    new ResizeObserver(replacer).observe($('#page')); document.fonts.addEventListener('loadingdone', replacer); // les titres changent de largeur quand leur police arrive
   }
 
   if (perso) dessiner();
   if (APERCU) { html.dataset.apercu = '1'; const enHaut = () => { if (document.activeElement === q) { q.blur(); scrollTo(0, 0); } }; q.addEventListener('focus', () => setTimeout(enHaut, 0), { once: true }); addEventListener('load', enHaut); document.addEventListener('click', (e) => { if (e.target.closest('a[href]')) { e.preventDefault(); e.stopPropagation(); } }, true); document.addEventListener('submit', (e) => { if (e.target.id === 'chercher') { e.preventDefault(); e.stopPropagation(); } }, true); }
   delete html.dataset.attente;
-  appliquer(); heure(); foxy(); consigne(); addEventListener('hashchange', consigne);
+  // Petite fenêtre ou grandes lettres : la page s'ouvre avec le champ de recherche à l'écran, jamais en dessous
+  { let bouge = false; for (const t of ['wheel', 'pointerdown', 'keydown', 'touchstart']) addEventListener(t, () => { bouge = true; }, { once: true, passive: true });
+    const situer = () => { const bas = $('#cadre').getBoundingClientRect().bottom + 36 - innerHeight; if (!bouge && !APERCU && !location.hash && bas > 36) scrollBy(0, bas); }; requestAnimationFrame(situer); addEventListener('load', situer); document.fonts.addEventListener('loadingdone', situer); }
+  appliquer(); heure(); foxy(); consigne(); addEventListener('hashchange', consigne); Commun.auRetour();
   addEventListener('storage', (e) => {
-    if (e.key === 'fws-cartes') { cartes = lireCartes(); passe.length = 0; dessiner(); } // annuler ici effacerait un lien ajouté ailleurs
+    if (e.key === 'fws-cartes') { cartes = lireCartes(false); passe.length = 0; dessiner(); } // annuler ici effacerait un lien ajouté ailleurs
     if (e.key === 'fws-reglages') { Object.assign(reg, Commun.REGLAGES, EXT?.reglages, Commun.lireReglages(memoire.lire('fws-reglages', {}))); appliquer(); }
   });
   premierLancement();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => {
+    // Nouvelle version reçue : la page se rouvre d'elle-même, sauf si on est en train de s'en servir
+    if (navigator.serviceWorker.controller && !APERCU) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!q.value && !scrollY && html.dataset.organiser !== '1' && !document.querySelector('dialog[open], :popover-open')) location.reload(); }, { once: true });
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
   return { $, $$, esc, memoire, avis, choisirFichier, telecharger, html, sobre };
 })();

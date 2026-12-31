@@ -37,7 +37,7 @@ const commun = {
   content_security_policy: { sandbox: "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:" },
 };
 const MANIFESTES = {
-  chrome: { ...commun, author: undefined, minimum_chrome_version: '123' },
+  chrome: { ...commun, author: undefined, minimum_chrome_version: '125' },
   firefox: {
     ...commun,
     action: { ...commun.action, default_area: 'navbar' },

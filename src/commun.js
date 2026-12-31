@@ -1,14 +1,14 @@
 /* commun.js : ce que la page de démarrage et la page des réglages partagent. construire.js le met devant app.js et reglages.js. */
 const Commun = (() => {
   'use strict';
-  const REGLAGES = { mise: 'colonnes', theme: 'auto', fond: '#14213d', titre: 'ambre', police: 'systeme', px: 13, pxTitre: 21, ligne: 18, col: 128, ecart: 18, largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], couleur: 'bleue' };
+  const REGLAGES = { mise: 'colonnes', theme: 'auto', fond: '#14213d', titre: 'ambre', police: 'systeme', px: 15, pxTitre: 18, ligne: 23, col: 157, ecart: 14, largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], couleur: 'bleue' };
   /** Ce qu'un style enregistré retient ; le reste (recherche, données) ne change pas quand on l'applique. */
   const APPARENCE = ['mise', 'theme', 'fond', 'titre', 'police', 'px', 'pxTitre', 'ligne', 'col', 'ecart', 'largeur', 'heure', 'foxy'];
   const CHOIX = { mise: ['colonnes', 'couronne', 'cotes', 'lignes'], theme: ['auto', 'clair', 'sombre'], police: ['systeme', 'orbitron', 'montserrat', 'bebas', 'playfair', 'squada', 'tahoma', 'verdana', 'geo'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], couleur: ['bleue', 'blanche', 'rouge'] };
   /** Mesures en pixels : la plus petite, la plus grande, le pas. */
   const MESURES = { px: [9, 24, 0.5], pxTitre: [9, 36, 0.5], ligne: [9, 48, 1], col: [60, 260, 2], ecart: [0, 40, 1] };
-  /** Un seul réglage, cinq mesures liées : les majuscules des titres (Geo : 0,56 de la taille) restent plus hautes que celles des liens (0,7). */
-  const DENSITES = { tres: { px: 11, pxTitre: 18, ligne: 15, col: 112, ecart: 12 }, condensee: { px: 13, pxTitre: 21, ligne: 18, col: 128, ecart: 18 }, aeree: { px: 16, pxTitre: 25, ligne: 23, col: 156, ecart: 26 }, grande: { px: 19, pxTitre: 30, ligne: 28, col: 188, ecart: 34 } };
+  /** Un seul réglage, cinq mesures liées. Largeur : le plus long titre d'origine tient sur une ligne ; dix colonnes tiennent sur 1920 px à côté d'un widget, jusqu'à Aérée. */
+  const DENSITES = { tres: { px: 11, pxTitre: 14, ligne: 15, col: 126, ecart: 10 }, condensee: { px: 13, pxTitre: 16, ligne: 19, col: 144, ecart: 14 }, aeree: { px: 15, pxTitre: 18, ligne: 23, col: 157, ecart: 14 }, grande: { px: 19, pxTitre: 23, ligne: 29, col: 206, ecart: 24 } };
   const COULEURS = ['ambre', 'ciel', 'menthe', 'corail', 'lilas', 'liens'];
   const NAV = 'Moteur du navigateur', MOTEURS = ['DuckDuckGo', 'Brave Search', 'Qwant', 'Ecosia', 'Startpage', 'Bing', 'Perplexity', 'ChatGPT'];
 
@@ -24,8 +24,8 @@ const Commun = (() => {
     }
     // Réglages gardés avant les mesures au pixel : quatre tailles
     if (x?.taille && x.px === undefined && seulement.includes('px')) { if (/grande/.test(x.taille)) Object.assign(r, DENSITES.grande); }
-    // Mesures réglées une par une, avant : la densité la plus proche les remplace
-    if (r.px !== undefined) Object.assign(r, Object.values(DENSITES).reduce((a, b) => (Math.abs(b.px - r.px) < Math.abs(a.px - r.px) ? b : a)));
+    // Mesures réglées une par une, avant : la densité la plus proche les remplace, jamais un mélange. L'ancienne taille de départ (12 px, lignes de 16) n'était pas un choix : elle devient celle d'aujourd'hui
+    if (r.px === 12 && r.ligne === 16) Object.assign(r, DENSITES.aeree); else if (r.px !== undefined) Object.assign(r, DENSITES[r.px < 12 ? 'tres' : r.px < 14 ? 'condensee' : r.px < 18 ? 'aeree' : 'grande']); else for (const k in MESURES) delete r[k];
     // L'ancien style Répertoire est devenu la mise en page Lignes
     if (x?.style === 'clair' && !r.mise && seulement.includes('mise')) r.mise = 'lignes';
     return r;
@@ -49,5 +49,11 @@ const Commun = (() => {
     });
     return r;
   }
-  return { completer, colonnes, MESURES, DENSITES, REGLAGES, APPARENCE, WIDGETS, NAV, MOTEURS, lireReglages, valides };
+  /** Page reprise telle quelle par « Précédent » : si les liens ou les réglages ont changé entre-temps, elle se recharge. */
+  function auRetour() {
+    const etat = () => { try { return JSON.stringify(Object.entries(localStorage).filter(([k]) => /^fws-(cartes|reglages|widgets|styles)$/.test(k)).sort()); } catch { return ''; } };
+    let parti = ''; addEventListener('pagehide', () => { parti = etat(); });
+    addEventListener('pageshow', (e) => { if (e.persisted && parti !== etat()) location.reload(); });
+  }
+  return { completer, auRetour, colonnes, MESURES, DENSITES, REGLAGES, APPARENCE, WIDGETS, NAV, MOTEURS, lireReglages, valides };
 })();

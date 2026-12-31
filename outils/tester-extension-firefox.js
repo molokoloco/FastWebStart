@@ -47,8 +47,9 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
 
     // Prise en main au premier lancement
     const guide = "const g = document.querySelector('#guide'); return g?.matches(':popover-open') ? g.querySelector('small').textContent : '';";
-    let g1 = ''; for (let i = 0; i < 20 && !g1; i++) { g1 = await page(guide); if (!g1) await w(250); } voir('guide au premier lancement', g1 === '1 sur 4', g1);
-    await page("for (let i = 0; i < 4; i++) document.querySelector('[data-g=apres]').click();"); await w(300); voir('guide terminé', await page(guide) === '' && await page("return localStorage.getItem('fws-guide');") === '0');
+    const t0 = Date.now(), g1 = await jusqua(() => page(guide), (v) => v === '1 sur 4');
+    voir('guide au premier lancement', g1 === '1 sur 4', g1 === '1 sur 4' ? `${g1}, attendu ${Date.now() - t0} ms` : g1 + ' ' + JSON.stringify(await page("return { cles: Object.entries(localStorage).map(([k, v]) => k + '=' + v.slice(0, 40)), scripts: [...document.scripts].map((x) => x.src.split('/').pop()), bulle: !!document.querySelector('#guide') };")));
+    await page("for (let i = 0; i < 4; i++) document.querySelector('[data-g=apres]').click();"); voir('guide terminé', await jusqua(async () => await page(guide) === '' && await page("return localStorage.getItem('fws-guide');") === '0', Boolean, 5000) === true);
 
     // Bouton de la barre d'outils : la fenêtre s'ouvre sur une vraie page, Entrée ajoute le lien
     const accueil = await dire('WebDriver:GetWindowHandle'); await onglet(); await dire('Marionette:SetContext', { value: 'content' }); await dire('WebDriver:Navigate', { url: jardin });
@@ -88,9 +89,9 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     fs.writeFileSync(path.join(travail, 'ext-firefox-reglages.png'), Buffer.from(await dire('WebDriver:TakeScreenshot', { full: false }), 'base64'));
 
     // Sauvegarde, puis localStorage effacé comme par un nettoyage du navigateur
-    await page("document.querySelector('[name=mise][value=couronne]').click();"); await w(500);
+    await page("document.querySelector('[name=mise][value=couronne]').click();"); await jusqua(() => page("return ((await browser.storage.local.get('copie')).copie?.['fws-reglages'] || '').includes('couronne');"), (v) => v === true);
     await page('localStorage.clear();'); await onglet(); await w(1200);
-    voir('réglages retrouvés après effacement', await page('return document.documentElement.dataset.mise;') === 'couronne');
+    voir('réglages retrouvés après effacement', await jusqua(() => page('return document.documentElement.dataset.mise;'), (v) => v === 'couronne') === 'couronne');
 
     // Relevé avant la recherche : ensuite, la console est celle du moteur
     const journal = await nav("return Services.console.getMessageArray().filter((m) => m instanceof Ci.nsIScriptError && m.sourceName.startsWith('moz-extension:')).map((m) => (m.flags & 1 ? 'avert. ' : 'erreur ') + m.errorMessage + ' (' + m.sourceName.split('/').pop() + ':' + m.lineNumber + ')');");

@@ -1,4 +1,5 @@
 /* Quatre mises en page (data-mise) : colonnes (2011), couronne, côtés, lignes. Le champ est toujours au milieu. Écrit en ligne dans index.html par construire.js. */
+@font-face { font-family: Poppins; src: url(polices/poppins-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: Geo; src: url(polices/geo.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Squada One"; src: url(polices/squada-one.woff2) format("woff2"); font-display: swap; }
 /* Polices des liens, celles de Flat Clock 3D : lues seulement quand elles sont choisies. La taille choisie est la taille réelle, au pixel */
@@ -11,7 +12,7 @@
 /* ---------- couleurs */
 :root {
   color-scheme: light dark;
-  --police: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --titres: var(--police);
+  --police: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --titres: Poppins, var(--police);
   --d-fond: light-dark(#fff, #1b2233); --d-texte: light-dark(#1c2433, #e8edf6); --d-doux: light-dark(#55617a, #a9b4ca);
   --d-trait: light-dark(#d6dce7, #37425a); --d-creux: light-dark(#f3f6fa, #121827); --d-bord: light-dark(#7d899f, #7f8db0); --d-accent: light-dark(#1f5f9e, #8cc4ff); --d-sur-accent: light-dark(#fff, #0c1626);
   --danger: light-dark(#b3261e, #ffb4ab);
@@ -20,8 +21,8 @@
 :root[data-theme="clair"] { color-scheme: light; }
 :root[data-theme="sombre"] { color-scheme: dark; }
 [data-mise] {
-  --fond: light-dark(#41608f, #1d3157); --fond2: light-dark(#0e6f8b, #0a4456); --texte: #fff; --doux: #deefff;
-  --surface: transparent; --survol: rgb(255 255 255 / .14); --trait: rgb(255 255 255 / .28); --accent: #f0f7ff; --sur-accent: #17375e; --marque: #fff2a8; --titres: Geo, var(--police);
+  --fond: light-dark(#41608f, #1d3157); --fond2: light-dark(#0b647e, #0a4456); --texte: #fff; --doux: #deefff;
+  --surface: transparent; --survol: rgb(255 255 255 / .14); --trait: rgb(255 255 255 / .28); --accent: #f0f7ff; --sur-accent: #17375e; --marque: #fff2a8;
   --champ: #fff; --champ-texte: #16202f; --champ-bord: transparent;
 }
 
@@ -56,7 +57,7 @@
 * { box-sizing: border-box; }
 html { background: var(--fond); min-height: 100%; }
 /* Mesures liées, posées par le réglage Densité (init.js) : liens, titres, hauteur d'une ligne, largeur d'une colonne, écart entre les cartes */
-:root { --px: 13px; --pxTitre: 21px; --ligne: 18px; --col: 128px; --ecart: 18px; }
+:root { --px: 15px; --pxTitre: 18px; --ligne: 23px; --col: 157px; --ecart: 14px; }
 /*COLONNES*/
 [data-police="orbitron"] { --police-liens: "FWS Orb"; } [data-police="montserrat"] { --police-liens: "FWS Mon"; } [data-police="bebas"] { --police-liens: "FWS Beb"; } [data-police="playfair"] { --police-liens: "FWS Pla"; } [data-police="squada"] { --police-liens: "FWS Squ"; } [data-police="tahoma"] { --police-liens: Tahoma, Verdana; } [data-police="verdana"] { --police-liens: Verdana, Tahoma; } [data-police="geo"] { --police-liens: Geo; }
 [data-largeur="etroite"] { --max: 1120px; } [data-largeur="pleine"] { --max: 100vw; }
@@ -77,7 +78,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 
 /* ---------- barre du haut */
 #barre { grid-area: barre; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 14px; padding: 4px 16px; position: relative; z-index: 0; }
-#barre h1 { font: 400 20px/1 var(--titres); color: var(--titre); text-transform: uppercase; letter-spacing: .02em; }
+#barre h1 { font: 600 17px/1 var(--titres); color: var(--titre); letter-spacing: -.02em; }
 #couleurs, #outils, #mises { display: flex; gap: 4px; }
 #couleurs button { display: inline-flex; align-items: center; gap: 7px; } #couleurs button::before { content: ""; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--texte); background: #fff; }
 #couleurs [data-couleur-choix="bleue"]::before { background: #2f6fd0; } #couleurs [data-couleur-choix="rouge"]::before { background: #d6322b; }
@@ -112,7 +113,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 [data-couleur="bleue"] .carte[data-p]:not([data-p="bleue"]), [data-couleur="blanche"] .carte[data-p]:not([data-p="blanche"]), [data-couleur="rouge"] .carte[data-p]:not([data-p="rouge"]) { display: none !important; }
 .carte { min-width: 0; border-radius: var(--rayon); }
 .tete { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px; position: relative; }
-.tete h2 { font: 400 var(--pxTitre)/1 var(--titres); padding-block: round(var(--ecart) / 5, 1px); color: var(--titre); text-transform: uppercase; overflow-wrap: anywhere; }
+.tete h2 { font: 600 var(--pxTitre)/1.2 var(--titres); letter-spacing: -.02em; padding-block: round(var(--ligne) * .28, 1px); color: var(--titre); overflow-wrap: anywhere; }
 .mod { border: 0; border-radius: 4px; padding: 0 8px; min-height: 24px; font-size: 13px; background: var(--survol); color: var(--texte); opacity: 0; position: absolute; right: 0; top: 0; backdrop-filter: blur(6px); }
 .carte:hover .mod, .mod:focus-visible, [data-organiser="1"] .mod { opacity: 1; } [data-organiser="1"] .mod { position: static; flex: none; align-self: center; }
 .carte li a { display: block; padding: 0 4px; font-size: var(--px); line-height: var(--ligne); border-radius: 3px; text-decoration: none; overflow-wrap: anywhere; font-family: var(--police-liens, var(--police)), var(--police); }
@@ -132,7 +133,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 
 /* Lignes : une rangée par carte, les liens à la suite */
 [data-mise="lignes"] .zone { grid-template-columns: minmax(0, 1fr); gap: 0 40px; max-width: 1240px; }
-[data-mise="lignes"] .carte { display: grid; grid-template-columns: calc(var(--pxTitre) * 8) minmax(0, 1fr); align-items: baseline; border-top: 1px solid var(--trait); border-radius: 0; padding: calc(var(--ecart) / 3) 0; }
+[data-mise="lignes"] .carte { display: grid; grid-template-columns: calc(var(--pxTitre) * 9) minmax(0, 1fr); align-items: baseline; border-top: 1px solid var(--trait); border-radius: 0; padding: calc(var(--ecart) / 3) 0; }
 [data-mise="lignes"] .carte ul { display: flex; flex-wrap: wrap; gap: 0 4px; } [data-mise="lignes"] .mod { background: var(--survol); }
 [data-mise="lignes"] .nouvelle { min-height: 40px; }
 
@@ -233,5 +234,6 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
   .ed-corps { grid-template-columns: minmax(0, 1fr); } #ed-liste { max-height: none; } dialog form { padding: 16px; } .d-pied { margin-bottom: -16px; } #ed-texte { min-height: 180px; }
   [data-mise="lignes"] .carte { grid-template-columns: minmax(0, 1fr); } #ed-liste [data-l="premier"], #ed-liste [data-l="dernier"] { width: 26px; }
 }
+@media (max-width: 360px) { #q { font-size: 17px; } #q:placeholder-shown { padding-right: 8px; } }
 @media (pointer: coarse) { .zone { grid-template-columns: repeat(auto-fit, minmax(max(var(--col), 140px), 1fr)); } .carte li a { font-size: max(var(--px), 15px); line-height: max(var(--ligne), 20px); } #q { height: 48px; } .mod { opacity: 1; position: static; flex: none; min-height: 44px; min-width: 44px; } .tete, [data-mise="lignes"] .tete { align-items: center; min-height: 44px; } .carte li a { padding: 10px 8px; min-height: 44px; } #barre button, #pied button, #avancee, dialog button, [popover] button { min-height: 44px !important; } [data-l] { width: 38px; } #pied a { padding: 12px 0; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

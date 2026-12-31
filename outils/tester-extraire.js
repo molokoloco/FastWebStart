@@ -67,11 +67,36 @@ if (fs.existsSync(f)) {
   if (JSON.stringify(a) !== JSON.stringify(b)) { ko++; const i = a.findIndex((x, k) => JSON.stringify(x) !== JSON.stringify(b[k])); console.log('KO  aller-retour', a[i], b[i]); }
   else console.log(`aller-retour des ${a.length} liens livrés : identique`);
 }
+// L'éditeur ne perd ni n'abîme rien : relu sans connaître les liens, puis en les connaissant
+const delicats = [
+  ['http://nas/', 'Mon NAS'], ['http://nas:5000/', 'NAS, administration'], ['https://a.fr/x;jsessionid=12?p=1', 'Compte'], ['https://a.fr/x?f=a|b', 'Filtre'],
+  ['https://fr.wikipedia.org/wiki/S.A.R.L.', 'SARL'], ['https://a.fr/1', '(Perso) Mail'], ['https://a.fr/2', '[Pro] CRM'], ['https://a.fr/3', '1. Banque'],
+  ['https://a.fr/4', 'Site : essai'], ['https://a.fr/5', 'C# et .NET'], ['https://a.fr/6', 'Achats ; ventes'], ['mailto:moi@exemple.fr', 'M’écrire'],
+].map(([u, t]) => ({ u, t, r: '' }));
+const durs = [['https://a.fr/7', 'x'.repeat(90)], ['https://a.fr/8', 'Un | deux'], ['https://a.fr/9', '| **'], ['https://a.fr/10', 'https://b.fr/ copie'],
+  ['http://a.fr/7', 'Doublon sans s'], ['https://a.fr/11', '# titre']].map(([u, t]) => ({ u, t, r: '' }));
+durs.push({ u: 'https://a.fr/12', t: 'Cherche', r: 'https://ailleurs.com/?q={R}' });
+const relu = (l, connus) => E.completer(E.lire(E.enTexte(l, true), connus).liens, [], false);
+const juste = (nom, ok, vu) => { points++; if (!ok) { ko++; console.log('KO  ' + nom, vu === undefined ? '' : JSON.stringify(vu)); } };
+let points = 0;
+for (const l of delicats) { const r = relu([l]); juste('relu seul : ' + l.t, JSON.stringify(r) === JSON.stringify([l]), r); }
+const tous = [...delicats, ...durs];
+juste('relu en connaissant les liens', JSON.stringify(relu(tous, tous)) === JSON.stringify(tous), relu(tous, tous));
+const plus = E.lire(E.enTexte(tous) + '\n<a href="https://neuf.fr/">Neuf</a>\nhttps://a.fr/2 Encore lui', tous).liens;
+juste('collage sous des liens connus', plus.length === tous.length + 1 && plus.at(-1).u === 'https://neuf.fr/' && plus.at(-1).t === 'Neuf', plus.slice(-2));
+const change = E.lire('https://a.fr/7 Titre court\nhttps://a.fr/8 Un | deux', durs).liens;
+juste('titre changé', change.length === 2 && change[0].t === 'Titre court' && change[1].t === 'Un | deux', change);
+const cherche = E.lire('https://a.fr/12 Cherche\n    https://autre.org/?q={R}', durs).liens;
+juste('recherche changée', cherche.length === 1 && cherche[0].r === 'https://autre.org/?q={R}', cherche);
+juste('recherche ôtée', E.lire('https://a.fr/12 Cherche', durs).liens[0].r === '');
+for (const x of ['javascript:alert(1)', 'data:text/html,x', 'file:///c:/x', '', null, 'rien']) juste('refusé : ' + x, E.exacte(x) === '');
+for (const x of ['http://nas/', 'https://fr.wikipedia.org/wiki/S.A.R.L.', 'https://a.fr/x?f=a|b', 'https://a.fr/?q={R}']) juste('gardé : ' + x, E.exacte(x) === x);
+
 // Les fichiers de 2011 sont relus par le même chemin
 const vieux = path.join(__dirname, '../v1-2011/js/sitesDatas.js');
 if (fs.existsSync(vieux)) { const r = E.lire(fs.readFileSync(vieux, 'utf8')); console.log(`fichier de 2011 : ${r.liens.length} liens, format ${r.format}, ${new Set(r.liens.map((l) => l.g)).size} dossiers`); if (r.liens.length < 150) ko++; }
 // Vitesse : 5 000 liens
 const gros = Array.from({ length: 5000 }, (_, i) => `https://exemple${i}.fr/ Titre ${i}`).join('\n');
 const t0 = performance.now(); const n = E.lire(gros).liens.length; console.log(`${n} liens lus en ${Math.round(performance.now() - t0)} ms`);
-console.log(`${Object.keys(cas).length + 1 - ko} contrôles justes, ${ko} en échec`);
+console.log(`${Object.keys(cas).length + 1 + points - ko} contrôles justes, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

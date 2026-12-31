@@ -7,10 +7,11 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], esc = Rendu.esc;
   const EXT = window.FWS_EXT, { NAV, APPARENCE, DENSITES, lireReglages, valides } = Commun, ORIGINE = { ...Commun.REGLAGES, ...EXT?.reglages };
+  let panne = false; // un enregistrement a échoué
   const memoire = {
     lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-    ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); EXT?.garder(); return true; } catch { avis('Enregistrement impossible : le stockage du navigateur est plein ou bloqué.'); return false; } },
-    oter(k) { try { localStorage.removeItem(k); EXT?.garder(); } catch { /* rien à ôter */ } },
+    ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); EXT?.garder(); return true; } catch { panne = true; avis('Enregistrement impossible : le stockage du navigateur est plein ou bloqué.'); return false; } },
+    oter(k) { try { localStorage.removeItem(k); EXT?.garder(k); } catch { /* rien à ôter */ } },
   };
   let reg = {};
   const relire = () => { reg = { ...ORIGINE, ...lireReglages(memoire.lire('fws-reglages', {})) }; };
@@ -28,8 +29,10 @@
   /** Fait un changement qu'on peut reprendre : tout ce que la page garde est remis comme avant. */
   function avecRetour(message, f) {
     const cles = () => Object.keys(localStorage).filter((k) => k.startsWith('fws-')), avant = cles().map((k) => [k, localStorage.getItem(k)]);
-    f(); relire(); montrer();
-    avis(message, 'Annuler', () => { cles().forEach((k) => localStorage.removeItem(k)); avant.forEach(([k, v]) => localStorage.setItem(k, v)); EXT?.garder(); relire(); montrer(); avis('Changement annulé.'); });
+    const remettre = () => { const neuves = cles().filter((k) => !avant.some(([a]) => a === k)); neuves.forEach((k) => localStorage.removeItem(k)); avant.forEach(([k, v]) => { if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }); EXT?.garder(...neuves); relire(); montrer(); };
+    panne = false; f();
+    if (panne) { remettre(); return; } // rien n'est fait à moitié : l'avis d'échec reste affiché
+    relire(); montrer(); avis(message, 'Annuler', () => { remettre(); avis('Changement annulé.'); });
   }
   function regler(changements) { Object.assign(reg, changements); memoire.ecrire('fws-reglages', reg); montrer(); }
 
@@ -59,7 +62,7 @@
     $('#n-titre').hidden = !/^#/.test(reg.titre) || contraste(reg.titre, getComputedStyle($('#fonds .origine').closest('html')).getPropertyValue('--fond')) >= 3;
     const libre = $('#fond-libre'); if (document.activeElement !== libre) libre.value = reg.fond || '#2c5f7c';
     $('#n-theme').hidden = !reg.fond; $('#n-fond').hidden = reg.couleur === 'bleue';
-    montrerStyles(); montrerCartes(); montrerWidgets();
+    montrerStyles(); montrerCartes(); montrerWidgets(); $('[data-agir="liens-avant"]').hidden = !memoire.lire('fws-avant', null);
   }
   /** Contraste entre une couleur et celle du fond, lue une fois calculée par le navigateur. */
   function contraste(a, b) {
@@ -106,7 +109,9 @@
   let fichierPour = null;
   const choisirFichier = (f) => { fichierPour = f; const x = $('#fichier'); x.value = ''; x.click(); };
   $('#fichier').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) fichierPour(await f.text()); });
-  const carteLue = (c) => ({ id: c.id, n: String(c.n), z: c.z === 'bas' ? 'bas' : 'haut', ...(/^(bleue|blanche|rouge|toutes)$/.test(c.p) && { p: c.p }), l: c.l.filter((l) => Extraire.adresse(l.u)).map((l) => ({ u: Extraire.adresse(l.u), t: String(l.t), r: Extraire.adresse(l.r || '') })) });
+  const carteLue = (c) => ({ id: c.id, n: String(c.n), z: c.z === 'bas' ? 'bas' : 'haut', ...(/^(bleue|blanche|rouge|toutes)$/.test(c.p) && { p: c.p }), l: c.l.filter((l) => Extraire.exacte(l?.u)).map((l) => ({ u: Extraire.exacte(l.u), t: String(l.t ?? '') || Extraire.nomDeDomaine(l.u), r: Extraire.exacte(l.r) })) });
+  /** Les liens remplacés restent repris d'un clic (« Revenir à mes liens d'avant »). Pas la place de les garder : on s'en passe. */
+  function mettreDeCote() { const v = localStorage.getItem('fws-cartes'); if (v) try { localStorage.setItem('fws-avant', v); } catch { memoire.oter('fws-avant'); } }
   const stylesLus = (v) => (Array.isArray(v) ? v : []).filter((s) => s && typeof s.n === 'string' && s.r).map((s) => ({ n: s.n.slice(0, 30), r: lireReglages(s.r, APPARENCE) }));
   function ajouterStyles(neufs) { const v = styles(); for (const s of neufs) { const i = v.findIndex((x) => x.n === s.n); if (i < 0) v.push(s); else v[i] = s; } memoire.ecrire('fws-styles', v); }
 
@@ -116,12 +121,22 @@
       choisirFichier((texte) => {
         let x = null; try { x = JSON.parse(texte); } catch { /* pas un export : lecture libre */ }
         if (x?.fwsStyles === 1) return importerStyles(x);
-        if (x?.fws !== 2 || !valides(x.cartes)) { sessionStorage.setItem('fws-arrivee', texte); demander('arrivee'); return; }
-        avecRetour('Export rétabli.', () => {
-          memoire.ecrire('fws-cartes', x.cartes.map(carteLue));
-          if (x.reglages) memoire.ecrire('fws-reglages', { ...ORIGINE, ...lireReglages(x.reglages) });
+        if (x?.fws !== 2 || !valides(x.cartes)) {
+          texte = texte.replace(/\sICON(?:_URI)?="[^"]*"/gi, ''); // les images d'un fichier de marque-pages pèsent l'essentiel
+          try { sessionStorage.setItem('fws-arrivee', texte); } catch { avis("Fichier trop gros pour passer par ici : déposez-le dans « Ajouter », sur la page de démarrage."); return; }
+          demander('arrivee'); return;
+        }
+        const lues = x.cartes.map(carteLue), perdus = x.cartes.reduce((n, c, i) => n + c.l.length - lues[i].l.length, 0);
+        avecRetour(`Export rétabli.${perdus ? ` ${perdus} lien${perdus > 1 ? 's' : ''} illisible${perdus > 1 ? 's' : ''} laissé${perdus > 1 ? 's' : ''} de côté.` : ''}`, () => {
+          mettreDeCote(); memoire.ecrire('fws-cartes', lues);
+          // dans l'extension, l'envoi à Wikipédia garde son réglage : il demande un accord que le fichier ne donne pas
+          if (x.reglages) memoire.ecrire('fws-reglages', { ...ORIGINE, ...lireReglages(x.reglages), ...(EXT && { wiki: reg.wiki }) });
           if (x.styles) ajouterStyles(stylesLus(x.styles));
-          if (Array.isArray(x.widgets?.poses)) memoire.ecrire('fws-widgets', x.widgets);
+          if (Array.isArray(x.widgets?.poses)) {
+            const du = (v) => (Array.isArray(v?.miens) ? v.miens : []), miens = du(x.widgets); // les widgets écrits ici et absents du fichier restent
+            memoire.ecrire('fws-widgets', { ...x.widgets, miens: [...miens, ...du(memoire.lire('fws-widgets', null)).filter((m) => m && !miens.some((n) => JSON.stringify(n) === JSON.stringify(m)))
+              .map((m) => (miens.some((n) => n?.id === m.id) ? { ...m, id: `${m.id.slice(0, 32)}-${Math.random().toString(36).slice(2, 7)}`, nom: `${m.nom.slice(0, 56)} (2)` } : m))] }); // retouché depuis l'export : gardé à côté
+          }
         });
       });
     },
@@ -129,7 +144,8 @@
     'styles-importer'() { choisirFichier((texte) => { let x = null; try { x = JSON.parse(texte); } catch { /* dit plus bas */ } importerStyles(x); }); },
     oublier() { avecRetour('Recherches effacées.', () => memoire.oter('fws-histo')); },
     'reglages-origine'() { avecRetour("Réglages d'origine rétablis.", () => memoire.oter('fws-reglages')); },
-    'liens-origine'() { avecRetour("Liens d'origine rétablis.", () => memoire.oter('fws-cartes')); },
+    'liens-origine'() { avecRetour("Liens d'origine rétablis.", () => { const v = localStorage.getItem('fws-cartes'); memoire.oter('fws-cartes'); if (v) localStorage.setItem('fws-avant', v); }); },
+    'liens-avant'() { avecRetour("Vos liens d'avant sont revenus.", () => { const v = memoire.lire('fws-avant', null), a = memoire.lire('fws-cartes', null); if (!valides(v)) return; if (a) memoire.ecrire('fws-avant', a); else memoire.oter('fws-avant'); memoire.ecrire('fws-cartes', v); }); },
     async copier() { try { await navigator.clipboard.writeText(cartes().map((c) => `# ${c.n}${c.p && c.p !== 'toutes' ? ` (page ${c.p})` : ''}\n${Extraire.enTexte(c.l, true)}`).join('\n\n')); avis('Tous vos liens sont copiés, une adresse et un titre par ligne.'); } catch { avis('Copie refusée par le navigateur.'); } },
   };
   function importerStyles(x) { const v = stylesLus(x?.styles); if (!v.length) { avis('Aucun style dans ce fichier.'); return; } avecRetour(v.length > 1 ? `${v.length} styles importés.` : `Style « ${v[0].n} » importé.`, () => ajouterStyles(v)); }
@@ -153,5 +169,7 @@
   addEventListener('hashchange', () => ici(location.hash.slice(1)));
   addEventListener('storage', (e) => { if (e.key?.startsWith('fws-') && e.key !== 'fws-bords') { relire(); montrer(); } });
 
-  relire(); montrer(); ici(location.hash.slice(1));
+  // Le champ de recherche de l'aperçu prendrait le clavier à l'ouverture : la touche Tab part du titre de cette page
+  $('#tete h1').focus({ preventScroll: true });
+  relire(); montrer(); ici(location.hash.slice(1)); Commun.auRetour();
 })();

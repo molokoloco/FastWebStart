@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fast Web Start : règles de confidentialité</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Règles de confidentialité de Fast Web Start, extension Chrome et Firefox de JulienWeb : liens, réglages et recherches gardés sur votre appareil, rien n'est envoyé à JulienWeb.">
+<meta name="theme-color" content="#2A2746">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/squada-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/poppins-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/poppins-latin-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Squada One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/squada-one-latin-400.woff2) format('woff2')}
+:root{--ink:#2A2746;--ink2:#464169;--body:#555a66;--line:#E3E1EE;--violet:#5A4095;--vio2:#3A2F6E;--blue:#1E91D4;--cyan:#9ED5E1;--ye:#F5FF00;--soft:#F6F5FB}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Poppins,system-ui,sans-serif;font-size:16px;line-height:1.6;color:var(--body);background:#fff}
+h1,h2,h3{font-family:'Squada One',sans-serif;font-weight:400;letter-spacing:0}
+a{color:var(--violet);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--vio2)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.dark a{color:var(--ye);text-decoration-color:rgba(245,255,0,.55)}
+.dark a:hover{color:#fff;text-decoration-color:#fff}
+.dark a:focus-visible{outline-color:var(--ye)}
+.evite{position:absolute;left:12px;top:-60px;z-index:9;padding:10px 16px;border-radius:999px;background:var(--ye);color:var(--ink)}
+.evite:focus{top:12px}
+.in{position:relative;max-width:1180px;margin:0 auto;padding:0 24px}
+section{padding:64px 0 84px}
+.soft{background:var(--soft)}
+.dark{color:rgba(255,255,255,.86);background-color:#2A2746;background-image:linear-gradient(135deg,#242139 0%,#2B2747 48%,#373160 100%)}
+.barre{background:#1c1838;border-bottom:1px solid rgba(255,255,255,.08)}
+.barre .in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.barre a.marque{font-family:'Squada One',sans-serif;font-weight:400;font-size:26px;color:#fff;text-decoration:none}
+.barre a.marque:hover{color:var(--cyan)}
+.barre p{margin:0;font-size:12.5px;color:rgba(255,255,255,.7)}
+.kick{display:inline-flex;align-items:center;gap:9px;margin:0 0 14px;font-size:11.5px;font-weight:600;line-height:1.5;letter-spacing:.16em;text-transform:uppercase;color:var(--violet)}
+.kick::before{content:"";flex:none;width:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--violet))}
+.dark .kick{color:var(--ye)}
+.dark .kick::before{background:var(--ye)}
+.hero{padding:56px 0 60px}
+.hero h1{position:relative;display:block;margin:0 0 22px;padding-bottom:22px;font-size:clamp(38px,5vw,60px);line-height:1.02;color:#fff}
+.hero h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;height:6px;background:var(--ye)}
+.h-lead{max-width:760px;margin:0;font-size:16.5px;line-height:1.65}
+.regle{max-width:860px;margin:0 0 34px}
+.regle h2{margin:0 0 10px;font-size:26px;line-height:1.08;color:var(--ink2)}
+.note{max-width:860px;margin:0 0 14px;font-size:15.5px;line-height:1.65}
+.liste{max-width:860px;margin:0 0 14px;padding-left:20px;font-size:15.5px;line-height:1.65}
+.liste li{margin:0 0 8px}
+.liste b{font-weight:600;color:var(--ink2)}
+.pied{padding:26px 0;background:#1c1838;color:rgba(255,255,255,.7);font-size:13px;border-top:6px solid var(--ye)}
+.pied p{margin:0}
+.pied a{color:#fff}
+@media (max-width:960px){section{padding:48px 0 64px}.hero{padding:40px 0 48px}}
+</style>
+</head>
+<body>
+<a class="evite" href="#contenu" title="Aller au contenu : début des règles de confidentialité">Aller au contenu</a>
+<header class="barre">
+  <div class="in">
+    <a class="marque" href="https://julienweb.fr/" title="JulienWeb.fr : accueil du site">JulienWeb.fr</a>
+    <p>Fast Web Start, extension Chrome et Firefox</p>
+  </div>
+</header>
+<main id="contenu">
+  <section class="hero dark" aria-labelledby="titre">
+    <div class="in">
+      <p class="kick">Règles de confidentialité</p>
+      <h1 id="titre">Fast Web Start n'envoie rien à JulienWeb</h1>
+      <p class="h-lead">Fast Web Start est une extension de JulienWeb (julienweb.fr) : elle affiche vos liens et un champ de recherche dans chaque nouvel onglet. Ces règles s'appliquent à l'extension pour Chrome et pour Firefox. Mise à jour le 31/12/2026.</p>
+    </div>
+  </section>
+
+  <section class="soft" aria-label="Détail des règles">
+    <div class="in">
+      <div class="regle">
+        <h2>Données reçues par JulienWeb : aucune</h2>
+        <p class="note">L'extension n'envoie rien à JulienWeb. Elle n'a ni compte, ni publicité, ni statistiques d'usage, ni outil de suivi. Vos données ne sont ni vendues, ni partagées avec un annonceur. Le contenu des pages que vous visitez n'est jamais lu.</p>
+      </div>
+      <div class="regle">
+        <h2>Ce qui reste sur votre appareil</h2>
+        <p class="note">L'extension enregistre dans votre navigateur ce dont elle a besoin pour fonctionner :</p>
+        <ul class="liste">
+          <li><b>vos liens</b>, rangés en cartes ;</li>
+          <li><b>vos réglages</b>, vos styles et vos widgets ;</li>
+          <li><b>vos 60 dernières recherches</b>, pour vous les proposer pendant la frappe. Une case des réglages arrête cet enregistrement et efface la liste.</li>
+        </ul>
+        <p class="note">Une copie de secours est gardée dans l'espace réservé à l'extension, sur le même appareil, pour retrouver vos liens après un nettoyage du navigateur. Toute personne qui utilise votre navigateur peut voir ces données.</p>
+      </div>
+      <div class="regle">
+        <h2>Le bouton « Ajouter cette page à mes liens »</h2>
+        <p class="note">Quand vous cliquez sur ce bouton, et seulement à ce moment, l'extension lit l'adresse et le titre de l'onglet ouvert. Si vous validez, ils sont enregistrés avec vos autres liens, sur votre appareil.</p>
+      </div>
+      <div class="regle">
+        <h2>Ce qui part sur Internet, et vers qui</h2>
+        <ul class="liste">
+          <li><b>Touche Entrée</b> : votre recherche est envoyée au moteur réglé dans votre navigateur, ou à celui que vous avez choisi dans les réglages. Si vous avez choisi Google, DuckDuckGo le remplace sur la page rouge.</li>
+          <li><b>Clic sur un site, ou raccourci</b> : votre recherche est envoyée à ce site.</li>
+          <li><b>Articles de Wikipédia</b> : cette option est éteinte au départ. Si vous l'allumez, le texte tapé dans le champ est envoyé à fr.wikipedia.org pendant la frappe, dès trois lettres, pour proposer des articles. Firefox vous demande d'abord votre accord. Vous pouvez l'éteindre à tout moment dans les réglages.</li>
+        </ul>
+        <p class="note">Comme pour toute visite, le site appelé reçoit aussi votre adresse IP. Il applique ses propres règles de confidentialité.</p>
+      </div>
+      <div class="regle">
+        <h2>Les autorisations demandées</h2>
+        <ul class="liste">
+          <li><b>Nouvel onglet</b> : afficher Fast Web Start à la place de la page d'origine. Dans Firefox, la page d'accueil aussi.</li>
+          <li><b>Recherche</b> (<code>search</code>) : lancer votre recherche avec le moteur de votre navigateur.</li>
+          <li><b>Stockage</b> (<code>storage</code>) : garder la copie de secours sur votre appareil.</li>
+          <li><b>Onglet actif</b> (<code>activeTab</code>) : lire l'adresse et le titre de l'onglet quand vous cliquez sur le bouton.</li>
+        </ul>
+      </div>
+      <div class="regle">
+        <h2>Les widgets</h2>
+        <p class="note">Un widget, même importé, tourne dans un cadre isolé : il n'a accès ni à Internet, ni à vos liens, ni à vos recherches.</p>
+      </div>
+      <div class="regle">
+        <h2>Effacer vos données</h2>
+        <ul class="liste">
+          <li><b>Vos recherches</b> : bouton « Effacer mes recherches » dans les réglages.</li>
+          <li><b>Vos liens</b> : « Liens d'origine » remet ceux du départ et garde votre liste précédente, pour pouvoir y revenir.</li>
+          <li><b>Tout</b> : désinstallez l'extension. Les fichiers que vous avez exportés restent dans vos dossiers.</li>
+        </ul>
+      </div>
+      <div class="regle">
+        <h2>La page en ligne fastwebstart.julienweb.fr</h2>
+        <p class="note">Fast Web Start s'utilise aussi sans installation, à l'adresse <a href="https://fastwebstart.julienweb.fr/" title="fastwebstart.julienweb.fr : Fast Web Start en ligne, sans installation">fastwebstart.julienweb.fr</a>. Vos liens et vos recherches y restent aussi dans votre navigateur. Deux différences : les articles de Wikipédia y sont proposés dès le départ, avec une case pour les éteindre, et l'hébergeur du site voit votre adresse IP, comme pour toute page web.</p>
+      </div>
+      <div class="regle">
+        <h2>Règles du Chrome Web Store</h2>
+        <p class="note">Fast Web Start utilise les données décrites ici uniquement pour ses fonctions visibles. Cet usage respecte les <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use" title="Règles du Chrome Web Store : usage limité des données, page de Google en anglais">règles du Chrome Web Store sur les données des utilisateurs</a>, y compris les exigences d'usage limité (« Limited Use »).</p>
+      </div>
+      <div class="regle">
+        <h2>Changements et contact</h2>
+        <p class="note">Si ces règles changent, la nouvelle version et sa date seront publiées sur cette page. Une question ? <a href="https://julienweb.fr/contacter-julienweb-fr/" title="Écrivez-moi : page contact de JulienWeb.fr">Écrivez-moi</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="pied">
+  <div class="in">
+    <p>Fast Web Start · <a href="https://fastwebstart.julienweb.fr/" title="Essayer Fast Web Start : page en ligne, sans installation">Essayer Fast Web Start</a> · <a href="https://julienweb.fr/" title="JulienWeb.fr : accueil du site">JulienWeb.fr</a></p>
+  </div>
+</footer>
+</body>
+</html>
