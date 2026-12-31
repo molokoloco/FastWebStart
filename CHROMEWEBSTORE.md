@@ -22,7 +22,9 @@ Mise à jour : 31/12/2026, version 2.0.0.
 >
 > Des widgets se placent sur les bords de la page. Une horloge est fournie, vous pouvez en importer ou en créer d'autres.
 >
-> Trois styles, en clair et en sombre. Vos liens et vos réglages s'exportent dans un fichier.
+> Trois styles, en clair et en sombre. La page des réglages montre la vôtre à côté : couleur de fond, taille du texte, largeur, chaque changement se voit aussitôt. Une apparence se garde sous un nom.
+>
+> Vos liens et vos réglages s'exportent dans un fichier.
 
 ## Autorisations
 

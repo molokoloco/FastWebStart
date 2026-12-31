@@ -30,10 +30,10 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const dans = (sel, prop) => `getComputedStyle(document.querySelector('#vue').contentDocument.querySelector('${sel}')).${prop}`;
 
     await taille(1863, 960);
-    voir('page des réglages et aperçu affichés', await aller('reglages.html')); await w(2500); await photo('reg-A.png');
+    voir('page des réglages et aperçu affichés', await aller('reglages.html')); await w(2500); await photo('reg.png');
     const clic = (sel) => ev(`document.querySelector('${sel}').click()`);
     await clic('[name="style"][value="nuit"]'); voir('style changé en direct', await jusqua("document.querySelector('#vue').contentDocument.documentElement.dataset.style === 'nuit'", 2000));
-    await clic('[name="fond"][value="#f1e7d6"]'); voir('fond changé, texte foncé', await jusqua(`${dans('html', 'backgroundColor')} === 'rgb(241, 231, 214)' && ${dans('body', 'color')} === 'rgb(26, 29, 34)'`, 2000)); await photo('reg-A-sable.png');
+    await clic('[name="fond"][value="#f1e7d6"]'); voir('fond changé, texte foncé', await jusqua(`${dans('html', 'backgroundColor')} === 'rgb(241, 231, 214)' && ${dans('body', 'color')} === 'rgb(26, 29, 34)'`, 2000)); await photo('reg-sable.png');
     const avant = await ev(`parseFloat(${dans('body', 'fontSize')})`); await clic('[name="taille"][value="grande"]'); await w(200); voir('texte agrandi', await ev(`parseFloat(${dans('body', 'fontSize')})`) > avant * 1.1);
     await ev("document.querySelector('#nom-style').value = 'Plage'; document.querySelector('#garder').requestSubmit()"); voir('style gardé', await ev("document.querySelectorAll('#miens .vignette').length === 1"));
     await clic('[name="style"][value="bleu"]'); voir('fond remis en changeant de style', await ev("JSON.parse(localStorage.getItem('fws-reglages')).fond === ''"));
@@ -43,21 +43,18 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     await clic('[data-reg="heure"]'); voir('heure cachée', await jusqua(`${dans('#heure', 'display')} === 'none'`, 2000));
     await clic('[data-agir="reglages-origine"]'); voir("réglages d'origine", await jusqua("document.querySelector('#vue').contentDocument.documentElement.dataset.style === 'bleu' && !document.querySelector('#vue').contentDocument.documentElement.dataset.fond", 2000));
     voir('widget nommé', await ev("/Flat Clock/.test(document.querySelector('#poses').textContent)"));
-    await clic('[data-demande="modifier=ia"]'); voir("« Modifier » ouvre la carte sur la page", await jusqua("location.pathname.endsWith('index.html') && document.querySelector('#editeur').open && document.querySelector('#ed-nom').value === 'IA'"));
-    await ev("document.querySelector('#editeur').close(); document.querySelector('[data-agir=reglages]').click()"); voir('« Réglages » ouvre la page', await jusqua("location.pathname.endsWith('reglages.html')"));
-
-    await aller('reglages.html?direction=panneau'); await w(2500); await photo('reg-B.png');
-    voir("l'aperçu s'ouvre en haut de la page", await ev("document.querySelector('#vue').contentWindow.scrollY === 0"));
-    await clic('[name="style"][value="clair"]'); await clic('#sommaire a[href="#liens"]'); await photo('reg-B-liens.png');
-    voir('panneau : une partie à la fois', await ev("[...document.querySelectorAll('section')].filter((x) => x.offsetHeight).length === 1"));
-    await clic('[data-demande="modifier=ia"]'); voir("panneau : « Modifier » s'ouvre dans la page", await jusqua("document.querySelector('#vue').contentDocument.querySelector('#editeur').open")); await photo('reg-B-modifier.png');
+    await clic('[name="style"][value="clair"]'); await clic('#sommaire a[href="#liens"]'); await photo('reg-liens.png');
+    voir('une partie à la fois', await ev("[...document.querySelectorAll('section')].filter((x) => x.offsetHeight).length === 1"));
+    await clic('[data-demande="modifier=ia"]'); voir("« Modifier » s'ouvre dans la page", await jusqua("document.querySelector('#vue').contentDocument.querySelector('#editeur').open")); await photo('reg-modifier.png');
     await ev("document.querySelector('#vue').contentDocument.querySelector('#editeur').close(); document.querySelector('#vue').contentDocument.querySelector('.carte li a').click()"); await w(500); voir("un lien de l'aperçu n'ouvre rien", await ev("document.querySelector('#vue').contentWindow.location.pathname.endsWith('index.html')"));
 
-    for (const dir of ['page', 'panneau']) for (const x of [390, 1024, 1280, 1920, 2560]) {
-      await taille(x, x < 500 ? 844 : 900); await aller(`reglages.html?direction=${dir}`); await w(200);
-      const trop = await ev("(() => { const l = document.documentElement.clientWidth, t = [...document.querySelectorAll('header *, nav *, main *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.right > l + 1 && !e.closest('.cache, #sommaire'); }); return [document.documentElement.scrollWidth - l, t.slice(0, 3).map((e) => e.tagName + '.' + e.className + ' ' + e.textContent.slice(0, 20)).join(' ; ')]; })()");
-      voir(`${dir} à ${x} px sans débordement`, trop[0] <= 0 && !trop[1], trop[1]); if (x < 1300) await photo(`reg-${dir}-${x}.png`);
+    voir('« Réglages » depuis la page', (await aller('index.html', "document.querySelector('[data-agir=reglages]')")) && (await clic('[data-agir="reglages"]'), await jusqua("location.pathname.endsWith('reglages.html')")));
+    for (const x of [390, 1024, 1280, 1920, 2560]) {
+      await taille(x, x < 500 ? 844 : 900); await aller('reglages.html'); await w(200);
+    let trop = []; for (const partie of ['apparence', 'recherche', 'liens', 'widgets', 'donnees']) { await clic(`#sommaire a[href="#${partie}"]`); const v = await ev("(() => { const l = document.documentElement.clientWidth, t = [...document.querySelectorAll('header *, nav *, main *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.right > l + 1 && !e.closest('.cache, #sommaire'); }); return [document.documentElement.scrollWidth - l, t.slice(0, 3).map((e) => e.tagName + '.' + e.className + ' ' + e.textContent.slice(0, 20)).join(' ; ')]; })()"); if (v[0] > 0 || v[1]) trop.push(partie + ' ' + v); }
+      voir(`${x} px sans débordement`, !trop.length, trop.join(' | ')); if (x < 1300) { await clic('#sommaire a[href="#apparence"]'); await photo(`reg-${x}.png`); }
     }
+    await taille(390, 844); await aller('reglages.html#liens'); await clic('[data-demande="modifier=ia"]'); voir('petit écran : « Modifier » ouvre la carte sur la page', await jusqua("location.pathname.endsWith('index.html') && document.querySelector('#editeur').open && document.querySelector('#ed-nom').value === 'IA'"));
     voir('journal vide', !journal.length, [...new Set(journal)].slice(0, 4).join(' | '));
   } finally { p.kill(); srv.close(); }
 })().then(() => { console.log(echecs ? `${echecs} échec(s)` : 'tout est bon'); process.exit(echecs ? 1 : 0); }, (e) => { console.error(e); process.exit(1); });

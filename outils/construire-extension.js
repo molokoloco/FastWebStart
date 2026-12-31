@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /*
- * Fabrique les deux extensions à partir de site/ : node outils/construire-extension.js
+ * Fabrique les deux extensions à partir de site/ : node outils/construire-extension.js [dossier de sortie]
  * extension/chrome/ et extension/firefox/ se chargent tels quels ; les .zip sont les fichiers à déposer sur les boutiques.
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 require('./construire.js');
-const RACINE = path.join(__dirname, '..'), SITE = path.join(RACINE, 'site'), EXT = path.join(RACINE, 'src', 'extension'), SORTIE = path.join(RACINE, 'extension');
+const RACINE = path.join(__dirname, '..'), SITE = path.join(RACINE, 'site'), EXT = path.join(RACINE, 'src', 'extension'), SORTIE = path.resolve(process.argv[2] || path.join(RACINE, 'extension'));
 const VERSION = '2.0.0';
 
 const remplacer = (s, avant, apres) => { if (s.split(avant).length !== 2) throw new Error('Repère absent ou en double : ' + avant); return s.replace(avant, () => apres); };
@@ -16,7 +16,9 @@ page = remplacer(page, init[0], '<script src="pont.js"></script>\n<script src="i
 page = page.replace(/ 'sha256-[^']+'/, '');
 for (const ligne of ['<link rel="manifest" href="manifeste.webmanifest">\n', '<meta name="robots" content="noindex, nofollow">\n']) page = remplacer(page, ligne, '');
 page = remplacer(page, 'Entrée cherche sur Google.', 'Entrée cherche avec le moteur du navigateur.');
-page = remplacer(page, '<input type="checkbox" data-reg="foxy"> Montrer Foxy</label>', '<input type="checkbox" data-reg="foxy"> Montrer Foxy</label>\n<label class="coche"><input type="checkbox" data-reg="curseur"> Curseur dans le champ à chaque nouvel onglet</label>');
+let reglages = fs.readFileSync(path.join(SITE, 'reglages.html'), 'utf8');
+reglages = remplacer(reglages, '<script src="init.js"></script>', '<script src="pont.js"></script>\n<script src="init.js"></script>');
+reglages = remplacer(reglages, '<meta name="robots" content="noindex, nofollow">\n', '');
 
 const commun = {
   manifest_version: 3,
@@ -27,6 +29,7 @@ const commun = {
   homepage_url: 'https://github.com/molokoloco/FastWebStart',
   icons: Object.fromEntries([16, 32, 48, 128].map((n) => [n, `icones/${n}.png`])),
   chrome_url_overrides: { newtab: 'index.html' },
+  options_ui: { page: 'reglages.html', open_in_tab: true },
   permissions: ['search', 'storage'],
   // Les widgets tournent dans une page sans accès à l'extension, au réseau ni aux liens
   sandbox: { pages: ['bac.html'] },
@@ -42,9 +45,9 @@ const MANIFESTES = {
 };
 if (commun.description.length > 132) throw new Error('Description trop longue pour le Chrome Web Store : ' + commun.description.length);
 
-const fichiers = { 'index.html': Buffer.from(page), 'init.js': Buffer.from(init[1] + '\n'), 'pont.js': fs.readFileSync(path.join(EXT, 'pont.js')) };
+const fichiers = { 'index.html': Buffer.from(page), 'reglages.html': Buffer.from(reglages), 'pont.js': fs.readFileSync(path.join(EXT, 'pont.js')) };
 for (const f of fs.readdirSync(SITE, { recursive: true }).map((x) => x.replaceAll('\\', '/'))) {
-  if (['index.html', 'sw.js', 'manifeste.webmanifest'].includes(f) || !fs.statSync(path.join(SITE, f)).isFile()) continue;
+  if (['index.html', 'reglages.html', 'sw.js', 'manifeste.webmanifest'].includes(f) || !fs.statSync(path.join(SITE, f)).isFile()) continue;
   fichiers[f] = fs.readFileSync(path.join(SITE, f));
 }
 for (const f of fs.readdirSync(path.join(EXT, 'icones'))) if (f.endsWith('.png')) fichiers['icones/' + f] = fs.readFileSync(path.join(EXT, 'icones', f));

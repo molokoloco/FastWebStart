@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /*
  * Charge extension/chrome dans un Chrome invisible au profil neuf et vérifie ses fonctions propres.
- * node outils/tester-extension.js <dossier de travail> : le profil et les captures y sont écrits.
+ * node outils/tester-extension.js <dossier de travail> [dossier de l'extension] : le profil et les captures y sont écrits.
  */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const travail = process.argv[2]; if (!travail) { console.error('Dossier de travail attendu.'); process.exit(2); }
-const ext = path.join(__dirname, '..', 'extension', 'chrome'), profil = fs.mkdtempSync(path.join(travail, 'profil-ext-'));
+const ext = path.resolve(process.argv[3] || path.join(__dirname, '..', 'extension', 'chrome')), profil = fs.mkdtempSync(path.join(travail, 'profil-ext-'));
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; console.log(ok ? 'ok   ' : 'ÉCHEC', nom, detail); };
 
@@ -41,8 +41,6 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const delai = await o.ev("(async () => { const fin = Date.now() + 15000; while (Date.now() < fin) { if (document.querySelector('.widget iframe:not(.attend)') && performance.getEntriesByName('first-contentful-paint')[0]) return Math.round(performance.now()); await new Promise((r) => setTimeout(r, 100)); } return 0; })()");
     voir('horloge affichée', delai > 0, `vue ${delai} ms après l'ouverture, attente du test comprise`);
     voir('cadre sans accès à la page', await o.ev("(() => { try { return document.querySelector('.widget iframe').contentWindow.document === null; } catch { return true; } })()"));
-    voir('Wikipédia éteinte au départ', await o.ev("(() => { document.querySelector('[data-agir=preferences]').click(); return !document.querySelector('[data-reg=wiki]').checked && document.querySelector('[data-reg=curseur]').checked; })()"));
-    await o.ev("document.querySelector('#preferences').close()");
     const temps = await o.ev("Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime)"); console.log('      premier affichage :', temps, 'ms');
     await o.image('ext-chrome.png');
 
@@ -53,16 +51,25 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     o = await onglet(); await w(800);
     voir('réglages retrouvés après effacement', await o.ev('document.documentElement.dataset.style') === 'nuit');
 
+    // Page des réglages
+    const r = await onglet(`chrome-extension://${id}/reglages.html`);
+    voir('réglages : la page est dans le panneau de gauche', await r.ev("location.pathname === '/reglages.html' && document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length === 170"));
+    voir('réglages : départ de l’extension', await r.ev("!document.querySelector('[data-reg=wiki]').checked && document.querySelector('[data-reg=curseur]').checked && !document.querySelector('#p-curseur').hidden && document.querySelector('#moteur').value === 'Moteur du navigateur'"));
+    await r.ev("document.querySelector('[name=fond][value=\"#17392f\"]').click()"); await w(500);
+    voir('réglages : la page ouverte à côté suit', (await o.ev('document.documentElement.dataset.fond')) === 'fonce');
+    voir('réglages : copie de sauvegarde écrite', await r.ev("chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).fond)") === '#17392f');
+    await r.image('ext-chrome-reglages.png');
+
     // Curseur laissé à la barre d'adresse
-    await o.ev("document.querySelector('[data-agir=preferences]').click(); document.querySelector('[data-reg=curseur]').click()"); await w(300);
+    await r.ev("document.querySelector('[data-reg=curseur]').click()"); await w(300);
     const o2 = await onglet(); voir('option curseur respectée', !(await o2.ev('location.href')).includes('?saisie'), `clavier dans la page : ${await o2.ev('document.hasFocus()')}`);
-    await dire('Target.closeTarget', { targetId: o2.targetId });
+    await dire('Target.closeTarget', { targetId: o2.targetId }); await dire('Target.closeTarget', { targetId: r.targetId });
 
     const t2 = await onglet(); console.log('      onglets suivants, premier affichage :', await t2.ev("Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime)"), 'ms'); await dire('Target.closeTarget', { targetId: t2.targetId });
     // Relevé avant la recherche : ensuite, le journal est celui du moteur
     voir('journal vide', journal.length === 0, [...new Set(journal)].join(' | ').slice(0, 600));
     // Recherche par le moteur du navigateur
-    await o.ev("document.querySelector('#preferences').close(); q.value = 'été à Perpignan'; q.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#ok').click()"); await w(2500);
+    await o.ev("q.value = 'été à Perpignan'; q.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#ok').click()"); await w(2500);
     const { targetInfos } = await dire('Target.getTargets'), but = targetInfos.find((t) => t.targetId === o.targetId)?.url || '';
     voir('recherche partie chez le moteur du navigateur', /^https:\/\/www\.google\./.test(but) && decodeURIComponent(but.replaceAll('+', ' ')).includes('Perpignan'), but.slice(0, 90));
   } finally { p.kill(); }

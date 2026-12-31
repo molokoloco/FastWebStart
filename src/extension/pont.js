@@ -9,7 +9,7 @@ window.FWS_EXT = (() => {
   const lire = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 
   // Un nouvel onglet donne le clavier à la barre d'adresse ; seule une vraie navigation le rend à la page.
-  const repart = !location.search && lire('fws-reglages')?.curseur !== false;
+  const repart = !location.search && !location.pathname.endsWith('/reglages.html') && lire('fws-reglages')?.curseur !== false;
   if (repart) location.replace('index.html?saisie');
 
   // localStorage s'affiche sans attendre, mais un nettoyage du navigateur peut l'effacer : storage.local en garde une copie.

@@ -5,7 +5,7 @@
 /* global Extraire, Rendu, Commun, FWS_DEFAUT */
 (() => {
   'use strict';
-  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], html = document.documentElement, esc = Rendu.esc;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], esc = Rendu.esc;
   const EXT = window.FWS_EXT, { NAV, APPARENCE, lireReglages, valides } = Commun, ORIGINE = { ...Commun.REGLAGES, ...EXT?.reglages };
   const memoire = {
     lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -121,39 +121,23 @@
   };
   function importerStyles(x) { const v = stylesLus(x?.styles); if (!v.length) { avis('Aucun style dans ce fichier.'); return; } avecRetour(v.length > 1 ? `${v.length} styles importés.` : `Style « ${v[0].n} » importé.`, () => ajouterStyles(v)); }
 
-  /** Ce qui se fait sur la page elle-même : dans l'aperçu s'il est en vraie grandeur, sinon en y retournant. */
-  function demander(quoi) { if (html.dataset.vue === 'panneau') { $('#vue').contentWindow.location.hash = quoi; $('#vue').focus(); } else location.assign(`index.html?saisie#${quoi}`); }
+  /** Ce qui se fait sur la page elle-même : dans l'aperçu, ou en y retournant quand il est trop petit pour y travailler. */
+  function demander(quoi) { if (matchMedia('(max-width: 900px)').matches) location.assign(`index.html?saisie#${quoi}`); else { $('#vue').contentWindow.location.hash = quoi; $('#vue').focus(); } }
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button, #sommaire a'); if (!b) return; const d = b.dataset;
     if (d.agir) ACTIONS[d.agir]();
     else if (d.demande) demander(d.demande);
-    else if (d.vueChoix) vue(d.vueChoix);
     else if (d.styleMien) regler(styles()[d.styleMien].r);
     else if (d.styleOter) { const s = styles()[d.styleOter]; avecRetour(`Style « ${s.n} » supprimé.`, () => memoire.ecrire('fws-styles', styles().filter((_, i) => i !== Number(d.styleOter)))); }
-    else if (b.hash) { ici(b.hash.slice(1)); if (html.dataset.vue === 'panneau') { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search + b.hash); $('#corps').scrollTop = 0; } }
+    else if (b.hash) { e.preventDefault(); ici(b.hash.slice(1)); history.replaceState(null, '', b.hash); $('#corps').scrollTop = 0; }
   });
 
-  // ---------------------------------------------------------------- sommaire, aperçu, direction
+  // ---------------------------------------------------------------- une partie à la fois
   const parties = $$('section'), liens = $$('#sommaire a');
   function ici(id) { if (!parties.some((s) => s.id === id)) id = 'apparence'; parties.forEach((s) => s.classList.toggle('vue', s.id === id)); liens.forEach((a) => { if (a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
-  let attente = 0;
-  addEventListener('scroll', () => { attente ||= requestAnimationFrame(() => {
-    attente = 0; if (html.dataset.vue !== 'page') return;
-    const bas = scrollY + innerHeight >= document.documentElement.scrollHeight - 4, s = bas ? parties.at(-1) : parties.findLast((x) => x.getBoundingClientRect().top < innerHeight * 0.35) || parties[0]; ici(s.id);
-  }); }, { passive: true });
-  /** Miniature exacte de l'écran : la page y a la taille de cette fenêtre, réduite. */
-  function cadrer() {
-    const f = $('#vue'), b = $('#ecran'); if (html.dataset.vue !== 'page') { f.inert = false; return; }
-    const l = Math.max(innerWidth, 1120), h = Math.max(innerHeight, Math.round(l * 0.5)), e = b.clientWidth / l;
-    f.inert = true; f.style.width = l + 'px'; f.style.height = h + 'px'; f.style.transform = `scale(${e})`; b.style.height = Math.round(h * e) + 'px';
-  }
-  function vue(v) {
-    html.dataset.vue = v; $$('[data-vue-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vueChoix === v)));
-    if (v === 'panneau') $('#ecran').style.height = ''; const u = new URL(location.href); u.searchParams.set('direction', v); history.replaceState(null, '', u); cadrer();
-  }
-  addEventListener('resize', cadrer);
+  addEventListener('hashchange', () => ici(location.hash.slice(1)));
   addEventListener('storage', (e) => { if (e.key?.startsWith('fws-') && e.key !== 'fws-bords') { relire(); montrer(); } });
 
-  relire(); montrer(); ici(location.hash.slice(1)); vue(new URLSearchParams(location.search).get('direction') === 'panneau' ? 'panneau' : 'page');
+  relire(); montrer(); ici(location.hash.slice(1));
 })();

@@ -11,9 +11,10 @@ Première version en 2011, réécrite fin 2026 en HTML, CSS et JavaScript natifs
 - **Collez n'importe quoi.** Page web, marque-pages, JSON, XML, CSV, Markdown, mail : les liens et leurs titres sont retrouvés.
 - **L'ordre à la souris ou au clavier.** Glisser-déposer, menu par lien, `Alt` + flèches, `Alt` + `Début` ou `Fin`, `Ctrl` + `Z`.
 - **Widgets sur les bords.** Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d).
-- **Trois styles**, clair et sombre.
+- **Trois styles**, clair et sombre, avec la couleur de fond, la taille du texte et la largeur au choix.
+- **Une page de réglages** à côté de la vôtre : chaque changement se voit aussitôt. Une apparence se garde sous un nom, s'exporte et s'importe.
 
-Liens, réglages et historique restent dans le navigateur. La seule requête extérieure est la suggestion Wikipédia, désactivable dans les préférences.
+Liens, réglages et historique restent dans le navigateur. La seule requête extérieure est la suggestion Wikipédia, désactivable dans les réglages.
 
 ## Travailler dessus
 
@@ -21,6 +22,7 @@ Liens, réglages et historique restent dans le navigateur. La seule requête ext
 node outils/construire.js        # fabrique site/
 node outils/tester-extraire.js   # teste la lecture des liens collés
 node outils/verifier-liens.js    # teste les adresses de src/liens.txt
+node outils/tester-reglages.js <dossier de travail>   # teste la page des réglages dans un navigateur invisible
 python -m http.server 8811 --directory site
 ```
 
@@ -31,9 +33,9 @@ python -m http.server 8811 --directory site
 ## L'extension
 
 ```
-node outils/construire-extension.js                    # fabrique extension/chrome, extension/firefox et leurs .zip
-node outils/tester-extension.js <dossier de travail>   # teste celle de Chrome dans un navigateur invisible
-node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe>   # la même chose dans Firefox
+node outils/construire-extension.js [dossier de sortie]   # fabrique chrome, firefox et leurs .zip, dans extension/ par défaut
+node outils/tester-extension.js <dossier de travail> [dossier de l'extension]   # teste celle de Chrome dans un navigateur invisible
+node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe> [dossier de l'extension]   # la même chose dans Firefox
 ```
 
 - `src/extension/pont.js` : ce que l'extension ajoute, moteur du navigateur, curseur dans le champ, copie de sauvegarde.

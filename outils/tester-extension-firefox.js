@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /*
  * Charge extension/firefox dans un Firefox sans fenêtre au profil neuf et vérifie ses fonctions propres.
- * node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe>
+ * node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe> [dossier de l'extension]
  */
 const { spawn } = require('child_process'), fs = require('fs'), net = require('net'), path = require('path');
-const [travail, FIREFOX] = process.argv.slice(2); if (!travail || !FIREFOX) { console.error('Attendu : <dossier de travail> <firefox.exe>'); process.exit(2); }
-const PORT = 2929, ext = path.join(__dirname, '..', 'extension', 'firefox'), profil = fs.mkdtempSync(path.join(travail, 'profil-ff-'));
+const [travail, FIREFOX, DOSSIER] = process.argv.slice(2); if (!travail || !FIREFOX) { console.error('Attendu : <dossier de travail> <firefox.exe>'); process.exit(2); }
+const PORT = 2929, ext = path.resolve(DOSSIER || path.join(__dirname, '..', 'extension', 'firefox')), profil = fs.mkdtempSync(path.join(travail, 'profil-ff-'));
 const PREFS = { 'marionette.port': PORT, 'browser.shell.checkDefaultBrowser': false, 'datareporting.policy.dataSubmissionEnabled': false, 'browser.aboutwelcome.enabled': false, 'browser.startup.homepage_override.mstone': 'ignore', 'app.update.enabled': false, 'toolkit.telemetry.reportingpolicy.firstRun': false };
 fs.writeFileSync(path.join(profil, 'user.js'), Object.entries(PREFS).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,16 +40,18 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     fs.writeFileSync(path.join(travail, 'ext-firefox.png'), Buffer.from(await dire('WebDriver:TakeScreenshot', { full: false }), 'base64'));
 
     // Wikipédia éteinte au départ ; l'allumer demande l'accord de Firefox, que l'on refuse ici
-    voir('Wikipédia éteinte au départ', await page("document.querySelector('[data-agir=preferences]').click(); return !document.querySelector('[data-reg=wiki]').checked;"));
+    await page("setTimeout(() => location.assign('reglages.html#recherche'), 50);"); await w(2500);
+    voir('réglages : la page est dans le panneau de gauche', await page("return location.pathname === '/reglages.html' && document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length === 170;"));
+    voir('Wikipédia éteinte au départ', await page("return !document.querySelector('[data-reg=wiki]').checked;"));
     const { x, y } = await page("const r = document.querySelector('[data-reg=wiki]').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };");
     await dire('WebDriver:PerformActions', { actions: [{ type: 'pointer', id: 'souris', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x, y, duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }); await w(1200);
     const avis = await nav("const a = window.PopupNotifications.getNotification('addon-webext-permissions'); return a ? 'oui' : 'non';"); voir('Firefox demande l\'accord pour Wikipédia', avis === 'oui', avis);
     await nav("const b = document.querySelector('#addon-webext-permissions-notification'); b?.secondaryButton?.click() ?? b?.button?.click();"); await w(800);
     voir('refus respecté', await page("return !document.querySelector('[data-reg=wiki]').checked && JSON.parse(localStorage.getItem('fws-reglages')).wiki === false;"));
-    await page("document.querySelector('#preferences').close();");
+    fs.writeFileSync(path.join(travail, 'ext-firefox-reglages.png'), Buffer.from(await dire('WebDriver:TakeScreenshot', { full: false }), 'base64'));
 
     // Sauvegarde, puis localStorage effacé comme par un nettoyage du navigateur
-    await page("document.querySelector('[data-style-choix=nuit]').click();"); await w(500);
+    await page("document.querySelector('[name=style][value=nuit]').click();"); await w(500);
     await page('localStorage.clear();'); await onglet(); await w(1200);
     voir('réglages retrouvés après effacement', await page('return document.documentElement.dataset.style;') === 'nuit');
 

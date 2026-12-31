@@ -16,6 +16,7 @@
 [data-style="bleu"] {
   --fond: light-dark(#41608f, #1d3157); --fond2: light-dark(#0f7896, #0a4456); --texte: #fff; --doux: #d9ecff; --titre: #c9e6ff;
   --surface: transparent; --survol: rgb(255 255 255 / .16); --trait: rgb(255 255 255 / .28); --accent: #f0f7ff; --sur-accent: #17375e; --marque: #fff2a8; --titres: Geo, var(--police);
+  --champ: #fff; --champ-texte: #16202f; --champ-bord: transparent;
 }
 [data-style="nuit"] {
   color-scheme: dark; --fond: light-dark(#f2f5f7, #0a0812); --fond2: light-dark(#e6e9f3, #1a1633); --texte: light-dark(#2a2746, #f2f5f7); --doux: light-dark(#464169, #b9b5d8); --titre: light-dark(#5a4095, #9ed5e1);
@@ -195,7 +196,7 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
 @media (min-width: 860px) and (max-width: 1560px) { .zone { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 16px 8px; } .tete, .carte li a { padding-inline: 4px; } [data-style="nuit"] .carte { padding: 10px 1px; } }
 @media (max-width: 760px) {
   #barre { padding: 8px 12px; } #outils { margin: 0; order: 3; } #styles { border: 0; padding: 0; order: 4; } #barre nav { margin-left: auto; } #heure { order: 5; } #page { padding: 4px 12px 24px; }
-  #outils, #styles { flex-wrap: wrap; } #outils button { padding-inline: 7px; } .zone { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } #ok { padding: 0 14px; } #q { font-size: 18px; padding: 0 48px 0 10px; }
+  #outils, #styles { flex-wrap: wrap; } [data-apercu] :is(#outils, #styles) { display: none; } #outils button { padding-inline: 7px; } .zone { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } #ok { padding: 0 14px; } #q { font-size: 18px; padding: 0 48px 0 10px; }
   .ed-corps { grid-template-columns: minmax(0, 1fr); } #ed-liste { max-height: none; } dialog form { padding: 16px; } .d-pied { margin-bottom: -16px; } #ed-texte { min-height: 180px; }
   [data-style="clair"] .carte { grid-template-columns: minmax(0, 1fr); } #ed-liste [data-l="premier"], #ed-liste [data-l="dernier"] { width: 26px; }
 }
