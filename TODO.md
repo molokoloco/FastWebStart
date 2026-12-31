@@ -19,9 +19,9 @@ Extension en français seulement pour commencer. Accord de Julien avant chaque m
 - [x] Finition : icône, mode clair, clavier, petits écrans, relecture indépendante (trois passages), 31/12
 - [x] GitHub : licence MIT, CHANGELOG, README avec captures, release 2.0.0 avec les deux fichiers, fabriqués depuis une copie neuve du dépôt, 31/12
 - [x] Version 2.1.0 : densité unique, titres en Poppins, Foxy, 31/12
-- [ ] Quand fastwebstart.julienweb.fr répond : `homepage_url` des deux manifestes, lien « Essayer » du README, champ « site web » de GitHub (vaut https://julienweb.fr/bonus/#fast-web-start depuis le 31/12)
+- [ ] Adresse fastwebstart.julienweb.fr : README fait, `homepage_url` part avec la prochaine version ; champ « site web » de GitHub changé le 01/01
 - [x] Page montrée dans un cadre (article) : les liens s'ouvrent dans un nouvel onglet, 31/12
-- [ ] Site : page de confidentialité, tutoriel en images
+- [x] Site : page, confidentialité et aide en images sur https://fastwebstart.julienweb.fr/, 31/12
 - [ ] Article dans Réalisations, mot-clé réservé d'abord au KEYWORD-MAP de Julienweb.fr
 - [ ] Boutiques Chrome et Firefox : fiche développeur, captures, visuels, questionnaires (`CHROMEWEBSTORE.md`)
 

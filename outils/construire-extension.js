@@ -26,7 +26,7 @@ const commun = {
   version: VERSION,
   description: 'Un nouvel onglet immédiat : un champ pour chercher partout, vos liens en cartes, faciles à coller et à ranger, et des widgets.',
   author: 'JulienWeb',
-  homepage_url: 'https://github.com/molokoloco/FastWebStart',
+  homepage_url: 'https://fastwebstart.julienweb.fr/',
   icons: Object.fromEntries([16, 32, 48, 128].map((n) => [n, `icones/${n}.png`])),
   chrome_url_overrides: { newtab: 'index.html' },
   options_ui: { page: 'reglages.html', open_in_tab: true },

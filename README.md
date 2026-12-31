@@ -5,7 +5,7 @@ Première version en 2011, réécrite fin 2026 en HTML, CSS et JavaScript natifs
 
 ![La page bleue : le champ de recherche au milieu, les cartes de liens autour, l'horloge en bas à droite](boutiques/captures/1-page.png "La page bleue, celle du premier lancement")
 
-**[Essayer la page en ligne](https://julienweb.fr/demo/fast-web-start-k7m2qd/ "Essayer la page en ligne : démo sur julienweb.fr, sans installation")**
+**[Essayer la page en ligne](https://fastwebstart.julienweb.fr/ "Essayer la page en ligne : fastwebstart.julienweb.fr, sans installation")**
 ou [installer l'extension](#installer-lextension "Installer l'extension : plus bas dans cette page") pour Chrome et Firefox.
 
 > **In English:** a fast new tab page. One search field for every site, your links as plain text cards, paste links in
@@ -23,7 +23,7 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 - **Ajouter cette page à mes liens.** Dans l'extension, un bouton du navigateur range la page ouverte dans une carte, avec annulation.
 - **Widgets sur les bords.** Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d "Flat Clock 3D : dépôt de l'appli Android dont vient l'horloge").
 
-![La lettre W tapée dans le champ : Wikipédia, WhatsApp, WordPress et Windy grossissent, les noms sans W pâlissent](boutiques/captures/2-chercher.png "Une lettre allume les sites")
+![La lettre W tapée dans le champ : Wikipédia, WhatsApp, WordPress et Windows grossissent, les sites sans recherche pâlissent](boutiques/captures/2-chercher.png "Une lettre allume les sites")
 
 ![Un mail collé dans la fenêtre « Ajouter des liens » : cinq liens retrouvés avec leur titre](boutiques/captures/3-coller.png "Un mail collé, cinq liens retrouvés")
 
