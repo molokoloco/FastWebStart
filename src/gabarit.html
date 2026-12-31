@@ -31,9 +31,9 @@
 <path class="f3" d="m34.500 40 3.200.4-1.700 1.600ZM34 46c1-2 3-2 4-1"/></svg></div>
 <h1>Fast Web Start</h1>
 <nav aria-label="Pages"><button type="button" data-onglet="accueil" aria-pressed="true">Accueil</button><button type="button" data-onglet="code" aria-pressed="false">Code</button></nav>
-<p id="heure"><time></time></p>
 <div id="outils"><button type="button" data-agir="ajouter">Ajouter des liens</button><button type="button" data-agir="organiser" aria-pressed="false">Organiser</button><button type="button" data-agir="widgets">Widgets</button><button type="button" data-agir="reglages">Réglages</button></div>
 <div id="styles" role="group" aria-label="Style de la page"><button type="button" data-style-choix="bleu" aria-pressed="true">Bleu 2011</button><button type="button" data-style-choix="nuit" aria-pressed="false">Nuit</button><button type="button" data-style-choix="clair" aria-pressed="false">Répertoire</button></div>
+<p id="heure"><time></time></p>
 </header>
 
 <div class="bord" id="bord-haut"></div>
@@ -76,7 +76,7 @@
 <dialog id="aide" aria-labelledby="ai-titre"><form method="dialog">
 <div class="d-tete"><h1 id="ai-titre">Raccourcis et aide</h1><button type="button" class="fermer" data-fermer title="Fermer" aria-label="Fermer"><svg><use href="#i-oter"/></svg></button></div>
 <dl id="ai-liste"></dl><h2>Chercher dans un site en deux lettres</h2><p>Tapez le raccourci, une espace, puis vos mots : <kbd>yt jazz</kbd> cherche « jazz » sur YouTube.</p><ul id="ai-alias"></ul>
-<div class="d-pied"><span></span><button type="submit" class="principal" autofocus>Fermer</button></div></form></dialog>
+<div class="d-pied"><button type="button" class="lien" data-agir="guide">Revoir la prise en main</button><span></span><button type="submit" class="principal" autofocus>Fermer</button></div></form></dialog>
 
 <input type="file" id="fichier" hidden aria-label="Fichier à importer">
 <script src="app.js"></script>

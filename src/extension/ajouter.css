@@ -1,0 +1,15 @@
+/* La petite fenêtre du bouton du navigateur. Couleurs reprises de style.css par construire-extension.js. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { width: 330px; margin: 0; padding: 16px; font: 15px/1.45 var(--police); background: var(--d-fond); color: var(--d-texte); }
+h1 { font-size: 18px; line-height: 1.3; margin: 0 0 12px; } p { margin: 0; }
+form { display: grid; gap: 12px; }
+label { display: block; font-size: 14px; color: var(--d-doux); margin-bottom: 4px; }
+input, select, button { font: inherit; color: inherit; }
+input, select { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid var(--d-bord); border-radius: 6px; background: var(--d-creux); } option, optgroup { background: var(--d-fond); color: var(--d-texte); }
+small { display: block; margin-top: 4px; font-size: 13px; color: var(--d-doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button { min-height: 38px; padding: 6px 14px; border: 1px solid var(--d-bord); border-radius: 6px; background: none; cursor: pointer; } button:hover { background: var(--d-creux); }
+.principal { border-color: transparent; background: var(--d-accent); color: var(--d-sur-accent); font-weight: 650; } .principal:hover { background: var(--d-accent); filter: brightness(1.1); } button:disabled { opacity: .45; cursor: default; }
+#deja { font-size: 14px; color: var(--d-doux); } #deja:empty { display: none; }
+#dit { overflow-wrap: anywhere; } .suite { display: flex; align-items: center; gap: 14px; margin-top: 12px; } a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }

@@ -2,13 +2,12 @@
  * widgets.js : poser, régler, importer, exporter et créer des widgets sur les quatre bords de la page.
  * Chaque widget tourne dans bac.html, un cadre isolé. fws-widgets = { poses: [{ k, id, bord, place, l, h, o }], miens: [widget] }.
  */
-/* global FWS */
+/* global FWS, Commun */
 window.FWSWidgets = (() => {
   'use strict';
   const { $, $$, esc, memoire, avis, html, sobre } = FWS;
   const LIVRES = ['flat-clock-3d'];
   const BORDS = { haut: 'En haut', droite: 'À droite', bas: 'En bas', gauche: 'À gauche' }, PLACES = { debut: 'Au début', milieu: 'Au milieu', fin: 'À la fin' };
-  const DEPART = { poses: [{ k: 'w0', id: 'flat-clock-3d', bord: 'droite', place: 'debut', o: {} }], miens: [] };
   const livres = new Map(), vivants = new Map();
 
   // ---------------------------------------------------------------- lire et valider
@@ -23,7 +22,7 @@ window.FWSWidgets = (() => {
     return { fwsWidget: 1, id: x.id, nom: s(x.nom || x.id, 60), version: s(x.version || '1.0.0', 20), auteur: s(x.auteur, 80), source: /^https?:\/\//.test(x.source) ? s(x.source, 300) : '', licence: s(x.licence, 800), description: s(x.description, 300), taille: { l: nombre(t.l, 220, min, max), h: nombre(t.h, 220, 40, 900), min, max, ratio: t.ratio !== false }, options, html: x.html };
   }
   function lireEtat(v) {
-    if (!v || !Array.isArray(v.poses)) return JSON.parse(JSON.stringify(DEPART));
+    if (!v || !Array.isArray(v.poses)) return JSON.parse(JSON.stringify(Commun.WIDGETS));
     const miens = (v.miens || []).flatMap((x) => { try { return [valider(x)]; } catch { return []; } });
     return { miens, poses: v.poses.filter((p) => p && BORDS[p.bord] && typeof p.id === 'string').map((p) => ({ k: String(p.k), id: p.id, bord: p.bord, place: PLACES[p.place] ? p.place : 'debut', l: p.l, h: p.h, o: p.o && typeof p.o === 'object' ? p.o : {} })) };
   }

@@ -10,7 +10,9 @@ Extension en français seulement pour commencer. Accord de Julien avant chaque m
 - [x] Démo : contenu centré, en ligne sur https://julienweb.fr/demo/fast-web-start-k7m2qd/
 - [x] Essai par Julien dans son Chrome (dossier `extension/chrome`, chargé non empaqueté) : « ça marche », 31/12
 - [x] Page des réglages : panneau à droite de la page, choisi par Julien le 31/12, cinq parties, « Mes styles » avec export et import. Dans l'extension ; pas encore dans la démo en ligne
-- [ ] Prise en main : guide en quatre étapes au premier lancement, bouton du navigateur « Ajouter cette page à mes liens » (autorisation `activeTab`)
+- [x] Prise en main : guide en quatre étapes au premier lancement, bouton du navigateur « Ajouter cette page à mes liens » (autorisation `activeTab`), 31/12
+- [x] Demandes de Julien du 31/12 : Foxy lent et insaisissable, fond Marine et horloge « Julien » en bas à droite au départ, heure et date à droite de la barre, police des liens au choix (les cinq de Flat Clock 3D). Pas encore dans la démo en ligne
+- [x] La lettre qui allume les sites, comme en 2011 : `t` agrandit tous les noms en T, `tw` resserre (`outils/tester-clavier.js`), 31/12. Pas encore dans la démo en ligne
 - [ ] Finition : icône, mode clair, clavier, petits écrans (« OpenStreetMap » coupé à 1 120 px en style Nuit), relecture indépendante
 - [ ] GitHub : licence MIT, CHANGELOG, README avec captures, release avec les deux fichiers, champ « site web » (vaut https://julienweb.fr/bonus/#fast-web-start depuis le 31/12, à remplacer par l'adresse définitive)
 - [ ] Site : page de confidentialité, tutoriel en images

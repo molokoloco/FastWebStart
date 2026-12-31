@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /*
  * Contrôle de la page des réglages dans un Chrome invisible au profil neuf.
- * node outils/tester-reglages.js <dossier de travail> : le profil et les captures y sont écrits.
+ * node outils/tester-reglages.js <dossier de travail> [1 ou 2] : le profil et les captures y sont écrits.
+ * 1 = réglages en direct ; 2 = prise en main, Foxy, largeurs d'écran. Sans numéro, tout. Les deux parties peuvent tourner en même temps.
  */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', SITE = path.join(__dirname, '..', 'site');
 const travail = process.argv[2]; if (!travail) { console.error('Dossier de travail attendu.'); process.exit(2); }
+const PARTIE = process.argv[3] || '';
 const w = (ms) => new Promise((r) => setTimeout(r, ms)), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const f = path.join(SITE, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); r.end(d); }); });
 let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; console.log(ok ? 'ok   ' : 'ÉCHEC', nom, detail); };
@@ -29,24 +31,58 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const aller = async (u, attendu = pret) => { await dire('Page.navigate', { url: base + u }, sessionId); await w(200); return jusqua(attendu); };
     const dans = (sel, prop) => `getComputedStyle(document.querySelector('#vue').contentDocument.querySelector('${sel}')).${prop}`;
 
-    await taille(1863, 960);
-    voir('page des réglages et aperçu affichés', await aller('reglages.html')); await w(2500); await photo('reg.png');
     const clic = (sel) => ev(`document.querySelector('${sel}').click()`);
+    await taille(1863, 960);
+    if (PARTIE !== '2') {
+    voir('page des réglages et aperçu affichés', await aller('reglages.html')); await w(2500);
+    voir('au départ : fond sombre', await ev(`${dans('html', 'backgroundColor')} === 'rgb(20, 33, 61)' && document.querySelector('[name=fond]:checked').value === '#14213d'`));
+    voir('au départ : horloge « Julien » en bas à droite', await ev("(() => { const v = document.querySelector('#vue'), x = v.contentDocument.querySelector('#bord-droite .widget'); const r = x.getBoundingClientRect(); return x.dataset.place === 'fin' && r.right > v.clientWidth - 40 && r.bottom <= v.clientHeight && r.bottom > v.clientHeight - 90; })()"), await ev("JSON.stringify(document.querySelector('#vue').contentDocument.querySelector('.widget').getBoundingClientRect())"));
+    voir("au départ : l'heure à droite de la barre", await ev("(() => { const d = document.querySelector('#vue').contentDocument, r = d.querySelector('#heure').getBoundingClientRect(); return [...d.querySelectorAll('#barre button')].every((b) => b.getBoundingClientRect().right <= r.left || b.getBoundingClientRect().bottom <= r.top); })()"));
+    const LIEN = "document.querySelector('#vue').contentDocument.querySelector('.carte li a')", aucune = await ev("document.querySelector('#vue').contentWindow.performance.getEntriesByType('resource').filter((x) => x.name.includes('/liens-')).length"); voir('aucune police de liens lue au départ', aucune === 0, String(aucune));
+    for (const [cle, nom] of [['orbitron', 'FWS Orb'], ['montserrat', 'FWS Mon'], ['bebas', 'FWS Beb'], ['playfair', 'FWS Pla'], ['squada', 'FWS Squ']]) {
+      await ev(`document.querySelector('[name="police"][value="${cle}"]').click()`); const vue = "document.querySelector('#vue').contentDocument";
+      voir(`police ${cle} : lue et posée sur les liens seulement`, await jusqua(`[...${vue}.fonts].some((f) => f.family.includes('${nom}') && f.status === 'loaded') && getComputedStyle(${LIEN}).fontFamily.includes('${nom}') && !getComputedStyle(${vue}.querySelector('.tete h2')).fontFamily.includes('${nom}')`, 3000)); await photo(`police-${cle}.png`);
+    }
+    await ev(`document.querySelector('[name="police"][value="systeme"]').click()`); voir('police du système remise', await jusqua(`!getComputedStyle(${LIEN}).fontFamily.includes('FWS')`, 2000)); await photo('reg.png');
     await clic('[name="style"][value="nuit"]'); voir('style changé en direct', await jusqua("document.querySelector('#vue').contentDocument.documentElement.dataset.style === 'nuit'", 2000));
     await clic('[name="fond"][value="#f1e7d6"]'); voir('fond changé, texte foncé', await jusqua(`${dans('html', 'backgroundColor')} === 'rgb(241, 231, 214)' && ${dans('body', 'color')} === 'rgb(26, 29, 34)'`, 2000)); await photo('reg-sable.png');
     const avant = await ev(`parseFloat(${dans('body', 'fontSize')})`); await clic('[name="taille"][value="grande"]'); await w(200); voir('texte agrandi', await ev(`parseFloat(${dans('body', 'fontSize')})`) > avant * 1.1);
     await ev("document.querySelector('#nom-style').value = 'Plage'; document.querySelector('#garder').requestSubmit()"); voir('style gardé', await ev("document.querySelectorAll('#miens .vignette').length === 1"));
-    await clic('[name="style"][value="bleu"]'); voir('fond remis en changeant de style', await ev("JSON.parse(localStorage.getItem('fws-reglages')).fond === ''"));
+    await clic('[name="style"][value="bleu"]'); voir('fond sombre remis en revenant au style de départ', await ev("JSON.parse(localStorage.getItem('fws-reglages')).fond === '#14213d'"));
     await clic('[data-style-mien="0"]'); voir('style gardé appliqué', await ev("(() => { const r = JSON.parse(localStorage.getItem('fws-reglages')); return r.style === 'nuit' && r.fond === '#f1e7d6' && r.taille === 'grande'; })()"));
     await clic('[data-style-oter="0"]'); await clic('#avis button'); voir('suppression annulée', await ev("document.querySelectorAll('#miens .vignette').length === 1"));
     await clic('[data-carte="ia"]'); voir('carte cachée en direct', await jusqua("document.querySelector('#vue').contentDocument.querySelector('[data-id=ia]').offsetWidth === 0", 2000)); await clic('[data-carte="ia"]');
     await clic('[data-reg="heure"]'); voir('heure cachée', await jusqua(`${dans('#heure', 'display')} === 'none'`, 2000));
-    await clic('[data-agir="reglages-origine"]'); voir("réglages d'origine", await jusqua("document.querySelector('#vue').contentDocument.documentElement.dataset.style === 'bleu' && !document.querySelector('#vue').contentDocument.documentElement.dataset.fond", 2000));
+    await clic('[data-agir="reglages-origine"]'); voir("réglages d'origine", await jusqua("document.querySelector('#vue').contentDocument.documentElement.dataset.style === 'bleu' && document.querySelector('#vue').contentDocument.documentElement.dataset.fond === 'fonce'", 2000));
     voir('widget nommé', await ev("/Flat Clock/.test(document.querySelector('#poses').textContent)"));
     await clic('[name="style"][value="clair"]'); await clic('#sommaire a[href="#liens"]'); await photo('reg-liens.png');
     voir('une partie à la fois', await ev("[...document.querySelectorAll('section')].filter((x) => x.offsetHeight).length === 1"));
     await clic('[data-demande="modifier=ia"]'); voir("« Modifier » s'ouvre dans la page", await jusqua("document.querySelector('#vue').contentDocument.querySelector('#editeur').open")); await photo('reg-modifier.png');
     await ev("document.querySelector('#vue').contentDocument.querySelector('#editeur').close(); document.querySelector('#vue').contentDocument.querySelector('.carte li a').click()"); await w(500); voir("un lien de l'aperçu n'ouvre rien", await ev("document.querySelector('#vue').contentWindow.location.pathname.endsWith('index.html')"));
+
+    }
+    if (PARTIE !== '1') {
+    if (PARTIE) await aller('index.html', "document.querySelector('.carte li a')");
+    // Prise en main, aux tailles d'écran courantes
+    const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matches(':popover-open')) return null; const r = g.getBoundingClientRect(), c = document.querySelector('.g-cible').getBoundingClientRect(); return { n: g.querySelector('small').textContent, titre: g.querySelector('h2').textContent, sens: g.dataset.sens, dedans: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, cache: !(r.right <= c.left || r.left >= c.right || r.bottom <= c.top || r.top >= c.bottom), foyer: document.activeElement.id || document.activeElement.dataset.g }; })()";
+    for (const [l, h] of [[320, 568], [390, 844], [768, 1024], [1280, 720], [1920, 1080]]) {
+      await taille(l, h); await ev("localStorage.setItem('fws-guide', '[1,0]')"); await aller('index.html', "document.querySelector('#guide')?.matches(':popover-open')"); const faux = [];
+      for (let i = 1; i <= 4; i++) { await w(150); const b = await ev(BULLE); if (b?.n !== `${i} sur 4` || !b.dedans || b.cache) faux.push(JSON.stringify(b)); if (l === 390 || l === 320) await photo(`guide-${l}-${i}.png`); await clic('[data-g="apres"]'); }
+      voir(`guide à ${l} px : dans l'écran, sans cacher ce qu'il montre`, !faux.length, faux.join(' | '));
+    }
+    await ev("localStorage.setItem('fws-guide', '[2,0]')"); await aller('index.html', "document.querySelector('#guide small')?.textContent === '2 sur 4'"); voir('guide repris à son étape', (await ev(BULLE))?.n === '2 sur 4');
+    await ev("localStorage.setItem('fws-guide', '[2,3]')"); await aller('index.html', "document.querySelector('[data-agir=reglages]')"); await w(400); voir('guide ignoré trois fois : il ne revient plus', await ev("!document.querySelector('#guide')")); await taille(1863, 960);
+
+    // Foxy : lent, à une demi-page de la souris, insaisissable
+    await ev("localStorage.setItem('fws-guide', '0'); localStorage.removeItem('fws-reglages')"); await taille(1600, 900); await aller('index.html', "document.querySelector('#foxy')?.offsetWidth && document.querySelector('#heure b')");
+    const souris = (x, y) => dire('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, pointerType: 'mouse' }, sessionId), ou = () => ev("(() => { const r = document.querySelector('#foxy').getBoundingClientRect(); return Math.round(r.left + r.width / 2); })()");
+    // Loin de l'horloge en bas à droite : son cadre isolé garde les mouvements de souris pour lui
+    // Durée prise à l'horloge de la page, du mouvement de souris à l'arrivée : la charge de la machine n'y compte pas
+    await ev("addEventListener('pointermove', () => { window.t0 = performance.now(); }, { once: true }); document.querySelector('#foxy').addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') window.t1 ||= performance.now(); }); true");
+    const f0 = await ou(); await souris(1420, 400); await jusqua('window.t1', 6000); const f2 = await ou(), duree = Math.round(await ev('window.t1 - window.t0'));
+    voir('Foxy lent : deux secondes pour se poser à une demi-page', duree > 1800 && duree < 2600 && Math.abs(f2 - 620) < 5, `départ ${f0}, arrivé ${f2} en ${duree} ms`);
+    const ecarts = []; for (let i = 0; i < 10; i++) { const c = await ou(); await souris(c + (i % 2 ? 60 : -60), 110); await w(700); ecarts.push(Math.abs(await ou() - (c + (i % 2 ? 60 : -60)))); }
+    voir('Foxy insaisissable : dix approches', Math.min(...ecarts) >= 150, ecarts.join(' ')); await taille(1863, 960);
 
     voir('« Réglages » depuis la page', (await aller('index.html', "document.querySelector('[data-agir=reglages]')")) && (await clic('[data-agir="reglages"]'), await jusqua("location.pathname.endsWith('reglages.html')")));
     for (const x of [390, 1024, 1280, 1920, 2560]) {
@@ -55,6 +91,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
       voir(`${x} px sans débordement`, !trop.length, trop.join(' | ')); if (x < 1300) { await clic('#sommaire a[href="#apparence"]'); await photo(`reg-${x}.png`); }
     }
     await taille(390, 844); await aller('reglages.html#liens'); await clic('[data-demande="modifier=ia"]'); voir('petit écran : « Modifier » ouvre la carte sur la page', await jusqua("location.pathname.endsWith('index.html') && document.querySelector('#editeur').open && document.querySelector('#ed-nom').value === 'IA'"));
+    }
     voir('journal vide', !journal.length, [...new Set(journal)].slice(0, 4).join(' | '));
   } finally { p.kill(); srv.close(); }
 })().then(() => { console.log(echecs ? `${echecs} échec(s)` : 'tout est bon'); process.exit(echecs ? 1 : 0); }, (e) => { console.error(e); process.exit(1); });

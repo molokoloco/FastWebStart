@@ -3,6 +3,7 @@ window.FWSPoser = (r, h = document.documentElement) => {
   const d = h.dataset;
   if (r.style) d.style = r.style;
   if (r.onglet) d.onglet = r.onglet;
+  if (r.police && r.police !== 'systeme') d.police = r.police; else delete d.police;
   if (r.theme && r.theme !== 'auto') d.theme = r.theme; else delete d.theme;
   for (const k of ['taille', 'air', 'largeur']) if (r[k] && !r[k].startsWith('normal')) d[k] = r[k]; else delete d[k];
   for (const k of ['foxy', 'heure']) if (r[k] === false) d[k] = 'non'; else delete d[k];
@@ -14,9 +15,10 @@ window.FWSPoser = (r, h = document.documentElement) => {
 };
 (() => {
   const h = document.documentElement;
+  window.FWSPoser({ fond: '/*FOND*/' });
   try {
     const r = JSON.parse(localStorage.getItem('fws-reglages')) || {};
-    window.FWSPoser(r);
+    window.FWSPoser({ fond: '/*FOND*/', ...r });
     const b = JSON.parse(localStorage.getItem('fws-bords')); // place des widgets, réservée pour que rien ne bouge
     if (b) for (const k of ['gauche', 'droite']) h.style.setProperty('--b-' + k, (Number(b[k]) || 0) + 'px');
     if (localStorage.getItem('fws-cartes') || r.cachees?.length) h.dataset.attente = '1'; // cartes personnelles : app.js les pose avant de montrer

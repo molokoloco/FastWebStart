@@ -3,19 +3,20 @@
  * Charge extension/firefox dans un Firefox sans fenêtre au profil neuf et vérifie ses fonctions propres.
  * node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe> [dossier de l'extension]
  */
-const { spawn } = require('child_process'), fs = require('fs'), net = require('net'), path = require('path');
+const { spawn } = require('child_process'), fs = require('fs'), http = require('http'), net = require('net'), path = require('path');
 const [travail, FIREFOX, DOSSIER] = process.argv.slice(2); if (!travail || !FIREFOX) { console.error('Attendu : <dossier de travail> <firefox.exe>'); process.exit(2); }
-const PORT = 2929, ext = path.resolve(DOSSIER || path.join(__dirname, '..', 'extension', 'firefox')), profil = fs.mkdtempSync(path.join(travail, 'profil-ff-'));
+const PORT = 2900 + (process.pid % 900), ext = path.resolve(DOSSIER || path.join(__dirname, '..', 'extension', 'firefox')), profil = fs.mkdtempSync(path.join(travail, 'profil-ff-'));
 const PREFS = { 'marionette.port': PORT, 'browser.shell.checkDefaultBrowser': false, 'datareporting.policy.dataSubmissionEnabled': false, 'browser.aboutwelcome.enabled': false, 'browser.startup.homepage_override.mstone': 'ignore', 'app.update.enabled': false, 'toolkit.telemetry.reportingpolicy.firstRun': false };
 fs.writeFileSync(path.join(profil, 'user.js'), Object.entries(PREFS).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; console.log(ok ? 'ok   ' : 'ÉCHEC', nom, detail); };
 
 (async () => {
+  const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end('<title>(3) Le jardin d’essai</title><h1>Le jardin</h1>'); }); await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const jardin = `http://127.0.0.1:${srv.address().port}/tomates`;
   const p = spawn(FIREFOX, ['-headless', '-marionette', '-no-remote', '-profile', path.resolve(profil), '-width', '1400', '-height', '900', 'about:blank'], { stdio: 'ignore', env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' } });
   let mort = null; p.on('error', (e) => { mort = e; }); let s;
   try {
-    for (let i = 0; i < 80 && !s; i++) { if (mort) throw mort; await w(250); s = await new Promise((r) => { const c = net.connect(PORT, '127.0.0.1', () => r(c)); c.on('error', () => r(null)); }); }
+    for (let i = 0; i < 160 && !s; i++) { if (mort) throw mort; await w(250); s = await new Promise((r) => { const c = net.connect(PORT, '127.0.0.1', () => r(c)); c.on('error', () => r(null)); }); }
     if (!s) throw new Error('Firefox ne répond pas');
     // Marionette : « longueur:[type, id, commande, paramètres] »
     let tampon = Buffer.alloc(0), n = 0; const att = new Map();
@@ -38,6 +39,37 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     voir('cadre sans accès à la page', await page("try { return document.querySelector('.widget iframe').contentWindow.document === null; } catch { return true; }"));
     console.log('      premier affichage :', await page("return Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime);"), 'ms');
     fs.writeFileSync(path.join(travail, 'ext-firefox.png'), Buffer.from(await dire('WebDriver:TakeScreenshot', { full: false }), 'base64'));
+
+    // Prise en main au premier lancement
+    const guide = "const g = document.querySelector('#guide'); return g?.matches(':popover-open') ? g.querySelector('small').textContent : '';";
+    let g1 = ''; for (let i = 0; i < 20 && !g1; i++) { g1 = await page(guide); if (!g1) await w(250); } voir('guide au premier lancement', g1 === '1 sur 4', g1);
+    await page("for (let i = 0; i < 4; i++) document.querySelector('[data-g=apres]').click();"); await w(300); voir('guide terminé', await page(guide) === '' && await page("return localStorage.getItem('fws-guide');") === '0');
+
+    // Bouton de la barre d'outils : la fenêtre s'ouvre sur une vraie page, Entrée ajoute le lien
+    const accueil = await dire('WebDriver:GetWindowHandle'); await onglet(); await dire('Marionette:SetContext', { value: 'content' }); await dire('WebDriver:Navigate', { url: jardin });
+    const visible = await nav("return !!document.querySelector('#nav-bar [id^=\"fast-web-start_julienweb_fr\"]');"); voir('bouton : présent dans la barre d\'outils', visible);
+    // Un vrai clic de souris : la commande interne de Firefox (triggerAction) ouvre la fenêtre sans lui donner le clavier
+    const rb = await nav("const r = document.querySelector('#nav-bar .unified-extensions-item[id^=\"fast-web-start_julienweb_fr\"], #nav-bar [id^=\"fast-web-start_julienweb_fr\"]').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };");
+    await dire('Marionette:SetContext', { value: 'chrome' }); await dire('WebDriver:PerformActions', { actions: [{ type: 'pointer', id: 'souris', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x: rb.x, y: rb.y, duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] });
+    // Attente bornée : le formulaire doit être rempli, son bouton prêt, avant la touche Entrée
+    const FENETRE = "const b = [...document.querySelectorAll('browser')].find((x) => x.currentURI?.spec.endsWith('/ajouter.html')); if (!b) return '';";
+    let rempli = ''; for (let i = 0; i < 40 && !rempli; i++) { await w(250); rempli = await nav(FENETRE + " return b.closest('panel')?.state === 'open' && !b.webProgress?.isLoadingDocument ? 'oui' : '';"); } await w(1200);
+    const VUE = "const i = await b.browsingContext.currentWindowGlobal.drawSnapshot(null, 1, 'white'); const c = document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/png').split(',')[1];";
+    const vue = await nav(FENETRE + VUE);
+    voir('bouton : la fenêtre s\'ouvre', vue.length > 1000); if (vue) fs.writeFileSync(path.join(travail, 'ajout-firefox.png'), Buffer.from(vue, 'base64'));
+    // Ce que voit la fenêtre, lu de l'intérieur : le curseur doit être dans le titre sans aide, une seule touche Entrée suffit
+    const DEDANS = FENETRE + " return await new Promise((ok) => { const m = b.messageManager; m.addMessageListener('fws', function f(e) { m.removeMessageListener('fws', f); ok({ ...e.data, cadre: document.activeElement === b, tient: (document.activeElement?.localName || '') + '#' + (document.activeElement?.id || '') }); }); m.loadFrameScript('data:,' + encodeURIComponent(`const d = content.document; sendAsyncMessage('fws', { foyer: d.activeElement.id, clavier: d.hasFocus(), dit: d.querySelector('#dit').textContent })`), false); setTimeout(() => ok({}), 1500); });";
+    let etat = {}; for (let i = 0; i < 12 && !(etat.foyer && etat.clavier); i++) { await w(250); etat = await nav(DEDANS) || {}; } voir('bouton : curseur dans le titre', etat.foyer === 'titre' && etat.clavier, JSON.stringify(etat));
+    // Sans écran, Firefox garde le clavier pour lui (cadre : false), même quand ajouter.js ne demande aucun curseur : on le donne à la fenêtre.
+    // La frappe juste après un vrai clic, dans un Firefox visible, se vérifie donc à la main.
+    await nav(FENETRE + ' b.focus(); return true;'); await w(200); etat = await nav(DEDANS) || {}; voir('bouton : le clavier donné, le curseur reste dans le titre', etat.foyer === 'titre' && etat.cadre, JSON.stringify(etat));
+    await dire('Marionette:SetContext', { value: 'chrome' }); await dire('WebDriver:PerformActions', { actions: [{ type: 'key', id: 'clavier', actions: [{ type: 'keyDown', value: '\uE007' }, { type: 'keyUp', value: '\uE007' }] }] });
+    for (let i = 0; i < 12 && !etat.dit; i++) { await w(250); etat = await nav(DEDANS) || {}; } voir('bouton : ajout annoncé', etat.foyer === 'annuler' && Boolean(etat.dit), JSON.stringify(etat));
+    const apres = await nav(FENETRE + VUE);
+    if (apres) fs.writeFileSync(path.join(travail, 'ajout-firefox-2.png'), Buffer.from(apres, 'base64'));
+    await dire('Marionette:SetContext', { value: 'content' }); await dire('WebDriver:SwitchToWindow', { handle: accueil, focus: true });
+    let lien = ''; for (let i = 0; i < 20 && !lien; i++) { await w(250); lien = await page("const a = [...document.querySelectorAll('.carte li a')].find((x) => x.href.endsWith('/tomates')); return a ? a.textContent + ' / ' + a.closest('.carte').querySelector('h2').textContent : '';"); } voir('bouton : lien ajouté, page ouverte à jour', lien === 'Le jardin d’essai / Mes liens', lien);
+    await page("localStorage.removeItem('fws-cartes'); localStorage.removeItem('fws-ajout');");
 
     // Wikipédia éteinte au départ ; l'allumer demande l'accord de Firefox, que l'on refuse ici
     await page("setTimeout(() => location.assign('reglages.html#recherche'), 50);"); await w(2500);

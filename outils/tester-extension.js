@@ -3,14 +3,17 @@
  * Charge extension/chrome dans un Chrome invisible au profil neuf et vérifie ses fonctions propres.
  * node outils/tester-extension.js <dossier de travail> [dossier de l'extension] : le profil et les captures y sont écrits.
  */
-const { spawn } = require('child_process'), fs = require('fs'), path = require('path');
+const { spawn } = require('child_process'), fs = require('fs'), http = require('http'), path = require('path');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const travail = process.argv[2]; if (!travail) { console.error('Dossier de travail attendu.'); process.exit(2); }
 const ext = path.resolve(process.argv[3] || path.join(__dirname, '..', 'extension', 'chrome')), profil = fs.mkdtempSync(path.join(travail, 'profil-ext-'));
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; console.log(ok ? 'ok   ' : 'ÉCHEC', nom, detail); };
 
+const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matches(':popover-open')) return null; const r = g.getBoundingClientRect(), c = document.querySelector('.g-cible').getBoundingClientRect(); return { n: g.querySelector('small').textContent, titre: g.querySelector('h2').textContent, sens: g.dataset.sens, dedans: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, cache: !(r.right <= c.left || r.left >= c.right || r.bottom <= c.top || r.top >= c.bottom), foyer: document.activeElement.id || document.activeElement.dataset.g }; })()";
+
 (async () => {
+  const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end('<title>(3) Le jardin d’essai</title><h1>Le jardin</h1>'); }); await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const jardin = `http://127.0.0.1:${srv.address().port}/tomates`;
   // Chrome n'accepte de charger une extension que par le tube de débogage, pas par un port
   const p = spawn(CHROME, ['--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', `--user-data-dir=${profil}`, '--window-size=1400,900', '--no-first-run', '--force-device-scale-factor=1', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   let n = 0, reste = ''; const att = new Map(), journal = [];
@@ -44,6 +47,43 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const temps = await o.ev("Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime)"); console.log('      premier affichage :', temps, 'ms');
     await o.image('ext-chrome.png');
 
+    // Prise en main : s'ouvre au premier lancement, laisse le curseur au champ, s'efface pendant la frappe
+    let b = await o.ev(BULLE); voir('guide au premier lancement, curseur laissé au champ', b?.n === '1 sur 4' && b.foyer === 'q', JSON.stringify(b));
+    await o.ev("q.value = 'jardin'; q.dispatchEvent(new Event('input', { bubbles: true }))"); await w(200); voir('guide effacé pendant la frappe', await o.ev("getComputedStyle(document.querySelector('#guide')).visibility") === 'hidden');
+    await o.ev("q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true }))"); await w(200);
+    for (let i = 1; i <= 4; i++) { b = await o.ev(BULLE); voir(`guide, étape ${i}`, b?.n === `${i} sur 4` && b.sens && b.dedans && !b.cache, JSON.stringify(b)); await w(250); await o.image(`guide-${i}.png`); await o.ev("document.querySelector('[data-g=apres]').click()"); await w(150); }
+    voir('guide terminé, étape gardée à 0', await o.ev(BULLE) === null && await o.ev("localStorage.getItem('fws-guide')") === '0');
+    const o3 = await onglet(); voir('guide absent des onglets suivants', await o3.ev("!document.querySelector('#guide')")); await dire('Target.closeTarget', { targetId: o3.targetId });
+    await o.ev("document.querySelector('[data-agir=aide]').click(); document.querySelector('[data-agir=guide]').click()"); await w(300); b = await o.ev(BULLE); voir('guide revu depuis l’aide', b?.n === '1 sur 4', JSON.stringify(b));
+    await dire('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, o.s); await w(200); voir('guide fermé par Échap', await o.ev(BULLE) === null);
+
+    // Bouton du navigateur, par un vrai clic sur l'icône : l'autorisation activeTab en dépend
+    const j = await onglet(jardin), cible = async () => (await dire('Target.getTargets', { filter: [{ type: 'tab' }] })).targetInfos;
+    const ouvrir = async (t) => {
+      await dire('Target.activateTarget', { targetId: t.targetId }); const url = (await dire('Target.getTargetInfo', { targetId: t.targetId })).targetInfo.url;
+      await dire('Extensions.triggerAction', { id, targetId: (await cible()).find((x) => x.url === url).targetId }); await w(900);
+      let f; for (let i = 0; i < 40 && !f; i++) { f = (await dire('Target.getTargets')).targetInfos.find((x) => x.url.endsWith('/ajouter.html')); if (!f) await w(200); } if (!f) return null;
+      const { sessionId: s } = await dire('Target.attachToTarget', { targetId: f.targetId, flatten: true }); await dire('Runtime.enable', {}, s);
+      for (let i = 0; i < 40; i++) { const r = await dire('Runtime.evaluate', { expression: "document.querySelector('#ajout')?.hidden === false || document.querySelector('#fait')?.hidden === false", returnByValue: true }, s); if (r.result?.value) break; await w(200); } // la fenêtre est remplie
+      return { targetId: f.targetId, ev: async (expression) => { const r = await dire('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }, s); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; }, image: async (nom) => fs.writeFileSync(path.join(travail, nom), Buffer.from((await dire('Page.captureScreenshot', { format: 'png' }, s)).data, 'base64')) };
+    };
+    const lue = "({ titre: titre.value, site: site.textContent, carte: carte.value, nom: nom.value, visible: !ajout.hidden, deja: deja.textContent, bloque: document.querySelector('.principal').disabled, dit: dit.textContent, foyer: document.activeElement.id })";
+    let a = await ouvrir(j); voir('bouton : la fenêtre s’ouvre', Boolean(a));
+    if (a) {
+      let v = await a.ev(lue); voir('bouton : titre et site lus', v.titre === 'Le jardin d’essai' && v.site === '127.0.0.1' && v.visible && v.foyer === 'titre', JSON.stringify(v)); await a.image('ajout-1.png');
+      await a.ev("carte.value = 'ia'; carte.dispatchEvent(new Event('change')); ajout.requestSubmit()"); await w(300); v = await a.ev(lue); voir('bouton : lien ajouté', v.dit === 'Le jardin d’essai est maintenant dans IA.', v.dit); await a.image('ajout-2.png');
+      const present = `[...document.querySelectorAll('[data-id=ia] li a')].at(-1).href === ${JSON.stringify(jardin)}`; voir('bouton : la page ouverte montre le lien', await o.ev(present));
+      voir('bouton : copie de sauvegarde écrite', (await o.ev("chrome.storage.local.get('copie').then((x) => x.copie['fws-cartes'] || '')")).includes('/tomates'));
+      await a.ev('annuler.click()'); await w(300); voir('bouton : ajout annulé', !(await o.ev(present)) && await o.ev("localStorage.getItem('fws-cartes')") === null);
+      await dire('Target.closeTarget', { targetId: a.targetId }); await w(300);
+      a = await ouvrir(j); v = await a.ev(lue); voir('bouton : dernière carte retenue', v.carte === 'ia', v.carte);
+      await a.ev("carte.value = ''; carte.dispatchEvent(new Event('change')); nom.value = 'Jardin'; ajout.requestSubmit()"); await w(300); voir('bouton : nouvelle carte', await o.ev("[...document.querySelectorAll('.carte h2')].some((x) => x.textContent === 'Jardin')")); await dire('Target.closeTarget', { targetId: a.targetId }); await w(300);
+      a = await ouvrir(j); v = await a.ev(lue); voir('bouton : doublon refusé', v.bloque && v.deja === 'Cette page est déjà dans Jardin.', v.deja); await a.image('ajout-3.png'); await dire('Target.closeTarget', { targetId: a.targetId }); await w(300);
+      const c = await onglet('chrome://version'); a = await ouvrir(c); v = await a.ev(lue); voir('bouton : page du navigateur refusée', !v.visible && v.dit.startsWith('Cette page appartient au navigateur'), v.dit); await dire('Target.closeTarget', { targetId: a.targetId }); await dire('Target.closeTarget', { targetId: c.targetId });
+      await o.ev("localStorage.removeItem('fws-cartes'); localStorage.removeItem('fws-ajout')");
+    }
+    await dire('Target.closeTarget', { targetId: j.targetId }); await dire('Target.activateTarget', { targetId: o.targetId }); await o.ev('location.reload()'); await w(1500);
+
     // Sauvegarde : un style choisi, puis localStorage effacé comme par un nettoyage du navigateur
     await o.ev("document.querySelector('[data-style-choix=nuit]').click()"); await w(400);
     voir('copie de sauvegarde écrite', await o.ev("chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).style)") === 'nuit');
@@ -72,6 +112,6 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     await o.ev("q.value = 'été à Perpignan'; q.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#ok').click()"); await w(2500);
     const { targetInfos } = await dire('Target.getTargets'), but = targetInfos.find((t) => t.targetId === o.targetId)?.url || '';
     voir('recherche partie chez le moteur du navigateur', /^https:\/\/www\.google\./.test(but) && decodeURIComponent(but.replaceAll('+', ' ')).includes('Perpignan'), but.slice(0, 90));
-  } finally { p.kill(); }
+  } finally { p.kill(); srv.close(); }
   console.log(echecs ? `${echecs} échec(s)` : 'tout est bon'); process.exitCode = echecs ? 1 : 0;
 })().catch((e) => { console.error(e.message); process.exit(1); });

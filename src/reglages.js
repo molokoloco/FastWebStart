@@ -37,7 +37,7 @@
   const NOMS = { bleu: 'Bleu 2011', nuit: 'Nuit', clair: 'Répertoire' }, FONDS = [['#14213d', 'Marine'], ['#17392f', 'Forêt'], ['#3b1f3f', 'Prune'], ['#5a2a22', 'Brique'], ['#2f3a45', 'Ardoise'], ['#f1e7d6', 'Sable'], ['#e1ebf2', 'Brume']];
   const rang = '<span class="rang"><i></i><i></i><i></i><i></i></span>', mini = (s) => `<span class="mini" data-style="${s}" aria-hidden="true">${s === 'bleu' ? rang : ''}<span class="champ"></span>${rang}</span>`;
   $('#styles').innerHTML = Object.entries(NOMS).map(([k, n]) => `<label><input type="radio" name="style" value="${k}">${mini(k)}<b>${n}</b></label>`).join('');
-  $('#fonds').innerHTML = `<label title="Couleur d'origine du style"><input type="radio" name="fond" value="" aria-label="Couleur d'origine du style"><i class="origine"></i></label>` + FONDS.map(([c, n]) => `<label title="${n}"><input type="radio" name="fond" value="${c}" aria-label="${n}"><i style="--c:${c}"></i></label>`).join('') + '<label class="libre"><input type="color" id="fond-libre"> Autre couleur</label>';
+  $('#fonds').innerHTML = `<label title="Couleurs du style"><input type="radio" name="fond" value="" aria-label="Couleurs du style"><i class="origine"></i></label>` + FONDS.map(([c, n]) => `<label title="${n}"><input type="radio" name="fond" value="${c}" aria-label="${n}"><i style="--c:${c}"></i></label>`).join('') + '<label class="libre"><input type="color" id="fond-libre"> Autre couleur</label>';
   for (const s of $$('.segments')) s.innerHTML = s.dataset.options.split('|').map((o) => { const [v, n] = o.split(':'); return `<label><input type="radio" name="${s.dataset.choix}" value="${v}"><span>${esc(n)}</span></label>`; }).join('');
   $('#moteur').innerHTML = [...(EXT ? [NAV] : []), 'Google', 'Mode IA Google', ...Commun.MOTEURS].map((n) => `<option>${esc(n)}</option>`).join('');
   $('#p-curseur').hidden = !EXT;
@@ -48,8 +48,8 @@
     for (const x of $$('input[type="radio"][name]')) x.checked = x.value === reg[x.name];
     for (const x of $$('[data-reg]')) if (x.type === 'checkbox') x.checked = reg[x.dataset.reg]; else x.value = reg[x.dataset.reg];
     if ($('#moteur').selectedIndex < 0) $('#moteur').value = ORIGINE.moteur;
-    for (const m of $$('#styles .mini')) window.FWSPoser({ style: m.dataset.style, theme: reg.theme }, m);
-    const vraie = getComputedStyle($(`#styles .mini[data-style="${reg.style}"]`)); $('#fonds').style.setProperty('--o1', vraie.getPropertyValue('--fond')); $('#fonds').style.setProperty('--o2', vraie.getPropertyValue('--fond2'));
+    for (const m of $$('#styles .mini')) window.FWSPoser({ style: m.dataset.style, theme: reg.theme, fond: Commun.fondDe(m.dataset.style) }, m);
+    window.FWSPoser({ style: reg.style, theme: reg.theme }, $('#fonds .origine'));
     const libre = $('#fond-libre'); if (document.activeElement !== libre) libre.value = reg.fond || '#2c5f7c';
     $$('[name="theme"]').forEach((x) => { x.disabled = Boolean(reg.fond); }); $('#n-theme').hidden = !reg.fond;
     montrerStyles(); montrerCartes(); montrerWidgets();
@@ -67,7 +67,7 @@
   }
   const BORDS = { haut: 'en haut', droite: 'à droite', bas: 'en bas', gauche: 'à gauche' }, noms = new Map();
   async function montrerWidgets() {
-    const e = memoire.lire('fws-widgets', null), poses = Array.isArray(e?.poses) ? e.poses : [{ k: 'w0', id: 'flat-clock-3d', bord: 'droite' }];
+    const e = memoire.lire('fws-widgets', null), poses = Array.isArray(e?.poses) ? e.poses : Commun.WIDGETS.poses;
     for (const m of Array.isArray(e?.miens) ? e.miens : []) noms.set(m.id, String(m.nom || m.id));
     for (const p of poses) if (!noms.has(p.id)) noms.set(p.id, await fetch(`widgets/${p.id}.widget.json`).then((r) => r.json()).then((x) => x.nom).catch(() => p.id));
     $('#poses').innerHTML = poses.map((p) => `<li><b>${esc(noms.get(p.id))}</b><small>${esc(BORDS[p.bord] || '')}</small><button type="button" data-demande="widgets=${esc(p.k)}" aria-label="Régler ${esc(noms.get(p.id))}">Régler</button></li>`).join('');
@@ -76,7 +76,7 @@
   // ---------------------------------------------------------------- changer
   document.addEventListener('change', (e) => {
     const x = e.target;
-    if (x.name === 'style') regler({ style: x.value, fond: '' });
+    if (x.name === 'style') regler({ style: x.value, fond: Commun.fondDe(x.value) });
     else if (x.type === 'radio' && x.name) regler({ [x.name]: x.value });
     else if (x.dataset.reg) { regler({ [x.dataset.reg]: x.type === 'checkbox' ? x.checked : x.value }); if (x.dataset.reg === 'histo' && !x.checked) memoire.oter('fws-histo'); }
     else if (x.dataset.carte) regler({ cachees: x.checked ? reg.cachees.filter((i) => i !== x.dataset.carte) : [...reg.cachees, x.dataset.carte] });

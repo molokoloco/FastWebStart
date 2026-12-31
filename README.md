@@ -9,10 +9,13 @@ Première version en 2011, réécrite fin 2026 en HTML, CSS et JavaScript natifs
 - **Raccourcis.** `yt miles davis` cherche sur YouTube. Une adresse tapée s'ouvre directement.
 - **Vos liens, en texte.** Chaque carte se modifie dans un champ de texte : une adresse et son titre par ligne.
 - **Collez n'importe quoi.** Page web, marque-pages, JSON, XML, CSV, Markdown, mail : les liens et leurs titres sont retrouvés.
+- **Une lettre allume les sites.** Tapez `t` : tous les liens qui commencent par T grossissent, comme en 2011. `tw` resserre la sélection.
 - **L'ordre à la souris ou au clavier.** Glisser-déposer, menu par lien, `Alt` + flèches, `Alt` + `Début` ou `Fin`, `Ctrl` + `Z`.
 - **Widgets sur les bords.** Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d).
-- **Trois styles**, clair et sombre, avec la couleur de fond, la taille du texte et la largeur au choix.
+- **Trois styles**, clair et sombre, avec la couleur de fond, la police des liens (six), la taille du texte et la largeur au choix.
 - **Une page de réglages** à côté de la vôtre : chaque changement se voit aussitôt. Une apparence se garde sous un nom, s'exporte et s'importe.
+- **Prise en main.** Un guide en quatre étapes au premier lancement, à revoir par « Raccourcis et aide ».
+- **Ajouter cette page à mes liens.** Dans l'extension : un bouton du navigateur range la page ouverte dans une carte, avec annulation.
 
 Liens, réglages et historique restent dans le navigateur. La seule requête extérieure est la suggestion Wikipédia, désactivable dans les réglages.
 
@@ -27,6 +30,9 @@ python -m http.server 8811 --directory site
 ```
 
 - `src/liens.txt` : les cartes livrées avec la page.
+- `src/commun.js` : les réglages de départ (fond, police, widgets).
+- `src/guide.js` : le guide de prise en main.
+- `outils/polices.py` : prépare les polices des liens, `src/polices/liens-*.woff2`, d'après Flat Clock 3D. Une police n'est lue que si elle est choisie.
 - `src/widgets/FORMAT.md` : le format d'un widget.
 - `v1-2011/` : la version d'origine, en PHP et jQuery, gardée telle quelle (étiquette `v1-2011`).
 
@@ -39,12 +45,13 @@ node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe> [doss
 ```
 
 - `src/extension/pont.js` : ce que l'extension ajoute, moteur du navigateur, curseur dans le champ, copie de sauvegarde.
+- `src/extension/ajouter.html`, `.css`, `.js` : la fenêtre du bouton « Ajouter cette page à mes liens ».
 - Chrome : `chrome://extensions`, mode développeur, « Charger l'extension non empaquetée », dossier `extension/chrome`.
 - Firefox 154 ou plus récent : `about:debugging`, « Ce Firefox », module temporaire, `extension/firefox/manifest.json`.
 - Textes et autorisations pour les boutiques : `CHROMEWEBSTORE.md`.
 
 ## Licence des polices
 
-Geo et Squada One, licence SIL Open Font (voir `src/polices/`).
+Geo, Squada One, Orbitron, Montserrat, Bebas Neue et Playfair Display, licence SIL Open Font (voir `src/polices/`).
 
 Par [JulienWeb](https://julienweb.fr/).
