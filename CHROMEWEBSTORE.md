@@ -1,6 +1,6 @@
 # Fiche des boutiques d'extensions
 
-Textes à copier dans le tableau de bord du Chrome Web Store et d'addons.mozilla.org. Rien n'est encore déposé.
+Textes à copier dans le tableau de bord du Chrome Web Store et d'addons.mozilla.org. Chrome : 2.4.0 envoyée à l'examen le 01/01/2027. Mozilla : pas encore déposée.
 Mise à jour : 01/01/2027, version 2.4.0.
 
 ## Fiche
@@ -90,7 +90,7 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 
 ## Versions
 
-- **2.4.0** (01/01/2027, pas encore déposée) : bleue, blanche et rouge ne changent que les liens ; les cartes personnelles se voient sur les trois pages.
+- **2.4.0** (01/01/2027, à l'examen chez Chrome) : bleue, blanche et rouge ne changent que les liens ; les cartes personnelles se voient sur les trois pages.
 - **2.3.1** (01/01/2027, jamais déposée) : le numéro de version en bas de la page.
 - **2.3.0** (01/01/2027, jamais déposée) : huit thèmes de couleurs, dans leur propre onglet des réglages.
 - **2.2.0** (01/01/2027, jamais déposée) : deux mises en page, Colonnes et Lignes ; le lien de l'extension mène à fastwebstart.julienweb.fr.
