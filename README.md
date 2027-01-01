@@ -27,7 +27,7 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 - **Collez n'importe quoi.** Page web, marque-pages, JSON, XML, CSV, Markdown, mail : les liens et leurs titres sont retrouvés.
 - **L'ordre à la souris ou au clavier.** Glisser-déposer, menu par lien, `Alt` + flèches, `Alt` + `Début` ou `Fin`, `Ctrl` + `Z`.
 - **Ajouter cette page à mes liens.** Dans l'extension, un bouton du navigateur range la page ouverte dans une carte, avec annulation.
-- **Widgets sur les bords.** Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d "Flat Clock 3D : dépôt de l'appli Android dont vient l'horloge").
+- **Widgets sur les bords.** Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d "Flat Clock 3D : dépôt de l'appli Android dont vient l'horloge"). Pour faire le vôtre, partez de l'[horloge d'exemple](https://github.com/molokoloco/fastwebstart-widget-clock "Horloge d'exemple : un petit dépôt à télécharger et à transformer").
 
 ![La lettre W tapée dans le champ : Wikipédia, WhatsApp, WordPress et Windows grossissent, les sites sans recherche pâlissent](boutiques/captures/2-chercher.png "Une lettre allume les sites")
 

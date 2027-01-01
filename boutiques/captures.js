@@ -36,7 +36,7 @@ const VUES = [
   fs.mkdirSync(travail, { recursive: true }); fs.mkdirSync(sortie, { recursive: true });
   const profil = fs.mkdtempSync(path.join(travail, 'profil-'));
   // Chrome n'accepte de charger une extension que par le tube de débogage
-  const p = spawn(CHROME, ['--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', `--user-data-dir=${profil}`, `--window-size=${L / ECHELLE},${H / ECHELLE + 100}`, '--no-first-run', '--lang=fr', '--force-device-scale-factor=1', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+  const p = spawn(CHROME, ['--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', `--user-data-dir=${profil}`, `--window-size=${L / ECHELLE},${H / ECHELLE + 100}`, '--no-first-run', '--lang=fr', `--force-device-scale-factor=${ECHELLE}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   let n = 0, reste = ''; const att = new Map();
   const dire = (method, params = {}, sessionId) => new Promise((ok, ko) => { const id = ++n; att.set(id, (m) => (m.error ? ko(new Error(`${method} : ${m.error.message}`)) : ok(m.result))); p.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0'); });
   p.stdio[4].on('data', (d) => { reste += d; const lots = reste.split('\0'); reste = lots.pop(); for (const m of lots.map((x) => JSON.parse(x))) if (m.id) { att.get(m.id)?.(m); att.delete(m.id); } });
@@ -45,7 +45,8 @@ const VUES = [
     const { id } = await dire('Extensions.loadUnpacked', { path: ext }), base = `chrome-extension://${id}/`;
     const { targetId } = await dire('Target.createTarget', { url: base + 'bac.html' }), { sessionId: s } = await dire('Target.attachToTarget', { targetId, flatten: true });
     await dire('Page.enable', {}, s); await dire('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true }, s);
-    await dire('Emulation.setDeviceMetricsOverride', { width: L / ECHELLE, height: H / ECHELLE, deviceScaleFactor: ECHELLE, mobile: false }, s);
+    // L'échelle est celle de Chrome, pas une échelle simulée : celle-ci n'atteint pas le cadre isolé du widget et coupait l'ombre de l'horloge
+    await dire('Emulation.setDeviceMetricsOverride', { width: L / ECHELLE, height: H / ECHELLE, deviceScaleFactor: 0, mobile: false }, s);
     await dire('Emulation.setFocusEmulationEnabled', { enabled: true }, s); await dire('Emulation.setScrollbarsHidden', { hidden: true }, s);
     console.log(`      Chrome prêt en ${Math.round((Date.now() - debut) / 1000)} s`);
     const ev = async (expression) => { const r = await dire('Runtime.evaluate', { expression: `(async () => { ${expression} })()`, awaitPromise: true, returnByValue: true, userGesture: true }, s); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
