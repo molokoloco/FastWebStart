@@ -6,10 +6,10 @@
  * Aucun nom de domaine n'est résolu pendant l'essai : rien ne part vraiment.
  * node outils/tester-reseau.js <dossier de travail> [dossier de l'extension]
  */
-const { spawn } = require('child_process'), fs = require('fs'), path = require('path');
+const profilJetable = require('./profil'), { spawn } = require('child_process'), path = require('path');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const travail = process.argv[2]; if (!travail) { console.error('Dossier de travail attendu.'); process.exit(2); }
-const ext = path.resolve(process.argv[3] || path.join(__dirname, '..', 'extension', 'chrome')), profil = fs.mkdtempSync(path.join(travail, 'profil-reseau-'));
+const ext = path.resolve(process.argv[3] || path.join(__dirname, '..', 'extension', 'chrome')), profil = profilJetable(travail, 'profil-reseau-');
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; console.log(ok ? 'ok   ' : 'ÉCHEC', nom, detail); };
 
@@ -50,7 +50,6 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     o = await ouvrir(racine + 'index.html?saisie'); await o.ev('q.focus()'); await o.taper('perpignan');
     const d = dehors(); voir('témoin : Wikipédia allumée, le relevé voit son appel, et lui seul', d.length > 0 && d.every((u) => u.startsWith('https://fr.wikipedia.org/')), [...new Set(d.map((u) => u.split('/')[2]))].join(' '));
   } catch (e) { echecs++; console.log('ÉCHEC', e.stack); }
-  console.log(echecs ? `${echecs} échec(s)` : 'tout est bon'); await dire('Browser.close').catch(() => {}); p.kill(); await w(500);
-  try { fs.rmSync(profil, { recursive: true, force: true }); } catch { /* profil encore tenu par Chrome */ }
+  console.log(echecs ? `${echecs} échec(s)` : 'tout est bon'); await dire('Browser.close').catch(() => {}); p.kill();
   process.exit(echecs ? 1 : 0);
 })();
