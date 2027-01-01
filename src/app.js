@@ -33,7 +33,7 @@ const FWS = (() => {
   }
   let perso, cartes = lireCartes();
   const reg = { ...Commun.REGLAGES, ...EXT?.reglages, ...Commun.lireReglages(memoire.lire('fws-reglages', {})) };
-  { const avant = memoire.lire('fws-reglages', {}); if (avant?.taille || (avant?.px !== undefined && Object.keys(Commun.DENSITES.tres).some((k) => avant[k] !== reg[k]))) memoire.ecrire('fws-reglages', reg); } // mesures d'avant les quatre densités : réécrites une fois pour toutes
+  { const avant = memoire.lire('fws-reglages', {}); if (avant?.taille || (avant?.mise && avant.mise !== reg.mise) || (avant?.px !== undefined && Object.keys(Commun.DENSITES.tres).some((k) => avant[k] !== reg[k]))) memoire.ecrire('fws-reglages', reg); } // mesures d'avant les quatre densités, mises en page retirées : réécrites une fois pour toutes
   const CONNUS = FWS_DEFAUT.flatMap((c) => c.l);
   const MOTEURS = { ...(EXT && { [NAV]: 'navigateur:{R}' }), Google: 'https://www.google.com/search?q={R}', 'Mode IA Google': 'https://www.google.com/search?udm=50&q={R}' };
   for (const n of Commun.MOTEURS) MOTEURS[n] = CONNUS.find((l) => l.t === n)?.r;
@@ -59,18 +59,7 @@ const FWS = (() => {
   function masquer() {
     for (const c of $$('.carte')) c.hidden = reg.cachees.includes(c.dataset.id);
     html.style.setProperty('--n', Commun.colonnes(cartes.filter((c) => !reg.cachees.includes(c.id)), reg.couleur));
-    entourer();
   }
-  /** Couronne : deux cartes de chaque côté du champ s'il garde 440 px, sinon une ou aucune ; sa rangée est celle du milieu, ou plus haut s'il sortait de l'écran. */
-  function entourer() {
-    const p = $('#page'); if (reg.mise !== 'couronne') return; const s = getComputedStyle(p); if (s.display !== 'grid') return;
-    const n = s.gridTemplateColumns.split(' ').length, col = parseFloat(s.gridTemplateColumns), trou = Math.ceil(440 / (col + parseFloat(s.columnGap))), autour = Math.max(0, Math.min(2, Math.floor((n - trou) / 2)));
-    const v = $$('.carte').filter((c) => c.offsetWidth).length; p.style.setProperty('--autour', autour);
-    for (let r = Math.max(1, Math.ceil((v / n + 1 - 2 * autour / n) / 2)); r; r--) { p.style.setProperty('--rangee', r); if ($('#cadre').getBoundingClientRect().bottom + scrollY <= innerHeight) break; }
-    // Quelques pixels de trop pour l'écran : les rangées se resserrent, si cela suffit à éviter le défilement
-    p.style.removeProperty('--rang'); if (html.scrollHeight > innerHeight) { p.style.setProperty('--rang', 'var(--ecart)'); if (html.scrollHeight > innerHeight) p.style.removeProperty('--rang'); }
-  }
-  new ResizeObserver(() => entourer()).observe($('#page'));
   function sauver() { perso = cartes; return memoire.ecrire('fws-cartes', cartes); }
 
   // Chaque changement garde l'état d'avant : « Annuler » dans l'avis, ou Ctrl+Z.

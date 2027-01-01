@@ -88,11 +88,11 @@ const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matc
     await dire('Target.closeTarget', { targetId: j.targetId }); await dire('Target.activateTarget', { targetId: o.targetId }); await o.ev('location.reload()'); await w(1500);
 
     // Sauvegarde : un style choisi, puis localStorage effacé comme par un nettoyage du navigateur
-    await o.ev("document.querySelector('[data-mise-choix=couronne]').click()"); await w(400);
-    voir('copie de sauvegarde écrite', await bientot(o, "chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).mise === 'couronne')"));
+    await o.ev("document.querySelector('[data-mise-choix=lignes]').click()"); await w(400);
+    voir('copie de sauvegarde écrite', await bientot(o, "chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).mise === 'lignes')"));
     await o.ev('localStorage.clear()'); await dire('Target.closeTarget', { targetId: o.targetId });
     o = await onglet(); await w(800);
-    voir('réglages retrouvés après effacement', await bientot(o, "document.documentElement.dataset.mise === 'couronne'"));
+    voir('réglages retrouvés après effacement', await bientot(o, "document.documentElement.dataset.mise === 'lignes'"));
 
     // Page des réglages
     const r = await onglet(`chrome-extension://${id}/reglages.html`);

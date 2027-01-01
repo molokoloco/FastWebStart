@@ -27,14 +27,14 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 
 ![Un mail collé dans la fenêtre « Ajouter des liens » : cinq liens retrouvés avec leur titre](boutiques/captures/3-coller.png "Un mail collé, cinq liens retrouvés")
 
-## Trois pages, quatre mises en page
+## Trois pages, deux mises en page
 
 - **Bleue** : les sites les plus officiels. **Rouge** : médias indépendants, Linux et logiciels libres, sans les services Google (restent deux outils pour développeurs, web.dev et PageSpeed). **Blanche** : un peu des deux, en plus court. On passe de l'une à l'autre par `Alt` + `B`, `W` ou `R`.
-- **Colonnes, couronne, côtés, lignes** : quatre mises en page autour d'un gros champ de recherche.
+- **Colonnes ou lignes** : deux mises en page autour d'un gros champ de recherche.
 
 ![La page rouge : médias indépendants, logiciels libres et outils sans Google](images/page-rouge.png "La page rouge")
 
-![La page blanche en couronne : les cartes font le tour du champ de recherche](boutiques/captures/5-couronne.png "La page blanche, en couronne")
+![La page blanche en lignes : une ligne par carte, au-dessus et au-dessous du champ de recherche](boutiques/captures/5-lignes.png "La page blanche, en lignes")
 
 ## Réglages
 
@@ -50,13 +50,13 @@ L'extension n'est pas encore sur les boutiques de Chrome et de Firefox. Les deux
 [dernière version publiée](https://github.com/molokoloco/FastWebStart/releases/latest "Dernière version publiée : fichiers pour Chrome et Firefox").
 
 **Chrome 125 ou plus récent**
-1. Téléchargez `fast-web-start-2.1.0-chrome.zip` et décompressez-le dans un dossier que vous garderez : Chrome y relit l'extension à chaque démarrage.
+1. Téléchargez `fast-web-start-2.2.0-chrome.zip` et décompressez-le dans un dossier que vous garderez : Chrome y relit l'extension à chaque démarrage.
 2. Ouvrez `chrome://extensions` et activez le mode développeur, en haut à droite.
 3. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier.
 4. Ouvrez un nouvel onglet. Si Chrome demande une confirmation, gardez la page.
 
 **Firefox 154 ou plus récent**, pour un essai : Firefox retire à sa fermeture une extension que Mozilla n'a pas encore signée.
-1. Téléchargez `fast-web-start-2.1.0-firefox.zip`.
+1. Téléchargez `fast-web-start-2.2.0-firefox.zip`.
 2. Ouvrez `about:debugging`, puis « Ce Firefox ».
 3. Cliquez sur « Charger un module complémentaire temporaire » et choisissez le fichier.
 

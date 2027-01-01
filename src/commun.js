@@ -4,7 +4,7 @@ const Commun = (() => {
   const REGLAGES = { mise: 'colonnes', theme: 'auto', fond: '#14213d', titre: 'ambre', police: 'systeme', px: 15, pxTitre: 18, ligne: 23, col: 157, ecart: 14, largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], couleur: 'bleue' };
   /** Ce qu'un style enregistré retient ; le reste (recherche, données) ne change pas quand on l'applique. */
   const APPARENCE = ['mise', 'theme', 'fond', 'titre', 'police', 'px', 'pxTitre', 'ligne', 'col', 'ecart', 'largeur', 'heure', 'foxy'];
-  const CHOIX = { mise: ['colonnes', 'couronne', 'cotes', 'lignes'], theme: ['auto', 'clair', 'sombre'], police: ['systeme', 'orbitron', 'montserrat', 'bebas', 'playfair', 'squada', 'tahoma', 'verdana', 'geo'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], couleur: ['bleue', 'blanche', 'rouge'] };
+  const CHOIX = { mise: ['colonnes', 'lignes'], theme: ['auto', 'clair', 'sombre'], police: ['systeme', 'orbitron', 'montserrat', 'bebas', 'playfair', 'squada', 'tahoma', 'verdana', 'geo'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], couleur: ['bleue', 'blanche', 'rouge'] };
   /** Mesures en pixels : la plus petite, la plus grande, le pas. */
   const MESURES = { px: [9, 24, 0.5], pxTitre: [9, 36, 0.5], ligne: [9, 48, 1], col: [60, 260, 2], ecart: [0, 40, 1] };
   /** Un seul réglage, cinq mesures liées. Largeur : le plus long titre d'origine tient sur une ligne ; dix colonnes tiennent sur 1920 px à côté d'un widget, jusqu'à Aérée. */

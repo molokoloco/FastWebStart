@@ -1,7 +1,7 @@
 /* Avant le premier affichage : l'apparence choisie. Tient en une lecture de localStorage. */
 window.FWSPoser = (r, h = document.documentElement) => {
   const d = h.dataset;
-  if (r.mise) d.mise = r.mise;
+  if (r.mise) d.mise = r.mise === 'lignes' ? 'lignes' : 'colonnes'; // Couronne et Côtés, retirées en 2.2.0, deviennent Colonnes
   if (r.couleur) d.couleur = r.couleur;
   if (r.police && r.police !== 'systeme') d.police = r.police; else delete d.police;
   if (r.theme && r.theme !== 'auto') d.theme = r.theme; else delete d.theme;

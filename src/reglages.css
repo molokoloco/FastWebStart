@@ -50,8 +50,6 @@ input[type="text"] { flex: 1 1 160px; min-width: 0; background: var(--d-creux); 
 .vignettes :checked + .mini { outline: 3px solid var(--d-accent); outline-offset: 2px; } .vignettes > :hover .mini { border-color: var(--d-accent); }
 .mini .champ { height: 15px; border-radius: 3px; background: var(--champ); border: 1px solid var(--champ-bord); }
 .mini .rang { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; } .mini .rang i { height: 17px; background: var(--i); }
-.mini[data-mise="couronne"] { grid-template-columns: repeat(6, 1fr); gap: 7px 5px; } .mini[data-mise="couronne"] .rang { display: contents; } .mini[data-mise="couronne"] .champ { grid-area: 2 / 2 / auto / -2; }
-.mini[data-mise="cotes"] { grid-template-columns: 1fr 1.5fr 1fr; align-items: center; } .mini[data-mise="cotes"] .rang { grid-template-columns: 1fr 1fr; }
 .mini[data-mise="lignes"] .champ { width: 60%; margin-inline: auto; } .mini[data-mise="lignes"] .rang { grid-template-columns: 1fr; gap: 0; } .mini[data-mise="lignes"] .rang i { height: 9px; border-top: 1px solid var(--trait); background: linear-gradient(var(--titre), var(--titre)) 0 3px/16% 3px no-repeat, repeating-linear-gradient(90deg, var(--texte) 0 14%, transparent 14% 19%) 100% 3px/74% 2px no-repeat; }
 .vignettes .oter { justify-self: start; font-size: 14px; }
 

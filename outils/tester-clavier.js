@@ -92,15 +92,14 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
       poser(''); return { n, faux: [...new Set(faux)] };
     })()`;
     // « 1 » ou « 2 » après le dossier de travail : une moitié du balayage, pour lancer les deux ensemble
-    for (const couleur of ['bleue', 'blanche', 'rouge']) for (const mise of ['colonnes', 'couronne', 'cotes', 'lignes']) for (const largeur of [390, 1100, 1600]) {
-      if ((process.argv[3] === '1' && !/^co[lu]/.test(mise)) || (process.argv[3] === '2' && /^co[lu]/.test(mise))) continue;
-      if (largeur < 1100 && /co[ut]/.test(mise)) continue; // sous 1100 px, ces deux-là s'empilent comme les colonnes
+    for (const couleur of ['bleue', 'blanche', 'rouge']) for (const mise of ['colonnes', 'lignes']) for (const largeur of [390, 1100, 1600]) {
+      if ((process.argv[3] === '1' && mise !== 'colonnes') || (process.argv[3] === '2' && mise === 'colonnes')) continue;
       await dire('Emulation.setDeviceMetricsOverride', { width: largeur, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
       await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ mise: '${mise}', couleur: '${couleur}' }))`); await recharger(mise);
       const b = await ev(BALAYAGE); voir(`page ${couleur}, ${mise}, ${largeur} px : ${b.n} noms allumés, lisibles, sans mordre ni bouger`, b.n > (couleur === 'blanche' ? 60 : 100) && !b.faux.length, b.faux.slice(0, 8).join(' ; ') + (b.faux.length > 8 ? ` (${b.faux.length})` : ''));
     }
     await dire('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
-    for (const mise of ['lignes', 'couronne', 'cotes']) {
+    for (const mise of ['lignes']) {
       await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ mise: '${mise}' }))`); await recharger(mise);
       await ev("document.querySelector('#q').focus()"); await touche('t', 't'); voir(`mise en page ${mise} : sites en T allumés`, await allumes() === await attendus('t')); await photo(`lettre-${mise}.png`);
     }

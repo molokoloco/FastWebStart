@@ -19,6 +19,7 @@ Extension en français seulement pour commencer. Accord de Julien avant chaque m
 - [x] Finition : icône, mode clair, clavier, petits écrans, relecture indépendante (trois passages), 31/12
 - [x] GitHub : licence MIT, CHANGELOG, README avec captures, release 2.0.0 avec les deux fichiers, fabriqués depuis une copie neuve du dépôt, 31/12
 - [x] Version 2.1.0 : densité unique, titres en Poppins, Foxy, 31/12
+- [x] Couronne et Côtés retirées, demandé par Julien le 01/01/2027 : il reste Colonnes et Lignes (2.2.0)
 - [ ] Adresse fastwebstart.julienweb.fr : README fait, `homepage_url` part avec la prochaine version ; champ « site web » de GitHub changé le 01/01
 - [x] Page montrée dans un cadre (article) : les liens s'ouvrent dans un nouvel onglet, 31/12
 - [x] Site : page, confidentialité et aide en images sur https://fastwebstart.julienweb.fr/, 31/12

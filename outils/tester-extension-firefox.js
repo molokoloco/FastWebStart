@@ -92,9 +92,9 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     fs.writeFileSync(path.join(travail, 'ext-firefox-reglages.png'), Buffer.from(await dire('WebDriver:TakeScreenshot', { full: false }), 'base64'));
 
     // Sauvegarde, puis localStorage effacé comme par un nettoyage du navigateur
-    await page("document.querySelector('[name=mise][value=couronne]').click();"); await jusqua(() => page("return ((await browser.storage.local.get('copie')).copie?.['fws-reglages'] || '').includes('couronne');"), (v) => v === true);
+    await page("document.querySelector('[name=mise][value=lignes]').click();"); await jusqua(() => page("return ((await browser.storage.local.get('copie')).copie?.['fws-reglages'] || '').includes('lignes');"), (v) => v === true);
     await page('localStorage.clear();'); await onglet(); await w(1200);
-    voir('réglages retrouvés après effacement', await jusqua(() => page('return document.documentElement.dataset.mise;'), (v) => v === 'couronne') === 'couronne');
+    voir('réglages retrouvés après effacement', await jusqua(() => page('return document.documentElement.dataset.mise;'), (v) => v === 'lignes') === 'lignes');
 
     // Relevé avant la recherche : ensuite, la console est celle du moteur
     const journal = await nav("return Services.console.getMessageArray().filter((m) => m instanceof Ci.nsIScriptError && m.sourceName.startsWith('moz-extension:')).map((m) => (m.flags & 1 ? 'avert. ' : 'erreur ') + m.errorMessage + ' (' + m.sourceName.split('/').pop() + ':' + m.lineNumber + ')');");

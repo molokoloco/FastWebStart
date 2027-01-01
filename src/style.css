@@ -1,4 +1,4 @@
-/* Quatre mises en page (data-mise) : colonnes (2011), couronne, côtés, lignes. Le champ est toujours au milieu. Écrit en ligne dans index.html par construire.js. */
+/* Deux mises en page (data-mise) : colonnes (2011) et lignes. Le champ est toujours au milieu. Écrit en ligne dans index.html par construire.js. */
 @font-face { font-family: Poppins; src: url(polices/poppins-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: Geo; src: url(polices/geo.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Squada One"; src: url(polices/squada-one.woff2) format("woff2"); font-display: swap; }
@@ -212,16 +212,6 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
   :is([data-mise="colonnes"], [data-mise="lignes"]) #haut { order: -1; }
   [data-mise="colonnes"] #haut { align-items: end; } [data-mise="colonnes"] #chercher { max-width: max(640px, min(var(--n, 10) * var(--pas), round(down, 100% + var(--ecart) / 2, var(--pas)))); }
   [data-mise="colonnes"] #haut .carte { display: flex; flex-direction: column-reverse; } [data-mise="colonnes"] #haut .tete { align-items: end; } [data-mise="colonnes"] #haut .mod { top: auto; bottom: 2px; }
-  /* Couronne : une seule grille de huit colonnes, le champ prend le milieu de la deuxième rangée et les cartes en font le tour */
-  [data-mise="couronne"] body { --n: 8; } [data-mise="couronne"] .zone { display: contents; }
-  [data-mise="couronne"] #page { display: grid; grid-template-columns: repeat(auto-fill, var(--col)); justify-content: center; align-content: center; gap: var(--rang, calc(var(--ecart) * 1.5)) round(var(--ecart) / 2, 1px); max-width: min(8 * var(--pas) + 32px, 100vw - 32px); }
-  [data-mise="couronne"] #chercher { grid-row: var(--rangee, 2); grid-column: calc(var(--autour, 2) + 1) / calc(-1 - var(--autour, 2)); align-self: center; padding-inline: 16px; }
-  /* Côtés : les cartes à gauche et à droite, le champ reste à mi-hauteur de l'écran */
-  [data-mise="cotes"] body { --besoin: calc(6 * var(--pas) + 600px); }
-  [data-mise="cotes"] #page { display: grid; grid-template-columns: minmax(0, 1fr) clamp(400px, 100% - 6 * var(--pas) - 40px, 640px) minmax(0, 1fr); align-content: center; gap: 24px; }
-  [data-mise="cotes"] .zone { grid-row: 1; align-self: start; max-width: none; margin: 0; } [data-mise="cotes"] #haut { grid-column: 1; justify-content: end; } [data-mise="cotes"] #bas { grid-column: 3; justify-content: start; }
-  [data-mise="cotes"] #chercher { grid-area: 1 / 2; align-self: start; position: sticky; top: calc(50vh - 60px); }
-  :is([data-mise="couronne"], [data-mise="cotes"]) :is(#q, #ok) { height: 64px; } :is([data-mise="couronne"], [data-mise="cotes"]) #q { font-size: 22px; }
   [data-mise="lignes"] .zone { grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-mise="lignes"] #page { gap: 24px; }
 }
 @media (min-width: 1100px) and (max-width: 1480px) { #barre { column-gap: 9px; } #barre button { padding-inline: 7px; } }

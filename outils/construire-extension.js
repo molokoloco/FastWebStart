@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { tete, couleurs, serrer, lire } = require('./construire.js');
 const RACINE = path.join(__dirname, '..'), SITE = path.join(RACINE, 'site'), EXT = path.join(RACINE, 'src', 'extension'), SORTIE = path.resolve(process.argv[2] || path.join(RACINE, 'extension'));
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 
 const remplacer = (s, avant, apres) => { if (s.split(avant).length !== 2) throw new Error('Repère absent ou en double : ' + avant); return s.replace(avant, () => apres); };
 let page = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');

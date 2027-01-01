@@ -1,7 +1,7 @@
 # Fiche des boutiques d'extensions
 
 Textes à copier dans le tableau de bord du Chrome Web Store et d'addons.mozilla.org. Rien n'est encore déposé.
-Mise à jour : 31/12/2026, version 2.1.0.
+Mise à jour : 01/01/2027, version 2.2.0.
 
 ## Fiche
 
@@ -24,7 +24,7 @@ Mise à jour : 31/12/2026, version 2.1.0.
 >
 > Des widgets se placent sur les bords de la page. Une horloge est fournie, vous pouvez en importer ou en créer d'autres.
 >
-> Quatre mises en page autour d'un gros champ de recherche : colonnes, couronne, côtés, lignes. En clair et en sombre. La page des réglages montre la vôtre à côté : couleur de fond et des titres, police des liens, densité, chaque changement se voit aussitôt. Une apparence se garde sous un nom.
+> Deux mises en page autour d'un gros champ de recherche : colonnes ou lignes. En clair et en sombre. La page des réglages montre la vôtre à côté : couleur de fond et des titres, police des liens, densité, chaque changement se voit aussitôt. Une apparence se garde sous un nom.
 >
 > Vos liens et vos réglages s'exportent dans un fichier.
 
@@ -57,5 +57,6 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 
 ## Versions
 
-- **2.1.0** (31/12/2026, pas encore déposée) : une seule densité, titres en Poppins, Foxy ne cache plus de nom.
+- **2.2.0** (01/01/2027, pas encore déposée) : deux mises en page, Colonnes et Lignes ; le lien de l'extension mène à fastwebstart.julienweb.fr.
+- **2.1.0** (31/12/2026, jamais déposée) : une seule densité, titres en Poppins, Foxy ne cache plus de nom.
 - **2.0.0** (31/12/2026, sur GitHub seulement) : première extension, d'après la page de démarrage de 2011 réécrite.

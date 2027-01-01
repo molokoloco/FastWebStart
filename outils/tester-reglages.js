@@ -44,10 +44,11 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
       voir(`police ${cle} : lue et posée sur les liens seulement`, await jusqua(`[...${vue}.fonts].some((f) => f.family.includes('${nom}') && f.status === 'loaded') && getComputedStyle(${LIEN}).fontFamily.includes('${nom}') && !getComputedStyle(${vue}.querySelector('.tete h2')).fontFamily.includes('${nom}')`, 10000)); await photo(`police-${cle}.png`);
     }
     await ev(`document.querySelector('[name="police"][value="systeme"]').click()`); voir('police du système remise', await jusqua(`!getComputedStyle(${LIEN}).fontFamily.includes('FWS')`, 2000)); await photo('reg.png');
-    await clic('[name="mise"][value="couronne"]'); voir('mise en page changée en direct', await jusqua("document.querySelector('#vue').contentDocument.documentElement.dataset.mise === 'couronne'", 2000));
+    await clic('[name="mise"][value="lignes"]'); voir('mise en page changée en direct', await jusqua("document.querySelector('#vue').contentDocument.documentElement.dataset.mise === 'lignes'", 2000));
     await clic('[name="fond"][value="#f1e7d6"]'); voir('fond changé, texte foncé', await jusqua(`${dans('html', 'backgroundColor')} === 'rgb(241, 231, 214)' && ${dans('body', 'color')} === 'rgb(26, 29, 34)'`, 2000)); await photo('reg-sable.png');
     // Tailles au pixel : ce qui est écrit dans les réglages est ce qui est affiché
     const mesure = () => ev(`(() => { const a = ${LIEN}, h = a.ownerDocument.querySelector('.tete h2'), z = a.ownerDocument.querySelector('.zone'); return { px: getComputedStyle(a).fontSize, haut: a.offsetHeight, titre: getComputedStyle(h).fontSize, col: a.closest('.carte').offsetWidth, coul: getComputedStyle(h).color, lien: getComputedStyle(a).color }; })()`);
+    await clic('[name="mise"][value="colonnes"]'); // la largeur d'une carte n'est celle du réglage qu'en colonnes
     for (const [k, px, ligne, titre, col] of [['tres', 11, 15, 14, 126], ['condensee', 13, 19, 16, 144], ['aeree', 15, 23, 18, 157]]) {
       await clic(`[data-densite="${k}"]`); await w(250); const m = await mesure();
       voir(`densité ${k} : mesures exactes, titres plus grands que les liens`, m.px === px + 'px' && m.haut === ligne && m.titre === titre + 'px' && m.col === col && titre > px, JSON.stringify(m));
@@ -60,10 +61,12 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     voir('anciennes mesures ramenées à une densité', await ev("[[10, 11], [12, 13], [14, 15], [17, 15], [18, 19]].every(([a, b]) => { const r = Commun.lireReglages({ px: a, pxTitre: 14, ligne: 20, col: 142, ecart: 24 }); return r.px === b && Object.entries(Object.values(Commun.DENSITES).find((d) => d.px === b)).every(([k, v]) => r[k] === v); })"));
     voir("ancienne taille de départ : Aérée", await ev("Commun.lireReglages({ px: 12, pxTitre: 14, ligne: 16, col: 124, ecart: 12 }).px === Commun.REGLAGES.px"));
     await clic('[data-densite="grande"]'); await w(200); voir('texte agrandi', (await mesure()).px === '19px');
+    await clic('[name="mise"][value="lignes"]');
     await ev("document.querySelector('#nom-style').value = 'Plage'; document.querySelector('#garder').requestSubmit()"); voir('style gardé', await ev("document.querySelectorAll('#miens .vignette').length === 1"));
     await clic('[name="mise"][value="colonnes"]'); voir('changer de mise en page garde les couleurs', await ev("JSON.parse(localStorage.getItem('fws-reglages')).fond === '#f1e7d6'"));
+    voir('Couronne et Côtés retirées : réglages et styles gardés reviennent à Colonnes', await ev("document.querySelectorAll('[name=mise]').length === 2 && ['couronne', 'cotes'].every((m) => { const r = { ...Commun.REGLAGES, ...Commun.lireReglages({ mise: m, fond: '#f1e7d6' }) }, h = document.createElement('div'); FWSPoser({ mise: m }, h); return r.mise === 'colonnes' && r.fond === '#f1e7d6' && h.dataset.mise === 'colonnes'; })"));
     voir('anciens styles repris', await ev("Commun.lireReglages({ style: 'clair' }).mise === 'lignes' && !Commun.lireReglages({ style: 'nuit' }).mise && !Commun.lireReglages({ mise: 'autre' }).mise"));
-    await clic('[data-style-mien="0"]'); voir('style gardé appliqué', await ev("(() => { const r = JSON.parse(localStorage.getItem('fws-reglages')); return r.mise === 'couronne' && r.fond === '#f1e7d6' && r.px === 19 && r.titre === 'lilas'; })()"));
+    await clic('[data-style-mien="0"]'); voir('style gardé appliqué', await ev("(() => { const r = JSON.parse(localStorage.getItem('fws-reglages')); return r.mise === 'lignes' && r.fond === '#f1e7d6' && r.px === 19 && r.titre === 'lilas'; })()"));
     await clic('[data-style-oter="0"]'); await clic('#avis button'); voir('suppression annulée', await ev("document.querySelectorAll('#miens .vignette').length === 1"));
     await clic('[data-carte="ia"]'); voir('carte cachée en direct', await jusqua("document.querySelector('#vue').contentDocument.querySelector('[data-id=ia]').offsetWidth === 0", 2000)); await clic('[data-carte="ia"]');
     await clic('[data-reg="heure"]'); voir('heure cachée', await jusqua(`${dans('#heure', 'display')} === 'none'`, 2000));
@@ -106,7 +109,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     voir('Foxy insaisissable : dix approches', Math.min(...ecarts) >= 150, ecarts.join(' '));
     // Là où les liens montent jusqu'en haut, Foxy n'en cache aucun au repos et fuit toujours la souris. Son corps va de 34 px à gauche à 20 px à droite de son centre
     const caches = () => ev("(() => { const b = document.querySelector('#foxy').getBoundingClientRect(), x = b.left + b.width / 2; return [...document.querySelectorAll('.carte li a, .carte h2')].filter((a) => { const r = document.createRange(); r.selectNodeContents(a); const t = r.getBoundingClientRect(); return t.width && t.left < x + 20 && t.right > x - 34 && t.top < b.bottom && t.bottom > b.top; }).map((a) => a.textContent.trim()).join(', '); })()");
-    for (const [mise, couleur, densite] of [['couronne', 'bleue', 'tres'], ['cotes', 'bleue', 'tres'], ['colonnes', 'rouge', 'aeree'], ['cotes', 'rouge', 'aeree']]) {
+    for (const [mise, couleur, densite] of [['colonnes', 'bleue', 'tres'], ['colonnes', 'rouge', 'aeree'], ['lignes', 'bleue', 'aeree'], ['lignes', 'rouge', 'aeree']]) {
       await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ mise: '${mise}', couleur: '${couleur}', ...Commun.DENSITES.${densite} }))`); await taille(...(densite === 'tres' ? [1600, 850] : [1920, 950])); await aller('index.html', "document.querySelector('#foxy')?.offsetWidth && document.querySelector('#heure b')"); await w(300);
       const depart = await caches(); await ev('scrollTo(0, 0)'); const defile = await ev('document.documentElement.scrollHeight - innerHeight'), pres = [], vus = [];
       for (let i = 0; i < 5; i++) pres.push(await approcher(i % 2 ? 1 : -1));

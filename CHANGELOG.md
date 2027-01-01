@@ -2,6 +2,11 @@
 
 La plus récente en haut. À compléter à chaque version, avant de fabriquer l'extension.
 
+## 2.2.0, 01/01/2027
+
+- Deux mises en page, Colonnes et Lignes. Couronne et Côtés sont retirées : qui les avait choisies retrouve Colonnes, avec ses liens, ses couleurs et ses tailles.
+- L'extension renvoie vers le site, https://fastwebstart.julienweb.fr/.
+
 ## 2.1.0, 31/12/2026
 
 - Réglages : une seule densité, quatre crans, à la place des cinq mesures au pixel. « Aérée » au départ ; les anciennes mesures passent à la densité la plus proche.
