@@ -12,7 +12,7 @@ Mise à jour : 01/01/2027, version 2.3.1.
 
 **Description**
 
-> Chaque nouvel onglet ouvre vos liens, rangés en cartes, autour d'un seul champ de recherche.
+> Fast Web Start remplace la page « nouvel onglet » de votre navigateur et, dans Firefox, la page d'accueil aussi. Vos liens s'y affichent en cartes, autour d'un seul champ de recherche.
 >
 > Tapez votre recherche. Entrée la lance avec le moteur réglé dans votre navigateur ; un clic sur un site la lance chez lui.
 >
@@ -29,6 +29,35 @@ Mise à jour : 01/01/2027, version 2.3.1.
 > Vos liens et vos réglages s'exportent dans un fichier.
 >
 > Aucune donnée personnelle récupérée : liens, réglages et recherches récentes restent dans votre navigateur, sans compte, publicité ni mesure d'audience. L'extension est open source, sous licence MIT : github.com/molokoloco/FastWebStart
+
+## Chrome Web Store, onglet par onglet
+
+- **Fiche** : nom, résumé, description, catégorie et langue ci-dessus ; icône `src/extension/icones/128.png` ; captures et petite image, voir « Avant le dépôt ».
+- **Site** : https://fastwebstart.julienweb.fr/ · **Assistance** : https://fastwebstart.julienweb.fr/aide/ · **Contenu pour adultes** : non
+- **Confidentialité** : but unique ci-dessus, une raison par autorisation (tableau suivant), code chargé à distance : non, adresse des règles https://fastwebstart.julienweb.fr/confidentialite/
+- **Données à déclarer** : l'historique web, pour l'adresse et le titre de la page ajoutée au clic. Chrome demande de déclarer même ce qui reste sur l'appareil. Les engagements d'usage limité sont tous vrais : ni vente, ni usage sans rapport avec la fonction, ni crédit.
+- **Distribution** : publique, gratuite, tous les pays
+- **Envoi à l'examen** : décocher la publication automatique. Une fois la version acceptée, il reste 30 jours pour la publier.
+
+## addons.mozilla.org
+
+- **Fichier** : le zip `firefox` · **Plateforme** : Firefox pour ordinateur, Android décoché
+- **Code source** : oui, à joindre, l'archive de l'étiquette publiée. Les commandes sont dans `BUILD.md`.
+- **Catégories** : Onglets, Marque-pages · **Licence** : MIT · **Expérimental** : non · **Paiement demandé** : non
+- **Site et assistance** : les mêmes adresses · **Règles de confidentialité** : recopier le texte de la page
+- **Publication** : aucun report possible, la version peut paraître dès l'envoi. À déposer le jour de la sortie.
+
+**Note au relecteur**
+
+```text
+Build: see BUILD.md (Node.js 24, no npm package). "node outils/construire.js" then "node outils/construire-extension.js" gives the submitted zip.
+
+The extension replaces the new tab page and the home page with a page contained in the package. No account or login is needed.
+
+Data: nothing is sent to the developer. A search goes to the browser's search engine, or to the site the user clicks. Wikipedia suggestions send the typed text to fr.wikipedia.org: they are off by default, and turning them on asks for the optional "searchTerms" permission.
+
+Widgets: a user can import a widget file. It runs in a sandboxed page with "default-src 'none'": no access to the extension, the links or the network. No remote code.
+```
 
 ## Autorisations
 
