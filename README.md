@@ -3,13 +3,19 @@
 Une page de démarrage qui s'affiche tout de suite : vos liens rangés en cartes, un seul champ pour chercher partout.
 Première version en 2011, réécrite fin 2026 en HTML, CSS et JavaScript natifs, sans dépendance ni serveur.
 
+**Open source, sous [licence MIT](LICENSE "Licence MIT : texte complet").** Tout le code est ici, et chacun peut le lire, le modifier et le partager.
+
+**Aucune donnée personnelle récupérée.** Dans l'extension, vos liens, vos réglages et vos recherches récentes restent dans votre
+navigateur : ni compte, ni publicité, ni mesure d'audience. [Ce qui reste chez vous, ce qui part, et comment le vérifier](#vie-privée "Vie privée : plus bas dans cette page").
+
 ![La page bleue : le champ de recherche au milieu, les cartes de liens autour, l'horloge en bas à droite](boutiques/captures/1-page.png "La page bleue, celle du premier lancement")
 
 **[Essayer la page en ligne](https://fastwebstart.julienweb.fr/ "Essayer la page en ligne : fastwebstart.julienweb.fr, sans installation")**
 ou [installer l'extension](#installer-lextension "Installer l'extension : plus bas dans cette page") pour Chrome et Firefox.
 
-> **In English:** a fast new tab page. One search field for every site, your links as plain text cards, paste links in
-> any format, widgets, no server, no tracker. The interface is in French for now.
+> **In English:** a fast new tab page, open source under the MIT license. The extension collects no personal data: your links,
+> settings and recent searches stay in your browser, with no account, no ads and no analytics. One search field for every site,
+> your links as plain text cards, paste links in any format, widgets. The interface is in French for now.
 > Files for Chrome and Firefox are in the [releases](https://github.com/molokoloco/FastWebStart/releases "Releases: extension files for Chrome and Firefox").
 
 ## Ce qu'elle fait
@@ -44,6 +50,29 @@ se garde sous un nom, s'exporte et s'importe.
 
 ![Les réglages à droite, la page à gauche avec un fond vert](boutiques/captures/4-reglages.png "Les réglages, à côté de la page")
 
+## Vie privée
+
+L'extension n'envoie rien à JulienWeb : elle n'a pas de serveur.
+
+**Ce qui reste dans votre navigateur** : vos liens, vos réglages, vos widgets et vos 60 dernières recherches, pour vous les
+proposer pendant la frappe. Une case des réglages arrête cet enregistrement et efface la liste.
+
+**Ce qui part, et vers qui**
+- Votre recherche, quand vous la lancez : elle va au moteur ou au site que vous avez choisi.
+- Le texte tapé, vers Wikipédia, pour proposer des articles. Cette option est éteinte au départ dans l'extension.
+
+**Trois autorisations** : `storage` pour garder vos liens, `search` pour chercher avec le moteur du navigateur, `activeTab` pour
+lire l'adresse et le titre de l'onglet quand vous cliquez sur son bouton. Le contenu des pages visitées n'est jamais lu.
+
+**À vérifier vous-même** : `node outils/tester-reseau.js <dossier de travail>` ouvre l'extension dans Chrome, tape du texte, change de
+page et de thème, et relève chaque requête. Il n'en trouve aucune vers l'extérieur. Il allume ensuite Wikipédia, pour montrer
+qu'il sait voir un appel. Dans le code, la règle de sécurité en tête de [src/gabarit.html](src/gabarit.html "src/gabarit.html : la page et sa règle de sécurité") n'autorise les appels en arrière-plan que vers Wikipédia.
+
+**La page en ligne** marche de la même façon, à deux différences près : Wikipédia y est allumée au départ, et l'hébergeur reçoit
+l'adresse IP des visiteurs, comme pour tout site.
+
+Texte complet : [règles de confidentialité](https://fastwebstart.julienweb.fr/confidentialite/ "Règles de confidentialité de l'extension : fastwebstart.julienweb.fr").
+
 ## Installer l'extension
 
 L'extension n'est pas encore sur les boutiques de Chrome et de Firefox. Les deux fichiers sont dans la
@@ -61,15 +90,6 @@ L'extension n'est pas encore sur les boutiques de Chrome et de Firefox. Les deux
 3. Cliquez sur « Charger un module complémentaire temporaire » et choisissez le fichier.
 
 Avant de changer de version, exportez vos liens depuis les réglages, partie « Données ».
-
-## Vie privée
-
-Liens, réglages et historique restent dans le navigateur, sans compte, publicité ni mesure d'audience. La page n'appelle
-qu'un service extérieur : Wikipédia, qui reçoit le texte tapé pour proposer des articles. Cette option est éteinte au
-départ dans l'extension, allumée dans la page en ligne, et se change dans les réglages.
-
-L'extension demande trois autorisations : `storage` pour garder vos liens, `search` pour chercher avec le moteur du
-navigateur, `activeTab` pour lire l'adresse et le titre de l'onglet quand vous cliquez sur son bouton.
 
 ## Travailler dessus
 
@@ -100,11 +120,14 @@ node outils/tester-reglages.js <dossier de travail>  # page des réglages
 node outils/tester-couleurs.js <dossier de travail>  # pages bleue, blanche et rouge
 node outils/tester-clavier.js <dossier de travail>   # lettre qui allume les sites
 node outils/tester-pertes.js <dossier de travail>    # aucun lien perdu
+node outils/tester-reseau.js <dossier de travail>     # aucun appel vers l'extérieur
 node outils/tester-extension.js <dossier de travail> [dossier de l'extension]
 node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe> [dossier de l'extension]
 ```
 
 Le contrôle de Firefox attend celui de `C:/Program Files/Mozilla Firefox/`, pas celui du Microsoft Store.
+
+Un défaut, une idée : [ouvrir un ticket](https://github.com/molokoloco/FastWebStart/issues "Ouvrir un ticket : défauts et idées, sur GitHub").
 
 Versions : [CHANGELOG.md](CHANGELOG.md "CHANGELOG.md : ce qui change à chaque version"). Textes et autorisations pour les boutiques : [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md "CHROMEWEBSTORE.md : fiche pour les boutiques Chrome et Firefox").
 

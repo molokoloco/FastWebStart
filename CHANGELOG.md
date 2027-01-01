@@ -7,6 +7,7 @@ La plus récente en haut. À compléter à chaque version, avant de fabriquer l'
 - Huit thèmes, en un clic : JulienWeb, Noir et blanc, Marine, 2011, Papier, Forêt, Ardoise, Crépuscule. Ils ont leur onglet dans les réglages, avant Apparence.
 - Les pastilles de couleur sont remplacées par ces thèmes. Le fond et les titres se règlent toujours à la main, et les couleurs déjà choisies sont gardées.
 - Bouton « Ajouter cette page à mes liens » : il propose un nom court, le nom du site pour un accueil, le titre de la page sinon. Il reste modifiable.
+- Un contrôle relève les appels de l'extension vers l'extérieur : aucun, tant que vous ne lancez pas de recherche et que Wikipédia reste éteinte (`outils/tester-reseau.js`).
 
 ## 2.2.0, 01/01/2027
 

@@ -27,6 +27,8 @@ Mise à jour : 01/01/2027, version 2.3.0.
 > Deux mises en page autour d'un gros champ de recherche : colonnes ou lignes. En clair et en sombre. La page des réglages montre la vôtre à côté : huit thèmes, couleurs à vous, police des liens, densité, chaque changement se voit aussitôt. Une apparence se garde sous un nom.
 >
 > Vos liens et vos réglages s'exportent dans un fichier.
+>
+> Aucune donnée personnelle récupérée : liens, réglages et recherches récentes restent dans votre navigateur, sans compte, publicité ni mesure d'audience. L'extension est open source, sous licence MIT : github.com/molokoloco/FastWebStart
 
 ## Autorisations
 
@@ -43,7 +45,7 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 ## Données
 
 - Bouton « Ajouter cette page » : l'adresse et le titre de l'onglet sont lus au clic, puis gardés sur l'appareil avec les autres liens.
-- Liens, réglages et historique de recherche restent sur l'appareil. Rien n'est envoyé à JulienWeb.
+- Liens, réglages et historique de recherche restent sur l'appareil. Rien n'est envoyé à JulienWeb : `outils/tester-reseau.js` le contrôle.
 - Suggestions de Wikipédia : éteintes au départ. Si la personne les allume, le texte tapé est envoyé à fr.wikipedia.org. Firefox demande alors son accord (`searchTerms`).
 - Un widget s'exécute dans un cadre isolé : il ne voit ni les liens, ni les réglages, ni les recherches, et la politique de sécurité de ce cadre bloque ses requêtes vers le réseau.
 
