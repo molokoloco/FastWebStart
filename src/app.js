@@ -28,10 +28,12 @@ const FWS = (() => {
   /** La liste de la personne, complétée si elle date d'avant les trois pages, sinon celle d'origine. */
   function lireCartes(ecrire = true) {
     perso = memoire.lire('fws-cartes', null); if (!valides(perso)) { perso = null; return copie(FWS_DEFAUT); }
-    const avant = perso; perso = Commun.completer(perso, FWS_DEFAUT); if (ecrire && !avant.every((c) => c.p && !c.o)) memoire.ecrire('fws-cartes', perso);
+    const avant = perso, complet = Commun.completer(perso, FWS_DEFAUT); perso = Commun.partout(complet, FWS_DEFAUT); const n = perso.filter((c, i) => c.p !== complet[i].p).length;
+    if (ecrire && (n || !avant.every((c) => c.p && !c.o))) memoire.ecrire('fws-cartes', perso);
+    if (ecrire && n) passees = { n, avant: complet.map((c, i) => (c.p === perso[i].p ? c : { ...c, f: 1 })) };
     return perso;
   }
-  let perso, cartes = lireCartes();
+  let perso, passees = null, cartes = lireCartes(); // passees : cartes personnelles qui viennent de passer sur les trois pages, à dire une fois
   const reg = { ...Commun.REGLAGES, ...EXT?.reglages, ...Commun.lireReglages(memoire.lire('fws-reglages', {})) };
   { const avant = memoire.lire('fws-reglages', {}); if (avant?.taille || (avant?.mise && avant.mise !== reg.mise) || (avant?.px !== undefined && Object.keys(Commun.DENSITES.tres).some((k) => avant[k] !== reg[k]))) memoire.ecrire('fws-reglages', reg); } // mesures d'avant les quatre densités, mises en page retirées : réécrites une fois pour toutes
   const CONNUS = FWS_DEFAUT.flatMap((c) => c.l);
@@ -349,7 +351,7 @@ const FWS = (() => {
     if (!trouve.liens.length) { avis('Aucun lien trouvé dans ce que vous avez déposé.'); return; }
     const c = trouver(id), neufs = Extraire.completer(trouve.liens, CONNUS), deja = new Set(c.l.map((x) => Extraire.cle(x.u))), n = neufs.filter((x) => !deja.has(Extraire.cle(x.u))).length;
     if (!n) { avis(`Déjà dans la carte ${c.n}.`); return; }
-    changer(n > 1 ? `${n} liens ajoutés à ${c.n}.` : `Lien ajouté à ${c.n}.`, () => fusion(c.l, neufs, i));
+    changer(`${n > 1 ? `${n} liens ajoutés` : 'Lien ajouté'} à ${c.n}, ${Commun.dire(c.p)}.`, () => fusion(c.l, neufs, i));
   }
 
   // ---------------------------------------------------------------- éditeur de carte
@@ -366,9 +368,9 @@ const FWS = (() => {
     edR.checked = brouillon?.rech ?? false;
     const nouveau = !c && !edition.ajout;
     $('#ed-titre').textContent = edition.ajout ? 'Ajouter des liens' : nouveau ? 'Nouvelle carte' : `Modifier la carte ${c.n}`;
-    $('#ed-p-nom').hidden = edition.ajout; $('#ed-p-dest').hidden = !edition.ajout; $('#ed-p-page').hidden = $('#ed-p-couleur').hidden = edition.ajout;
+    $('#ed-p-nom').hidden = edition.ajout; $('#ed-p-dest').hidden = !edition.ajout; $('#ed-p-page').hidden = edition.ajout;
     $('#ed-nom').value = brouillon?.nom ?? c?.n ?? ''; $('#ed-page').value = brouillon?.page ?? c?.z ?? 'haut';
-    $('#ed-couleur').value = brouillon?.couleur ?? c?.p ?? reg.couleur;
+    $('#ed-couleur').disabled = false; $('#ed-couleur').value = brouillon?.couleur ?? c?.p ?? 'toutes';
     $('[data-ed="supprimer"]').hidden = !c || edition.ajout; $('[data-ed="origine"]').hidden = !FWS_DEFAUT.some((x) => x.id === edition.id);
     edT.value = brouillon?.texte ?? (texte || Extraire.enTexte(edition.liens));
     edition.depart = brouillon?.depart ?? $('#ed-nom').value + '\n' + $('#ed-page').value + $('#ed-couleur').value + '\n' + (texte ? '' : edT.value);
@@ -377,9 +379,16 @@ const FWS = (() => {
   }
   function destinations(dossiers = 0) {
     if (!edition.ajout) return; const s = $('#ed-dest'), garde = s.value;
-    s.innerHTML = (dossiers > 1 ? `<option value="+">Une carte par dossier trouvé (${dossiers})</option>` : '') + '<option value="">Une nouvelle carte</option>' + visibles().map((c) => `<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('');
+    s.innerHTML = (dossiers > 1 ? `<option value="+">Une carte par dossier trouvé (${dossiers})</option>` : '') + '<option value="">Une nouvelle carte</option>' + ['toutes', reg.couleur].map((p) => { const l = visibles().filter((c) => c.p === p); return l.length ? `<optgroup label="${p === 'toutes' ? 'Sur les trois pages' : `Page ${p} seulement`}">${l.map((c) => `<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('')}</optgroup>` : ''; }).join('');
     if ([...s.options].some((o) => o.value === garde)) s.value = garde; if (dossiers > 1 && !edition.dossiersVus) { edition.dossiersVus = true; s.value = '+'; }
+    pageDest();
   }
+  /** Une carte neuve va sur la page choisie, les trois au départ ; une carte existante garde la sienne, montrée sans pouvoir la changer ici. */
+  function pageDest() {
+    const c = trouver($('#ed-dest').value), s = $('#ed-couleur'); if (c) { if (!s.disabled) edition.pageNeuve = s.value; s.value = c.p; } else if (s.disabled) s.value = edition.pageNeuve;
+    s.disabled = Boolean(c);
+  }
+  $('#ed-dest').addEventListener('change', pageDest);
   function apercu() {
     const r = lireEd(), n = r.liens.length; edition.apercu = r.liens; destinations(new Set(r.liens.map((l) => l.g).filter(Boolean)).size);
     $('#ed-bilan').textContent = !edT.value.trim() ? 'Les liens trouvés s\'affichent ici.' : !n ? 'Aucune adresse trouvée pour l\'instant.' : `${n} lien${n > 1 ? 's' : ''}${r.format === 'texte' ? '' : `, lu${n > 1 ? 's' : ''} en ${r.format}`}${r.ecartes ? `, ${r.ecartes} doublon${r.ecartes > 1 ? 's' : ''} écarté${r.ecartes > 1 ? 's' : ''}` : ''}`;
@@ -439,10 +448,10 @@ const FWS = (() => {
       if (!liens.length) { e.preventDefault(); edT.focus(); return; }
       const dest = $('#ed-dest').value, groupes = new Map();
       if (dest === '+') liens.forEach((l) => { const g = l.g || 'Autres liens'; groupes.set(g, [...(groupes.get(g) || []), l]); }); else groupes.set(dest ? null : (liens.find((l) => l.g)?.g || 'Mes liens'), liens);
-      let premier = null;
-      changer(`${liens.length} lien${liens.length > 1 ? 's' : ''} enregistré${liens.length > 1 ? 's' : ''}.`, () => groupes.forEach((l, g) => {
-        let c = g === null ? trouver(dest) : visibles().find((x) => plat(x.n) === plat(g));
-        if (!c) { c = { id: nouvelId(), n: g.slice(0, 40), z: 'bas', p: reg.couleur, l: [] }; cartes.push(c); }
+      let premier = null; const p = $('#ed-couleur').value, s = liens.length > 1 ? 's' : '', ou = groupes.size > 1 ? '' : ` dans ${dest ? trouver(dest)?.n ?? '' : [...groupes.keys()][0].slice(0, 40)}`;
+      changer(`${liens.length} lien${s} enregistré${s}${ou}, ${Commun.dire(p)}.`, () => groupes.forEach((l, g) => {
+        let c = g === null ? trouver(dest) : cartes.find((x) => x.p === p && plat(x.n) === plat(g.slice(0, 40)));
+        if (!c) { c = { id: nouvelId(), n: g.slice(0, 40), z: 'bas', ...Commun.surPage(p), l: [] }; cartes.push(c); }
         fusion(c.l, l.map(({ u, t, r }) => ({ u, t, r }))); premier ??= c.id;
       }));
       $(`.carte[data-id="${CSS.escape(premier)}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -450,13 +459,13 @@ const FWS = (() => {
       const c = trouver(edition.id), z = $('#ed-page').value, n = $('#ed-nom').value.trim() || c?.n || 'Sans nom', p = $('#ed-couleur').value, l = liens.map(({ u, t, r }) => ({ u, t, r }));
       // un lien arrivé dans la carte pendant ce temps, depuis un autre onglet ou le bouton du navigateur, reste
       const connu = new Set(edition.depuis.map((x) => Extraire.cle(x.u))); if (c) fusion(l, c.l.filter((x) => !connu.has(Extraire.cle(x.u))));
-      changer(`Carte ${nommer({ n, p })} enregistrée.`, () => { if (c) Object.assign(c, { n, z, p, l }); else cartes.push({ id: nouvelId(), n, z, p, l }); });
+      changer(`Carte ${nommer({ n, p })} enregistrée.`, () => { const x = { n, z, ...Commun.surPage(p), l }; if (c) Object.assign(c, x); else cartes.push({ id: nouvelId(), ...x }); });
     }
   });
   const edModifie = () => $('#ed-nom').value + '\n' + $('#ed-page').value + $('#ed-couleur').value + '\n' + edT.value !== edition.depart && !(edition.ajout && !edT.value.trim());
   ed.addEventListener('close', () => {
     const fait = ed.returnValue; ed.returnValue = ''; if (fait || !edModifie()) return;
-    const b = { ...edition, nom: $('#ed-nom').value, page: $('#ed-page').value, couleur: $('#ed-couleur').value, texte: edT.value, rech: edR.checked };
+    const b = { ...edition, nom: $('#ed-nom').value, page: $('#ed-page').value, couleur: $('#ed-couleur').disabled ? edition.pageNeuve : $('#ed-couleur').value, texte: edT.value, rech: edR.checked };
     avis('Changements non enregistrés.', 'Les reprendre', () => ouvrirEditeur({ id: b.id, brouillon: b }));
   });
 
@@ -588,6 +597,7 @@ const FWS = (() => {
     if (e.key === 'fws-cartes') { cartes = lireCartes(false); passe.length = 0; dessiner(); } // annuler ici effacerait un lien ajouté ailleurs
     if (e.key === 'fws-reglages') { Object.assign(reg, Commun.REGLAGES, EXT?.reglages, Commun.lireReglages(memoire.lire('fws-reglages', {}))); appliquer(); }
   });
+  if (passees) { passe.push({ cartes: passees.avant, perso: true }); avis(passees.n > 1 ? `Vos ${passees.n} cartes personnelles se voient maintenant sur les trois pages.` : 'Votre carte personnelle se voit maintenant sur les trois pages.', 'Annuler', annuler); }
   premierLancement();
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => {
     // Nouvelle version reçue : la page se rouvre d'elle-même, sauf si on est en train de s'en servir

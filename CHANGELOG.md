@@ -2,6 +2,13 @@
 
 La plus récente en haut. À compléter à chaque version, avant de fabriquer l'extension.
 
+## 2.4.0, 01/01/2027
+
+- Bleue, Blanche et Rouge ne changent plus que les liens. Le fond, les titres et le thème choisis valent pour les trois pages.
+- Une carte que vous créez se voit sur les trois pages. Le choix « Page » la réserve à une seule.
+- Vos cartes déjà créées passent aussi sur les trois pages, une seule fois. Un message le dit, avec « Annuler ». Aucun lien ne change.
+- « Ranger les liens dans » classe les cartes : sur les trois pages, ou sur une seule.
+
 ## 2.3.1, 01/01/2027
 
 - Le bas de la page affiche le numéro de version.

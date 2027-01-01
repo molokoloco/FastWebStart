@@ -15,7 +15,7 @@
   };
   let reg = {};
   const relire = () => { reg = { ...ORIGINE, ...lireReglages(memoire.lire('fws-reglages', {})) }; };
-  const cartes = () => { const v = memoire.lire('fws-cartes', null); return valides(v) ? Commun.completer(v, FWS_DEFAUT) : FWS_DEFAUT; };
+  const cartes = () => { const v = memoire.lire('fws-cartes', null); return valides(v) ? Commun.partout(Commun.completer(v, FWS_DEFAUT), FWS_DEFAUT) : FWS_DEFAUT; };
   const styles = () => { const v = memoire.lire('fws-styles', []); return (Array.isArray(v) ? v : []).filter((s) => s && typeof s.n === 'string').map((s) => ({ n: s.n.slice(0, 30), r: { ...apparence(ORIGINE), ...lireReglages(s.r, APPARENCE) } })); };
   const apparence = (r) => Object.fromEntries(APPARENCE.map((k) => [k, r[k]]));
 
@@ -55,13 +55,13 @@
     if ($('#moteur').selectedIndex < 0) $('#moteur').value = ORIGINE.moteur;
     for (const m of $$('#mises .mini')) window.FWSPoser({ ...reg, mise: m.dataset.mise }, m);
     const habit = habitDe(reg);
-    $$('#habits .mini').forEach((m, i) => window.FWSPoser({ ...reg, mise: 'colonnes', couleur: 'bleue', ...Object.values(THEMES)[i].r }, m));
+    $$('#habits .mini').forEach((m, i) => window.FWSPoser({ ...reg, mise: 'colonnes', ...Object.values(THEMES)[i].r }, m));
     for (const x of $$('[name="habit"]')) x.checked = x.value === habit;
     $('#n-habit').hidden = !!habit;
     for (const b of $$('[data-densite]')) b.setAttribute('aria-pressed', String(Object.entries(DENSITES[b.dataset.densite]).every(([k, v]) => reg[k] === v)));
     const [fond, titre] = teintes(), tl = $('#titre-libre'), fl = $('#fond-libre'); if (document.activeElement !== tl) tl.value = titre; if (document.activeElement !== fl) fl.value = fond;
     $('#n-titre').hidden = !/^#/.test(reg.titre) || contraste(reg.titre, getComputedStyle(document.documentElement).getPropertyValue('--fond')) >= 3;
-    $('#n-theme').hidden = !reg.fond || reg.fond === 'nb'; $('#n-fond').hidden = reg.couleur === 'bleue';
+    $('#n-theme').hidden = !reg.fond || reg.fond === 'nb';
     montrerStyles(); montrerCartes(); montrerWidgets(); $('[data-agir="liens-avant"]').hidden = !memoire.lire('fws-avant', null);
   }
   const habitDe = (r) => Object.keys(THEMES).find((k) => THEMES[k].r.fond === r.fond && THEMES[k].r.titre === r.titre);
@@ -97,7 +97,7 @@
   // ---------------------------------------------------------------- changer
   document.addEventListener('change', (e) => {
     const x = e.target;
-    if (x.name === 'habit') regler({ ...THEMES[x.value].r, couleur: 'bleue' }); // un thème habille la page bleue : elle vient devant, le choix se voit tout de suite
+    if (x.name === 'habit') regler(THEMES[x.value].r);
     else if (x.type === 'radio' && x.name) regler({ [x.name]: x.value });
     else if (x.dataset.reg) { regler({ [x.dataset.reg]: x.type === 'checkbox' ? x.checked : x.value }); if (x.dataset.reg === 'histo' && !x.checked) memoire.oter('fws-histo'); }
     else if (x.dataset.carte) regler({ cachees: x.checked ? reg.cachees.filter((i) => i !== x.dataset.carte) : [...reg.cachees, x.dataset.carte] });
@@ -116,7 +116,7 @@
   let fichierPour = null;
   const choisirFichier = (f) => { fichierPour = f; const x = $('#fichier'); x.value = ''; x.click(); };
   $('#fichier').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) fichierPour(await f.text()); });
-  const carteLue = (c) => ({ id: c.id, n: String(c.n), z: c.z === 'bas' ? 'bas' : 'haut', ...(/^(bleue|blanche|rouge|toutes)$/.test(c.p) && { p: c.p }), l: c.l.filter((l) => Extraire.exacte(l?.u)).map((l) => ({ u: Extraire.exacte(l.u), t: String(l.t ?? '') || Extraire.nomDeDomaine(l.u), r: Extraire.exacte(l.r) })) });
+  const carteLue = (c) => ({ id: c.id, n: String(c.n), z: c.z === 'bas' ? 'bas' : 'haut', ...(/^(bleue|blanche|rouge|toutes)$/.test(c.p) && { p: c.p }), ...(c.f && { f: 1 }), l: c.l.filter((l) => Extraire.exacte(l?.u)).map((l) => ({ u: Extraire.exacte(l.u), t: String(l.t ?? '') || Extraire.nomDeDomaine(l.u), r: Extraire.exacte(l.r) })) });
   /** Les liens remplacés restent repris d'un clic (« Revenir à mes liens d'avant »). Pas la place de les garder : on s'en passe. */
   function mettreDeCote() { const v = localStorage.getItem('fws-cartes'); if (v) try { localStorage.setItem('fws-avant', v); } catch { memoire.oter('fws-avant'); } }
   const stylesLus = (v) => (Array.isArray(v) ? v : []).filter((s) => s && typeof s.n === 'string' && s.r).map((s) => ({ n: s.n.slice(0, 30), r: lireReglages(s.r, APPARENCE) }));
@@ -135,7 +135,7 @@
         }
         const lues = x.cartes.map(carteLue), perdus = x.cartes.reduce((n, c, i) => n + c.l.length - lues[i].l.length, 0);
         avecRetour(`Export rétabli.${perdus ? ` ${perdus} lien${perdus > 1 ? 's' : ''} illisible${perdus > 1 ? 's' : ''} laissé${perdus > 1 ? 's' : ''} de côté.` : ''}`, () => {
-          mettreDeCote(); memoire.ecrire('fws-cartes', lues);
+          mettreDeCote(); memoire.ecrire('fws-cartes', Commun.partout(lues, FWS_DEFAUT));
           // dans l'extension, l'envoi à Wikipédia garde son réglage : il demande un accord que le fichier ne donne pas
           if (x.reglages) memoire.ecrire('fws-reglages', { ...ORIGINE, ...lireReglages(x.reglages), ...(EXT && { wiki: reg.wiki }) });
           if (x.styles) ajouterStyles(stylesLus(x.styles));

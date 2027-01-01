@@ -26,21 +26,11 @@
   --champ: #fff; --champ-texte: #16202f; --champ-bord: transparent;
 }
 
-/* Pages blanche et rouge. La page bleue est l'origine. */
-[data-couleur="blanche"][data-mise] {
-  --fond: light-dark(#fff, #26292e); --fond2: light-dark(#e3e9ef, #15171a); --texte: light-dark(#1c2433, #f1f3f6); --doux: light-dark(#4d5768, #b6bdc8);
-  --survol: light-dark(rgb(28 36 51 / .09), rgb(255 255 255 / .14)); --trait: light-dark(rgb(28 36 51 / .2), rgb(255 255 255 / .22)); --accent: light-dark(#2b374b, #eef1f5); --sur-accent: light-dark(#fff, #1c2433); --marque: light-dark(#1f5f9e, #fff2a8);
-  --champ: light-dark(#fff, #0f1113); --champ-texte: var(--texte); --champ-bord: light-dark(#76839a, #7d8694);
-}
-[data-couleur="rouge"][data-mise] {
-  --fond: light-dark(#8c2a3c, #4c1622); --fond2: light-dark(#a33d17, #53210d); --doux: #ffe4dc; --accent: #fff4f0; --sur-accent: #6b1a22;
-}
-
 /* Les titres ont leur couleur à eux, choisie dans les réglages : --tc sur fond clair, --tf sur fond foncé */
 :root { --tc: #8a4a00; --tf: #ffbf47; }
 [data-titre="ciel"] { --tc: #00608f; --tf: #63cdff; } [data-titre="menthe"] { --tc: #0a6845; --tf: #6fe3b0; } [data-titre="corail"] { --tc: #a83216; --tf: #ff9d85; } [data-titre="lilas"] { --tc: #6a3fb0; --tf: #cdb4ff; }
 [data-mise] { --titre: light-dark(var(--tc), var(--tf)); }
-[data-mise]:not([data-couleur="blanche"], [data-fond]) { --titre: color-mix(in srgb, var(--tf) 50%, #fff); }
+[data-mise]:not([data-fond]) { --titre: color-mix(in srgb, var(--tf) 50%, #fff); }
 [data-titre="liens"][data-mise] { --titre: var(--texte); }
 
 /* Fond choisi dans les réglages : init.js dit s'il est foncé ou clair, le reste s'en déduit */
@@ -120,6 +110,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 #propositions li:hover, #propositions [aria-selected="true"] { background: var(--d-creux); } #propositions [aria-selected="true"] { box-shadow: inset 3px 0 var(--d-accent); }
 
 /* ---------- cartes */
+/* Bleue, blanche ou rouge (data-couleur) : ce choix change les cartes affichées, jamais les couleurs */
 /* Colonnes à leur largeur exacte ; --n, le nombre de cartes de la plus longue rangée, garde le haut et le bas sur la même grille */
 .zone { --entre: round(var(--ecart) / 2, 1px); --rang: calc(var(--n, 10) * (var(--col) + var(--entre)) - var(--entre)); display: grid; grid-template-columns: repeat(auto-fill, var(--col)); justify-content: center; gap: var(--ecart) var(--entre); width: 100%; max-width: var(--rang); margin-inline: auto; }
 [data-attente] .zone { visibility: hidden; }
@@ -168,7 +159,6 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 #foxy { display: none; position: absolute; top: 100%; left: 0; height: 108px; overflow: hidden; pointer-events: none; transform: translateX(min(var(--x, 78vw) - 50%, 100vw - 100%)); transition: transform .3s ease-out; }
 #foxy svg { width: 240px; height: 135px; stroke: none; margin-top: -27px; } #foxy .pupilles { transform: translate(var(--ox, 0), var(--oy, 0)); }
 .f1 { fill: #bfe0f7; } .f2 { fill: #fff; } .f3 { fill: #1c3557; } .f4 { fill: #fff; }
-[data-couleur="blanche"] .f1 { fill: light-dark(#a7bbcd, #c9d1da); } [data-couleur="rouge"] .f1 { fill: #ffcabd; } [data-couleur="rouge"] .f3 { fill: #57191f; }
 
 /* ---------- fenêtres */
 dialog, [popover] { font-size: 16px; color: var(--d-texte); background: var(--d-fond); border: 1px solid var(--d-trait); border-radius: 10px; }
@@ -180,7 +170,7 @@ dialog h1 { font-size: 21px; line-height: 1.3; } dialog h2 { font-size: 16px; li
 .d-tete { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
 .fermer { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; margin: -4px -8px 0 0; } .fermer:hover { background: var(--d-creux); }
 .d-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; align-items: end; } .d-champs label:not(.coche) { display: block; font-size: 14px; color: var(--d-doux); margin-bottom: 4px; }
-dialog :is(input:not([type="checkbox"], [type="range"], [type="color"]), select, textarea), [popover] select { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid var(--d-bord); border-radius: 6px; background: var(--d-creux); color: var(--d-texte); } select option { background: var(--d-fond); color: var(--d-texte); }
+dialog :is(input:not([type="checkbox"], [type="range"], [type="color"]), select, textarea), [popover] select { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid var(--d-bord); border-radius: 6px; background: var(--d-creux); color: var(--d-texte); } select :is(option, optgroup) { background: var(--d-fond); color: var(--d-texte); } dialog select:disabled { opacity: .7; }
 dialog input[type="range"] { width: 100%; height: 38px; margin: 0; accent-color: var(--d-accent); } dialog input[type="color"] { width: 64px; height: 38px; }
 .coche { display: flex; gap: 8px; align-items: start; min-height: 28px; padding: 3px 0; } .coche input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--d-accent); } .coches { display: grid; gap: 6px; }
 dialog button:not(.fermer, .lien, .principal, [data-l]) { min-height: 38px; padding: 6px 14px; border: 1px solid var(--d-bord); border-radius: 6px; background: none; } dialog button:not(.principal, :disabled):hover { background: var(--d-creux); }

@@ -35,7 +35,8 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 
 ## Trois pages, deux mises en page
 
-- **Bleue** : les sites les plus officiels. **Rouge** : médias indépendants, Linux et logiciels libres, sans les services Google (restent deux outils pour développeurs, web.dev et PageSpeed). **Blanche** : un peu des deux, en plus court. On passe de l'une à l'autre par `Alt` + `B`, `W` ou `R`.
+- **Bleue** : les sites les plus officiels. **Rouge** : médias indépendants, Linux et logiciels libres, sans les services Google (restent deux outils pour développeurs, web.dev et PageSpeed). **Blanche** : un peu des deux, en plus court. On passe de l'une à l'autre par `Alt` + `B`, `W` ou `R`. Seuls les liens changent, jamais les couleurs.
+- **Vos cartes** : elles se voient sur les trois pages. Le choix « Page » en réserve une à la bleue, à la blanche ou à la rouge.
 - **Colonnes ou lignes** : deux mises en page autour d'un gros champ de recherche.
 
 ![La page rouge : médias indépendants, logiciels libres et outils sans Google](images/page-rouge.png "La page rouge")
@@ -79,13 +80,13 @@ L'extension n'est pas encore sur les boutiques de Chrome et de Firefox. Les deux
 [dernière version publiée](https://github.com/molokoloco/FastWebStart/releases/latest "Dernière version publiée : fichiers pour Chrome et Firefox").
 
 **Chrome 125 ou plus récent**
-1. Téléchargez `fast-web-start-2.3.1-chrome.zip` et décompressez-le dans un dossier que vous garderez : Chrome y relit l'extension à chaque démarrage.
+1. Téléchargez `fast-web-start-2.4.0-chrome.zip` et décompressez-le dans un dossier que vous garderez : Chrome y relit l'extension à chaque démarrage.
 2. Ouvrez `chrome://extensions` et activez le mode développeur, en haut à droite.
 3. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier.
 4. Ouvrez un nouvel onglet. Si Chrome demande une confirmation, gardez la page.
 
 **Firefox 154 ou plus récent**, pour un essai : Firefox retire à sa fermeture une extension que Mozilla n'a pas encore signée.
-1. Téléchargez `fast-web-start-2.3.1-firefox.zip`.
+1. Téléchargez `fast-web-start-2.4.0-firefox.zip`.
 2. Ouvrez `about:debugging`, puis « Ce Firefox ».
 3. Cliquez sur « Charger un module complémentaire temporaire » et choisissez le fichier.
 
@@ -119,6 +120,7 @@ node outils/verifier-liens.js                        # adresses de src/liens.txt
 node outils/tester-reglages.js <dossier de travail>  # page des réglages
 node outils/tester-couleurs.js <dossier de travail>  # pages bleue, blanche et rouge
 node outils/tester-clavier.js <dossier de travail>   # lettre qui allume les sites
+node outils/tester-perso.js <dossier de travail>     # cartes personnelles, sur trois pages ou une seule
 node outils/tester-pertes.js <dossier de travail>    # aucun lien perdu
 node outils/tester-reseau.js <dossier de travail>     # aucun appel vers l'extérieur
 node outils/tester-extension.js <dossier de travail> [dossier de l'extension]

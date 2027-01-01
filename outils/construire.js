@@ -21,7 +21,7 @@ for (const bloc of lire('liens.txt').split(/^(?=# )/m).filter((b) => b.startsWit
 const ecrits = cartes.flatMap((c) => c.l).filter((l) => l.u);
 for (const c of cartes) c.l = c.l.map((l) => { const x = l.u ? l : ecrits.find((e) => e.t === l); if (!x) throw new Error(`${c.n} : lien inconnu « ${l} »`); return x; });
 
-const VERSION = '2.3.1'; // celle de la page et des deux extensions
+const VERSION = '2.4.0'; // celle de la page et des deux extensions
 const sortie = {};
 const FOND = /fond: '(#[0-9a-f]{6})'/.exec(lire('commun.js'))[1]; // le même avant et après le premier affichage
 const init = lire('init.js').trim().replaceAll('/*FOND*/', FOND), empreinte = createHash('sha256').update(init).digest('base64');

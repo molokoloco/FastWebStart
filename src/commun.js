@@ -60,11 +60,20 @@ const Commun = (() => {
     });
     return r;
   }
+  /**
+   * Une carte personnelle se voit sur les trois pages, sauf si la personne en a choisi une (f, posé par l'éditeur). Avant la 2.4.0, elle
+   * naissait sur la page ouverte, sans le dire. Reconnue à son identifiant : « c » et l'heure de sa création.
+   */
+  const pageDe = (c, defaut) => (!c.f && /^c[0-9a-z]{8,11}$/.test(c.id) && !defaut.some((x) => x.id === c.id) ? 'toutes' : c.p || 'toutes');
+  const partout = (v, defaut) => v.map((c) => (c.p && pageDe(c, defaut) !== c.p ? { ...c, p: 'toutes' } : c));
+  /** La page d'une carte, à ranger dans la carte ; une seule page est toujours un choix de la personne. */
+  const surPage = (p) => ({ p, f: p === 'toutes' ? undefined : 1 });
+  const dire = (p) => (p === 'toutes' ? 'sur les trois pages' : `page ${p} seulement`);
   /** Page reprise telle quelle par « Précédent » : si les liens ou les réglages ont changé entre-temps, elle se recharge. */
   function auRetour() {
     const etat = () => { try { return JSON.stringify(Object.entries(localStorage).filter(([k]) => /^fws-(cartes|reglages|widgets|styles)$/.test(k)).sort()); } catch { return ''; } };
     let parti = ''; addEventListener('pagehide', () => { parti = etat(); });
     addEventListener('pageshow', (e) => { if (e.persisted && parti !== etat()) location.reload(); });
   }
-  return { completer, auRetour, colonnes, MESURES, DENSITES, THEMES, REGLAGES, APPARENCE, WIDGETS, NAV, MOTEURS, lireReglages, valides };
+  return { completer, pageDe, partout, surPage, dire, auRetour, colonnes, MESURES, DENSITES, THEMES, REGLAGES, APPARENCE, WIDGETS, NAV, MOTEURS, lireReglages, valides };
 })();
