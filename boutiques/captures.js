@@ -29,7 +29,7 @@ const VUES = [
   { nom: '2-chercher', reglages: {}, geste: taper('w'), pret: "document.querySelectorAll('.pareil').length > 0 && document.querySelector('.widget iframe:not(.attend)')" },
   { nom: '3-coller', reglages: {}, geste: `document.querySelector('[data-agir=ajouter]').click(); const t = document.querySelector('#ed-texte'); t.value = ${JSON.stringify(COURRIEL)}; t.dispatchEvent(new Event('input', { bubbles: true })); t.blur()`, pret: "document.querySelectorAll('#ed-liste li').length === 5" },
   { nom: '4-reglages', page: 'reglages.html', reglages: { fond: 'foret', titre: 'theme' }, pret: "document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length > 400" },
-  { nom: '5-lignes', reglages: { mise: 'lignes', couleur: 'blanche', theme: 'clair' }, pret: "document.querySelector('.widget iframe:not(.attend)')" },
+  { nom: '5-lignes', reglages: { mise: 'lignes', couleur: 'blanche', fond: 'julienweb', titre: 'theme' }, pret: "document.querySelector('.widget iframe:not(.attend)')" },
 ];
 
 (async () => {

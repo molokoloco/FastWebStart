@@ -1,7 +1,7 @@
 # Fiche des boutiques d'extensions
 
 Textes à copier dans le tableau de bord du Chrome Web Store et d'addons.mozilla.org. Rien n'est encore déposé.
-Mise à jour : 01/01/2027, version 2.3.1.
+Mise à jour : 01/01/2027, version 2.4.0.
 
 ## Fiche
 
@@ -17,6 +17,8 @@ Mise à jour : 01/01/2027, version 2.3.1.
 > Tapez votre recherche. Entrée la lance avec le moteur réglé dans votre navigateur ; un clic sur un site la lance chez lui.
 >
 > Vos liens se modifient dans un champ de texte, une adresse et son titre par ligne. Collez une page web, des marque-pages, du JSON ou un mail : les liens et leurs titres sont retrouvés.
+>
+> Trois listes de liens au choix, d'un clic : la bleue part des grands sites, la rouge réunit logiciels libres et médias indépendants, la blanche prend un peu des deux. Vos propres cartes se voient sur les trois.
 >
 > Un bouton du navigateur ajoute la page ouverte à vos liens, dans la carte de votre choix.
 >
@@ -80,15 +82,16 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 
 ## Avant le dépôt
 
-- [ ] Page de confidentialité : https://fastwebstart.julienweb.fr/confidentialite/, à donner aux boutiques une fois vue en ligne. Source : `confidentialite/`, à relire contre le code à chaque changement de données ou d'autorisation.
-- [x] Captures en 1280 × 800 : cinq images dans `boutiques/captures/`, les mêmes pour Chrome et Firefox, à déposer dans l'ordre des numéros. À refaire si la page change d'allure : `node outils/construire-extension.js <dossier>`, puis `node boutiques/captures.js <dossier de travail> <dossier>/chrome`.
+- [x] Page de confidentialité : https://fastwebstart.julienweb.fr/confidentialite/, en ligne, juste pour la 2.4.0. Source : `confidentialite/`, à relire contre le code à chaque changement de données ou d'autorisation.
+- [x] Captures en 1280 × 800 : cinq images dans `boutiques/captures/`, les mêmes pour Chrome et Firefox, à déposer dans l'ordre des numéros, refaites pour la 2.4.0. À refaire si la page change d'allure : `node outils/construire-extension.js <dossier>`, puis `node boutiques/captures.js <dossier de travail> <dossier>/chrome`.
 - [x] Petite image de présentation en 440 × 280 : `boutiques/presentation.png`, choisie le 01/01/2027, source `boutiques/presentation.html`
-- [x] Essais automatiques dans Chrome et Firefox 162 (31/12/2026)
+- [x] Essais automatiques de la 2.4.0 dans Chrome et Firefox (01/01/2027)
 - [ ] Marques citées dans les liens livrés : à garder dans la page, jamais dans le nom ni le résumé
 
 ## Versions
 
-- **2.3.1** (01/01/2027, pas encore déposée) : le numéro de version en bas de la page.
+- **2.4.0** (01/01/2027, pas encore déposée) : bleue, blanche et rouge ne changent que les liens ; les cartes personnelles se voient sur les trois pages.
+- **2.3.1** (01/01/2027, jamais déposée) : le numéro de version en bas de la page.
 - **2.3.0** (01/01/2027, jamais déposée) : huit thèmes de couleurs, dans leur propre onglet des réglages.
 - **2.2.0** (01/01/2027, jamais déposée) : deux mises en page, Colonnes et Lignes ; le lien de l'extension mène à fastwebstart.julienweb.fr.
 - **2.1.0** (31/12/2026, jamais déposée) : une seule densité, titres en Poppins, Foxy ne cache plus de nom.
