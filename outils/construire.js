@@ -21,6 +21,7 @@ for (const bloc of lire('liens.txt').split(/^(?=# )/m).filter((b) => b.startsWit
 const ecrits = cartes.flatMap((c) => c.l).filter((l) => l.u);
 for (const c of cartes) c.l = c.l.map((l) => { const x = l.u ? l : ecrits.find((e) => e.t === l); if (!x) throw new Error(`${c.n} : lien inconnu « ${l} »`); return x; });
 
+const VERSION = '2.3.1'; // celle de la page et des deux extensions
 const sortie = {};
 const FOND = /fond: '(#[0-9a-f]{6})'/.exec(lire('commun.js'))[1]; // le même avant et après le premier affichage
 const init = lire('init.js').trim().replaceAll('/*FOND*/', FOND), empreinte = createHash('sha256').update(init).digest('base64');
@@ -31,6 +32,7 @@ let page = lire('gabarit.html');
 const { colonnes } = new Function(lire('commun.js') + '; return Commun;')();
 const grilles = ['bleue', 'blanche', 'rouge'].map((c) => `[data-couleur="${c}"] { --n: ${colonnes(cartes, c)}; }`).join('');
 page = poser(page, '/*CSS*/', serrer(poser(lire('style.css'), '/*COLONNES*/', grilles)));
+page = poser(page, '<!--VERSION-->', VERSION);
 page = poser(page, '<!--HAUT-->', Rendu.zone(cartes, 'haut'));
 page = poser(page, '<!--BAS-->', Rendu.zone(cartes, 'bas'));
 page = poser(page, '<script src="init.js"></script>', `<script>${init}</script>`);
@@ -55,4 +57,4 @@ sortie['sw.js'] = poser(poser(lire('sw.js'), '/*VERSION*/', version.digest('hex'
 for (const [f, c] of Object.entries(sortie)) { const p = path.join(SITE, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, c); }
 const ko = (c) => (gzipSync(c).length / 1024).toFixed(1) + ' Ko';
 console.log(`site/ : ${cartes.length} cartes, ${cartes.reduce((n, c) => n + c.l.length, 0)} liens · compressé : index.html ${ko(sortie['index.html'])}, app.js ${ko(sortie['app.js'])}, widgets.js ${ko(sortie['widgets.js'])}`);
-module.exports = { tete, couleurs, serrer, lire }; // repris par construire-extension.js
+module.exports = { VERSION, tete, couleurs, serrer, lire }; // repris par construire-extension.js

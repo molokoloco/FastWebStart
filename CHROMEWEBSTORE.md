@@ -1,7 +1,7 @@
 # Fiche des boutiques d'extensions
 
 Textes à copier dans le tableau de bord du Chrome Web Store et d'addons.mozilla.org. Rien n'est encore déposé.
-Mise à jour : 01/01/2027, version 2.3.0.
+Mise à jour : 01/01/2027, version 2.3.1.
 
 ## Fiche
 
@@ -59,7 +59,8 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 
 ## Versions
 
-- **2.3.0** (01/01/2027, pas encore déposée) : huit thèmes de couleurs, dans leur propre onglet des réglages.
+- **2.3.1** (01/01/2027, pas encore déposée) : le numéro de version en bas de la page.
+- **2.3.0** (01/01/2027, jamais déposée) : huit thèmes de couleurs, dans leur propre onglet des réglages.
 - **2.2.0** (01/01/2027, jamais déposée) : deux mises en page, Colonnes et Lignes ; le lien de l'extension mène à fastwebstart.julienweb.fr.
 - **2.1.0** (31/12/2026, jamais déposée) : une seule densité, titres en Poppins, Foxy ne cache plus de nom.
 - **2.0.0** (31/12/2026, sur GitHub seulement) : première extension, d'après la page de démarrage de 2011 réécrite.

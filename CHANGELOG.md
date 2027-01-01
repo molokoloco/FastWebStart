@@ -2,6 +2,10 @@
 
 La plus récente en haut. À compléter à chaque version, avant de fabriquer l'extension.
 
+## 2.3.1, 01/01/2027
+
+- Le bas de la page affiche le numéro de version.
+
 ## 2.3.0, 01/01/2027
 
 - Huit thèmes, en un clic : JulienWeb, Noir et blanc, Marine, 2011, Papier, Forêt, Ardoise, Crépuscule. Ils ont leur onglet dans les réglages, avant Apparence.

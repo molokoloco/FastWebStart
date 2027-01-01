@@ -79,13 +79,13 @@ L'extension n'est pas encore sur les boutiques de Chrome et de Firefox. Les deux
 [dernière version publiée](https://github.com/molokoloco/FastWebStart/releases/latest "Dernière version publiée : fichiers pour Chrome et Firefox").
 
 **Chrome 125 ou plus récent**
-1. Téléchargez `fast-web-start-2.3.0-chrome.zip` et décompressez-le dans un dossier que vous garderez : Chrome y relit l'extension à chaque démarrage.
+1. Téléchargez `fast-web-start-2.3.1-chrome.zip` et décompressez-le dans un dossier que vous garderez : Chrome y relit l'extension à chaque démarrage.
 2. Ouvrez `chrome://extensions` et activez le mode développeur, en haut à droite.
 3. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier.
 4. Ouvrez un nouvel onglet. Si Chrome demande une confirmation, gardez la page.
 
 **Firefox 154 ou plus récent**, pour un essai : Firefox retire à sa fermeture une extension que Mozilla n'a pas encore signée.
-1. Téléchargez `fast-web-start-2.3.0-firefox.zip`.
+1. Téléchargez `fast-web-start-2.3.1-firefox.zip`.
 2. Ouvrez `about:debugging`, puis « Ce Firefox ».
 3. Cliquez sur « Charger un module complémentaire temporaire » et choisissez le fichier.
 
