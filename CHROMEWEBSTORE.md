@@ -39,7 +39,7 @@ Mise à jour : 01/01/2027, version 2.4.0.
 - **Confidentialité** : but unique ci-dessus, une raison par autorisation (tableau suivant), code chargé à distance : non, adresse des règles https://fastwebstart.julienweb.fr/confidentialite/
 - **Données à déclarer** : l'historique web, pour l'adresse et le titre de la page ajoutée au clic. Chrome demande de déclarer même ce qui reste sur l'appareil. Les engagements d'usage limité sont tous vrais : ni vente, ni usage sans rapport avec la fonction, ni crédit.
 - **Distribution** : publique, gratuite, tous les pays
-- **Envoi à l'examen** : décocher la publication automatique. Une fois la version acceptée, il reste 30 jours pour la publier.
+- **Envoi à l'examen** : garder la publication automatique : la version paraît dès qu'elle est acceptée.
 
 ## addons.mozilla.org
 
