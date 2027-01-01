@@ -1,6 +1,6 @@
 # Fiche des boutiques d'extensions
 
-Textes à copier dans le tableau de bord du Chrome Web Store et d'addons.mozilla.org. Chrome : 2.4.0 envoyée à l'examen le 01/01/2027. Mozilla : pas encore déposée.
+Textes à copier dans le tableau de bord du Chrome Web Store et d'addons.mozilla.org. Chrome : 2.4.0 envoyée à l'examen le 01/01/2027. Mozilla : 2.4.0 soumise le 01/01/2027, en attente de validation.
 Mise à jour : 01/01/2027, version 2.4.0.
 
 ## Fiche
@@ -47,18 +47,22 @@ Mise à jour : 01/01/2027, version 2.4.0.
 - **Code source** : oui, à joindre, l'archive de l'étiquette publiée. Les commandes sont dans `BUILD.md`.
 - **Catégories** : Onglets, Marque-pages · **Licence** : MIT · **Expérimental** : non · **Paiement demandé** : non
 - **Site et assistance** : les mêmes adresses · **Règles de confidentialité** : recopier le texte de la page
-- **Publication** : aucun report possible, la version peut paraître dès l'envoi. À déposer le jour de la sortie.
+- **Publication** : aucun report possible, la version paraît dès que Mozilla la valide.
 
 **Note au relecteur**
 
 ```text
-Build: see BUILD.md (Node.js 24, no npm package). "node outils/construire.js" then "node outils/construire-extension.js" gives the submitted zip.
+Source code: https://github.com/molokoloco/FastWebStart/tree/v2.4.0 (MIT). The same archive will be attached to this version.
+
+Build: see BUILD.md (Node.js 24, no npm package). "node outils/construire.js" then "node outils/construire-extension.js" gives the submitted zip. The JavaScript is neither minified nor obfuscated.
 
 The extension replaces the new tab page and the home page with a page contained in the package. No account or login is needed.
 
 Data: nothing is sent to the developer. A search goes to the browser's search engine, or to the site the user clicks. Wikipedia suggestions send the typed text to fr.wikipedia.org: they are off by default, and turning them on asks for the optional "searchTerms" permission.
 
-Widgets: a user can import a widget file. It runs in a sandboxed page with "default-src 'none'": no access to the extension, the links or the network. No remote code.
+Widgets and the "content_security_policy.sandbox" warning: a user can import a widget file. It runs in bac.html, a sandboxed page with "default-src 'none'" and no "allow-same-origin": no access to the extension, the links or the network. 'unsafe-inline' is only there for that page. No remote code.
+
+"Unsafe assignment to innerHTML" warnings: text coming from the user or from an imported file goes through esc(), which escapes & < > " and ', and numbers are checked when a widget is read. Extension pages keep the default CSP, without inline scripts.
 ```
 
 ## Autorisations
@@ -90,7 +94,7 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 
 ## Versions
 
-- **2.4.0** (01/01/2027, à l'examen chez Chrome) : bleue, blanche et rouge ne changent que les liens ; les cartes personnelles se voient sur les trois pages.
+- **2.4.0** (01/01/2027, à l'examen chez Chrome et Mozilla) : bleue, blanche et rouge ne changent que les liens ; les cartes personnelles se voient sur les trois pages.
 - **2.3.1** (01/01/2027, jamais déposée) : le numéro de version en bas de la page.
 - **2.3.0** (01/01/2027, jamais déposée) : huit thèmes de couleurs, dans leur propre onglet des réglages.
 - **2.2.0** (01/01/2027, jamais déposée) : deux mises en page, Colonnes et Lignes ; le lien de l'extension mène à fastwebstart.julienweb.fr.
