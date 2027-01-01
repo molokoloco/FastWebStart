@@ -51,7 +51,7 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 
 - [ ] Page de confidentialité : https://fastwebstart.julienweb.fr/confidentialite/, à donner aux boutiques une fois vue en ligne. Source : `confidentialite/`, à relire contre le code à chaque changement de données ou d'autorisation.
 - [x] Captures en 1280 × 800 : cinq images dans `boutiques/captures/`, les mêmes pour Chrome et Firefox, à déposer dans l'ordre des numéros. À refaire si la page change d'allure : `node outils/construire-extension.js <dossier>`, puis `node boutiques/captures.js <dossier de travail> <dossier>/chrome`.
-- [ ] Petite image de présentation en 440 × 280 : facultative, mais Chrome affiche après les autres les extensions qui n'en ont pas
+- [x] Petite image de présentation en 440 × 280 : `boutiques/presentation.png`, choisie le 01/01/2027, source `boutiques/presentation.html`
 - [x] Essais automatiques dans Chrome et Firefox 162 (31/12/2026)
 - [ ] Marques citées dans les liens livrés : à garder dans la page, jamais dans le nom ni le résumé
 
