@@ -3,7 +3,7 @@
  * Rien ne se perd : stockage plein, deux onglets, import, copie de sauvegarde de l'extension, widgets, cartes au clavier.
  * node outils/tester-pertes.js <dossier de travail> : Chrome invisible, profil neuf. Environ 30 secondes.
  */
-const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
+const profilJetable = require('./profil'), { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', SITE = path.join(__dirname, '..', 'site');
 const travail = process.argv[2]; if (!travail) { console.error('Dossier de travail attendu.'); process.exit(2); }
 fs.mkdirSync(travail, { recursive: true });
@@ -35,7 +35,7 @@ async function copieDeSauvegarde() {
 (async () => {
   await copieDeSauvegarde();
   await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/`, port = 9900 + (process.pid % 90);
-  const p = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${fs.mkdtempSync(path.join(travail, 'profil-pertes-'))}`, '--no-first-run', '--window-size=1500,900', 'about:blank'], { stdio: 'ignore' });
+  const p = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profilJetable(travail, 'profil-pertes-')}`, '--no-first-run', '--window-size=1500,900', 'about:blank'], { stdio: 'ignore' });
   try {
     let v; for (let i = 0; i < 80 && !v; i++) { await w(250); v = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.json()).catch(() => null); }
     const s = new WebSocket(v.webSocketDebuggerUrl); await new Promise((r) => { s.onopen = r; });

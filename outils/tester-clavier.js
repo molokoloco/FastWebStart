@@ -3,7 +3,7 @@
  * Contrôle de la lettre qui allume les sites, avec de vraies frappes, dans un Chrome invisible au profil neuf (quelques secondes).
  * node outils/tester-clavier.js <dossier de travail> : le profil et les captures y sont écrits.
  */
-const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
+const profilJetable = require('./profil'), { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', SITE = path.join(__dirname, '..', 'site');
 const travail = process.argv[2]; if (!travail) { console.error('Dossier de travail attendu.'); process.exit(2); }
 fs.mkdirSync(travail, { recursive: true });
@@ -13,7 +13,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
 
 (async () => {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/`, port = 9850 + (process.pid % 400);
-  const p = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${fs.mkdtempSync(path.join(travail, 'profil-cla-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  const p = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profilJetable(travail, 'profil-cla-')}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   try {
     let v; for (let i = 0; i < 80 && !v; i++) { await w(250); v = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.json()).catch(() => null); }
     const s = new WebSocket(v.webSocketDebuggerUrl); await new Promise((r) => { s.onopen = r; });

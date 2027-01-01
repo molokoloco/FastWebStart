@@ -3,7 +3,7 @@
  * Contrôle des pages bleue, blanche et rouge dans un Chrome invisible au profil neuf.
  * node outils/tester-couleurs.js <dossier de travail> [mises|reste] : le profil et les captures y sont écrits.
  */
-const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
+const profilJetable = require('./profil'), { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', SITE = path.join(__dirname, '..', 'site');
 const travail = process.argv[2] && path.resolve(process.argv[2]); if (!travail) { console.error('Dossier de travail attendu.'); process.exit(2); }
 const partie = process.argv[3]; // « mises » ou « reste » : une moitié du contrôle, pour lancer les deux ensemble ; sans rien, tout
@@ -13,7 +13,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
 
 (async () => {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/`, port = 9800 + (process.pid % 150);
-  const p = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${fs.mkdtempSync(path.join(travail, 'profil-coul-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  const p = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profilJetable(travail, 'profil-coul-')}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   try {
     let v; for (let i = 0; i < 80 && !v; i++) { await w(250); v = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.json()).catch(() => null); }
     const s = new WebSocket(v.webSocketDebuggerUrl); await new Promise((r) => { s.onopen = r; });
