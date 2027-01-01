@@ -1,4 +1,12 @@
-# Fast Web Start 2
+# Fast Web Start 2.4.0
+
+[![Version 2.4.0](https://img.shields.io/badge/version-2.4.0-F0B429)](https://github.com/molokoloco/FastWebStart/releases/latest "Version 2.4.0 : fichiers pour Chrome et Firefox")
+[![Chrome 125+](https://img.shields.io/badge/Chrome-125%2B-4285F4?logo=googlechrome&logoColor=white)](#installer-lextension "Chrome 125 ou plus récent : installer l'extension")
+[![Firefox 154+](https://img.shields.io/badge/Firefox-154%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#installer-lextension "Firefox 154 ou plus récent : installer l'extension")
+[![Dépendances : 0](https://img.shields.io/badge/d%C3%A9pendances-0-brightgreen)](#travailler-dessus "Dépendances : aucune, seul Node.js sert à fabriquer la page")
+[![Données récupérées : 0](https://img.shields.io/badge/donn%C3%A9es%20r%C3%A9cup%C3%A9r%C3%A9es-0-brightgreen)](#vie-privée "Données récupérées : aucune par l'extension, détail plus bas")
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE "Licence MIT : texte complet")
+[![Par JulienWeb.fr](https://img.shields.io/badge/par-JulienWeb.fr-5A4095)](https://julienweb.fr/ "Par JulienWeb.fr : site de l'auteur")
 
 Une page de démarrage qui s'affiche tout de suite : vos liens rangés en cartes, un seul champ pour chercher partout.
 Première version en 2011, réécrite fin 2026 en HTML, CSS et JavaScript natifs, sans dépendance ni serveur.
@@ -8,7 +16,7 @@ Première version en 2011, réécrite fin 2026 en HTML, CSS et JavaScript natifs
 **Aucune donnée personnelle récupérée.** Dans l'extension, vos liens, vos réglages et vos recherches récentes restent dans votre
 navigateur : ni compte, ni publicité, ni mesure d'audience. [Ce qui reste chez vous, ce qui part, et comment le vérifier](#vie-privée "Vie privée : plus bas dans cette page").
 
-![La page bleue : le champ de recherche au milieu, les cartes de liens autour, l'horloge en bas à droite](boutiques/captures/1-page.png "La page bleue, celle du premier lancement")
+![La page bleue : le champ de recherche au milieu, les cartes de liens autour, l'horloge en bas à droite](boutiques/captures/grandes/1-page.png "La page bleue, celle du premier lancement")
 
 **[Essayer la page en ligne](https://fastwebstart.julienweb.fr/ "Essayer la page en ligne : fastwebstart.julienweb.fr, sans installation")**
 ou [installer l'extension](#installer-lextension "Installer l'extension : plus bas dans cette page") pour Chrome et Firefox.
@@ -29,9 +37,9 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 - **Ajouter cette page à mes liens.** Dans l'extension, un bouton du navigateur range la page ouverte dans une carte, avec annulation.
 - **Widgets sur les bords.** Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d "Flat Clock 3D : dépôt de l'appli Android dont vient l'horloge"). Pour faire le vôtre, partez de l'[horloge d'exemple](https://github.com/molokoloco/fastwebstart-widget-clock "Horloge d'exemple : un petit dépôt à télécharger et à transformer").
 
-![La lettre W tapée dans le champ : Wikipédia, WhatsApp, WordPress et Windows grossissent, les sites sans recherche pâlissent](boutiques/captures/2-chercher.png "Une lettre allume les sites")
+![La lettre W tapée dans le champ : Wikipédia, WhatsApp, WordPress et Windows grossissent, les sites sans recherche pâlissent](boutiques/captures/grandes/2-chercher.png "Une lettre allume les sites")
 
-![Un mail collé dans la fenêtre « Ajouter des liens » : cinq liens retrouvés avec leur titre](boutiques/captures/3-coller.png "Un mail collé, cinq liens retrouvés")
+![Un mail collé dans la fenêtre « Ajouter des liens » : cinq liens retrouvés avec leur titre](boutiques/captures/grandes/3-coller.png "Un mail collé, cinq liens retrouvés")
 
 ## Trois pages, deux mises en page
 
@@ -39,9 +47,9 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 - **Vos cartes** : elles se voient sur les trois pages. Le choix « Page » en réserve une à la bleue, à la blanche ou à la rouge.
 - **Colonnes ou lignes** : deux mises en page autour d'un gros champ de recherche.
 
-![La page rouge : médias indépendants, logiciels libres et outils sans Google](images/page-rouge.png "La page rouge")
+![La page rouge : médias indépendants, logiciels libres et outils sans Google](boutiques/captures/grandes/6-rouge.png "La page rouge")
 
-![La page blanche en lignes : une ligne par carte, au-dessus et au-dessous du champ de recherche](boutiques/captures/5-lignes.png "La page blanche, en lignes")
+![La page blanche en lignes : une ligne par carte, au-dessus et au-dessous du champ de recherche](boutiques/captures/grandes/5-lignes.png "La page blanche, en lignes")
 
 ## Réglages
 
@@ -49,7 +57,7 @@ Huit thèmes, ou vos propres couleurs pour le fond et les titres. Neuf polices p
 ensemble les titres, les liens et l'espace. Chaque changement se voit aussitôt sur la page, à gauche. Une apparence
 se garde sous un nom, s'exporte et s'importe.
 
-![Les réglages à droite, la page à gauche avec un fond vert](boutiques/captures/4-reglages.png "Les réglages, à côté de la page")
+![Les réglages à droite, la page à gauche avec un fond vert](boutiques/captures/grandes/4-reglages.png "Les réglages, à côté de la page")
 
 ## Vie privée
 

@@ -22,6 +22,11 @@ const ecrits = cartes.flatMap((c) => c.l).filter((l) => l.u);
 for (const c of cartes) c.l = c.l.map((l) => { const x = l.u ? l : ecrits.find((e) => e.t === l); if (!x) throw new Error(`${c.n} : lien inconnu « ${l} »`); return x; });
 
 const VERSION = '2.4.0'; // celle de la page et des deux extensions
+// Le README suit : titre, étiquette du haut et noms des fichiers à télécharger
+const LISEZ = path.join(RACINE, 'README.md'), lisez = fs.readFileSync(LISEZ, 'utf8'), N = '\\d+\\.\\d+\\.\\d+';
+const aJour = [`(^# Fast Web Start )${N}`, `(\\[Version )${N}`, `(badge/version-)${N}`, `("Version )${N}`, `(fast-web-start-)${N}`].reduce((t, r) => {
+  if (!new RegExp(r, 'm').test(t)) throw new Error('README.md : version introuvable, ' + r); return t.replace(new RegExp(r, 'gm'), (_, avant) => avant + VERSION); }, lisez);
+if (aJour !== lisez) fs.writeFileSync(LISEZ, aJour);
 const sortie = {};
 const FOND = /fond: '(#[0-9a-f]{6})'/.exec(lire('commun.js'))[1]; // le même avant et après le premier affichage
 const init = lire('init.js').trim().replaceAll('/*FOND*/', FOND), empreinte = createHash('sha256').update(init).digest('base64');
