@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], esc = Rendu.esc;
-  const EXT = window.FWS_EXT, { NAV, APPARENCE, DENSITES, lireReglages, valides } = Commun, ORIGINE = { ...Commun.REGLAGES, ...EXT?.reglages };
+  const EXT = window.FWS_EXT, { NAV, APPARENCE, DENSITES, THEMES, lireReglages, valides } = Commun, ORIGINE = { ...Commun.REGLAGES, ...EXT?.reglages };
   let panne = false; // un enregistrement a échoué
   const memoire = {
     lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -37,12 +37,10 @@
   function regler(changements) { Object.assign(reg, changements); memoire.ecrire('fws-reglages', reg); montrer(); }
 
   // ---------------------------------------------------------------- construire les choix
-  const NOMS = { colonnes: 'Colonnes', lignes: 'Lignes' }, FONDS = [['#14213d', 'Marine'], ['#17392f', 'Forêt'], ['#3b1f3f', 'Prune'], ['#5a2a22', 'Brique'], ['#2f3a45', 'Ardoise'], ['#f1e7d6', 'Sable'], ['#e1ebf2', 'Brume']];
+  const NOMS = { colonnes: 'Colonnes', lignes: 'Lignes' };
   const CASES = { colonnes: 5, lignes: 3 }, mini = (m) => { const rang = `<span class="rang">${'<i></i>'.repeat(CASES[m] || 5)}</span>`; return `<span class="mini" data-mise="${m}" aria-hidden="true">${rang}<span class="champ"></span>${rang}</span>`; };
   $('#mises').innerHTML = Object.entries(NOMS).map(([k, n]) => `<label><input type="radio" name="mise" value="${k}">${mini(k)}<b>${n}</b></label>`).join('');
-  $('#fonds').innerHTML = `<label title="Dégradé d'origine"><input type="radio" name="fond" value="" aria-label="Dégradé d'origine"><i class="origine"></i></label>` + FONDS.map(([c, n]) => `<label title="${n}"><input type="radio" name="fond" value="${c}" aria-label="${n}"><i style="--c:${c}"></i></label>`).join('') + '<label class="libre"><input type="color" id="fond-libre"> Autre couleur</label>';
-  const TITRES = [['ambre', 'Ambre', '#ffbf47'], ['ciel', 'Ciel', '#63cdff'], ['menthe', 'Menthe', '#6fe3b0'], ['corail', 'Corail', '#ff9d85'], ['lilas', 'Lilas', '#cdb4ff']];
-  $('#titres').innerHTML = TITRES.map(([v, n, c]) => `<label title="${n}"><input type="radio" name="titre" value="${v}" aria-label="${n}"><i style="--c:${c}"></i></label>`).join('') + '<label title="Comme les liens"><input type="radio" name="titre" value="liens" aria-label="Comme les liens"><i style="--c:var(--texte)"></i></label><label class="libre"><input type="color" id="titre-libre"> Autre couleur</label>';
+  $('#habits').innerHTML = Object.entries(THEMES).map(([k, t]) => `<label><input type="radio" name="habit" value="${k}">${mini('colonnes')}<b>${t.n}</b></label>`).join('');
   const NOMS_D = { tres: 'Très dense', condensee: 'Dense', aeree: 'Aérée', grande: 'Grande' };
   $('#densites').innerHTML = Object.entries(NOMS_D).map(([k, n]) => `<button type="button" data-densite="${k}">${n}</button>`).join('');
   for (const s of $$('.segments[data-options]')) s.innerHTML = s.dataset.options.split('|').map((o) => { const [v, n] = o.split(':'); return `<label><input type="radio" name="${s.dataset.choix}" value="${v}"><span>${esc(n)}</span></label>`; }).join('');
@@ -56,13 +54,21 @@
     for (const x of $$('[data-reg]')) if (x.type === 'checkbox') x.checked = reg[x.dataset.reg]; else x.value = reg[x.dataset.reg];
     if ($('#moteur').selectedIndex < 0) $('#moteur').value = ORIGINE.moteur;
     for (const m of $$('#mises .mini')) window.FWSPoser({ ...reg, mise: m.dataset.mise }, m);
-    window.FWSPoser({ mise: reg.mise, theme: reg.theme }, $('#fonds .origine'));
+    const habit = habitDe(reg);
+    $$('#habits .mini').forEach((m, i) => window.FWSPoser({ ...reg, mise: 'colonnes', couleur: 'bleue', ...Object.values(THEMES)[i].r }, m));
+    for (const x of $$('[name="habit"]')) x.checked = x.value === habit;
+    $('#n-habit').hidden = !!habit;
     for (const b of $$('[data-densite]')) b.setAttribute('aria-pressed', String(Object.entries(DENSITES[b.dataset.densite]).every(([k, v]) => reg[k] === v)));
-    const tl = $('#titre-libre'), t = TITRES.find((x) => x[0] === reg.titre); if (document.activeElement !== tl) tl.value = /^#/.test(reg.titre) ? reg.titre : t ? t[2] : '#ffffff';
-    $('#n-titre').hidden = !/^#/.test(reg.titre) || contraste(reg.titre, getComputedStyle($('#fonds .origine').closest('html')).getPropertyValue('--fond')) >= 3;
-    const libre = $('#fond-libre'); if (document.activeElement !== libre) libre.value = reg.fond || '#2c5f7c';
-    $('#n-theme').hidden = !reg.fond; $('#n-fond').hidden = reg.couleur === 'bleue';
+    const [fond, titre] = teintes(), tl = $('#titre-libre'), fl = $('#fond-libre'); if (document.activeElement !== tl) tl.value = titre; if (document.activeElement !== fl) fl.value = fond;
+    $('#n-titre').hidden = !/^#/.test(reg.titre) || contraste(reg.titre, getComputedStyle(document.documentElement).getPropertyValue('--fond')) >= 3;
+    $('#n-theme').hidden = !reg.fond || reg.fond === 'nb'; $('#n-fond').hidden = reg.couleur === 'bleue';
     montrerStyles(); montrerCartes(); montrerWidgets(); $('[data-agir="liens-avant"]').hidden = !memoire.lire('fws-avant', null);
+  }
+  const habitDe = (r) => Object.keys(THEMES).find((k) => THEMES[k].r.fond === r.fond && THEMES[k].r.titre === r.titre);
+  /** Fond et titres du moment, en hexadécimal : ce que montrent les deux sélecteurs de couleur. */
+  function teintes() {
+    const t = Object.values(THEMES).find((x) => x.r.fond === reg.fond), nommee = { ambre: '#ffbf47', ciel: '#63cdff', menthe: '#6fe3b0', corail: '#ff9d85', lilas: '#cdb4ff', liens: '#ffffff' }[reg.titre];
+    return [/^#/.test(reg.fond) ? reg.fond : t.p[0], /^#/.test(reg.titre) ? reg.titre : reg.titre === 'theme' && t ? t.p[1] : nommee || '#ffbf47'];
   }
   /** Contraste entre une couleur et celle du fond, lue une fois calculée par le navigateur. */
   function contraste(a, b) {
@@ -91,14 +97,15 @@
   // ---------------------------------------------------------------- changer
   document.addEventListener('change', (e) => {
     const x = e.target;
-    if (x.type === 'radio' && x.name) regler({ [x.name]: x.value });
+    if (x.name === 'habit') regler({ ...THEMES[x.value].r, couleur: 'bleue' }); // un thème habille la page bleue : elle vient devant, le choix se voit tout de suite
+    else if (x.type === 'radio' && x.name) regler({ [x.name]: x.value });
     else if (x.dataset.reg) { regler({ [x.dataset.reg]: x.type === 'checkbox' ? x.checked : x.value }); if (x.dataset.reg === 'histo' && !x.checked) memoire.oter('fws-histo'); }
     else if (x.dataset.carte) regler({ cachees: x.checked ? reg.cachees.filter((i) => i !== x.dataset.carte) : [...reg.cachees, x.dataset.carte] });
   });
   let trame = 0;
   const bientot = (f) => { cancelAnimationFrame(trame); trame = requestAnimationFrame(f); };
   $('#titre-libre').addEventListener('input', (e) => { const v = e.target.value; bientot(() => regler({ titre: v })); });
-  $('#fond-libre').addEventListener('input', (e) => { const v = e.target.value; cancelAnimationFrame(trame); trame = requestAnimationFrame(() => regler({ fond: v })); });
+  $('#fond-libre').addEventListener('input', (e) => { const v = e.target.value; bientot(() => regler({ fond: v, ...(reg.titre === 'theme' && { titre: teintes()[1] }) })); }); // les titres gardent leur couleur
   $('#garder').addEventListener('submit', (e) => {
     e.preventDefault(); const n = $('#nom-style').value.trim(); if (!n) return;
     const v = styles(), i = v.findIndex((s) => s.n.toLowerCase() === n.toLowerCase()), s = { n, r: apparence(reg) }; if (i < 0) v.push(s); else v[i] = s;
@@ -165,7 +172,7 @@
 
   // ---------------------------------------------------------------- une partie à la fois
   const parties = $$('section'), liens = $$('#sommaire a');
-  function ici(id) { if (!parties.some((s) => s.id === id)) id = 'apparence'; parties.forEach((s) => s.classList.toggle('vue', s.id === id)); liens.forEach((a) => { if (a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
+  function ici(id) { if (!parties.some((s) => s.id === id)) id = 'theme'; parties.forEach((s) => s.classList.toggle('vue', s.id === id)); liens.forEach((a) => { if (a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
   addEventListener('hashchange', () => ici(location.hash.slice(1)));
   addEventListener('storage', (e) => { if (e.key?.startsWith('fws-') && e.key !== 'fws-bords') { relire(); montrer(); } });
 

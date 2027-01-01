@@ -98,9 +98,9 @@ const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matc
     const r = await onglet(`chrome-extension://${id}/reglages.html`);
     voir('réglages : la page est dans le panneau de gauche', await bientot(r, "location.pathname === '/reglages.html' && document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length === 488"));
     voir('réglages : départ de l’extension', await r.ev("!document.querySelector('[data-reg=wiki]').checked && document.querySelector('[data-reg=curseur]').checked && !document.querySelector('#p-curseur').hidden && document.querySelector('#moteur').value === 'Moteur du navigateur'"));
-    await r.ev("document.querySelector('[name=fond][value=\"#17392f\"]').click()"); await w(500);
-    voir('réglages : la page ouverte à côté suit', await bientot(o, "document.documentElement.dataset.fond === 'fonce'"));
-    voir('réglages : copie de sauvegarde écrite', await bientot(r, "chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).fond === '#17392f')"));
+    await r.ev("document.querySelector('[name=habit][value=foret]').click()"); await w(500);
+    voir('réglages : la page ouverte à côté suit', await bientot(o, "document.documentElement.dataset.fond === 'foret'"));
+    voir('réglages : copie de sauvegarde écrite', await bientot(r, "chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).fond === 'foret')"));
     await r.image('ext-chrome-reglages.png');
 
     // Curseur laissé à la barre d'adresse

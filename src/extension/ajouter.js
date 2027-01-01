@@ -1,9 +1,9 @@
 /*
  * ajouter.js : le bouton du navigateur, « Ajouter cette page à mes liens ». construire-extension.js met devant ce fichier
- * extraire.js, rendu.js, commun.js et la liste d'origine. L'adresse de l'onglet n'est lue qu'au clic (autorisation activeTab).
+ * extraire.js, rendu.js, commun.js, nom-court.js et la liste d'origine. L'adresse de l'onglet n'est lue qu'au clic (autorisation activeTab).
  * Une page déjà ouverte se redessine toute seule, par l'événement « storage ». fws-ajout = dernière carte choisie.
  */
-/* global Extraire, Rendu, Commun, FWS_DEFAUT */
+/* global Extraire, Rendu, Commun, FWS_DEFAUT, nomCourt */
 (async () => {
   'use strict';
   const $ = (s) => document.querySelector(s), nav = globalThis.browser ?? globalThis.chrome, EXT = window.FWS_EXT;
@@ -18,7 +18,7 @@
   if (!/^https?:\/\//i.test(u)) { dire("Cette page appartient au navigateur\u00a0: elle ne peut pas devenir un lien. Ouvrez un site, puis cliquez de nouveau sur ce bouton."); return; }
 
   const cle = Extraire.cle(u), contient = (c) => c.l.some((l) => Extraire.cle(l.u) === cle), liste = cartes().sort((a, b) => ici(b) - ici(a)); // les cartes de la page du moment d'abord
-  $('#titre').value = (onglet.title || '').replace(/^\(\d+\)\s*/, '').trim() || Extraire.nomDeDomaine(u); $('#site').textContent = Rendu.site(u);
+  $('#titre').value = nomCourt(onglet.title, u) || Extraire.nomDeDomaine(u); $('#site').textContent = Rendu.site(u);
   const groupe = (titre, f) => { const l = liste.filter(f); return l.length ? `<optgroup label="${titre}">${l.map((c) => `<option value="${Rendu.esc(c.id)}">${Rendu.esc(c.n)}</option>`).join('')}</optgroup>` : ''; };
   $('#carte').innerHTML = `<option value="">Une nouvelle carte</option>` + groupe(`Page ${page}`, ici) + ['bleue', 'blanche', 'rouge'].filter((p) => p !== page).map((p) => groupe(`Page ${p}`, (c) => c.p === p)).join('');
   // Proposée d'abord : la dernière carte choisie, sinon une carte qui a déjà ce site, sinon une nouvelle

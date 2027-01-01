@@ -13,7 +13,7 @@ window.FWSPoser = (r, h = document.documentElement) => {
     const [R, V, B] = [1, 3, 5].map((i) => { const c = parseInt(r.fond.substr(i, 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
     const l = 0.2126 * R + 0.7152 * V + 0.0722 * B, blanc = 1.05 / (l + 0.05), noir = (l + 0.05) / 0.061;
     d.fond = (blanc >= noir ? 'fonce' : 'clair') + (Math.max(blanc, noir) < 7 ? '-juste' : ''); h.style.setProperty('--p-fond', r.fond);
-  } else { delete d.fond; h.style.removeProperty('--p-fond'); }
+  } else { if (/^[a-z]+$/.test(r.fond) && !/^(blanche|rouge)$/.test(r.couleur)) d.fond = r.fond; else delete d.fond; h.style.removeProperty('--p-fond'); } // un nom : thème de style.css
 };
 (() => {
   const h = document.documentElement;

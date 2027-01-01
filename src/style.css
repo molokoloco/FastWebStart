@@ -51,6 +51,19 @@
 [data-fond][data-fond^="fonce"] { color-scheme: dark; --texte: #fff; --fond2: color-mix(in srgb, var(--p-fond), #000 32%); --marque: #fff2a8; }
 [data-fond][data-fond^="clair"] { color-scheme: light; --texte: #1a1d22; --fond2: color-mix(in srgb, var(--p-fond), #fff 45%); --marque: #1a1d22; --champ-bord: #5b6370; }
 [data-fond][data-fond$="juste"] { --doux: var(--texte); } [data-fond$="juste"]:not([data-titre="liens"], [data-titre="libre"]) { --titre: color-mix(in srgb, light-dark(var(--tc), var(--tf)) 55%, var(--texte)); }
+
+/* Thèmes des réglages (Commun.THEMES). Noir et blanc suit « Clair ou sombre » ; les autres ont leur fond à eux */
+[data-fond="julienweb"][data-mise] { color-scheme: dark; --p-fond: #242139; --fond2: #5a4095; --texte: #fff; --accent: #f5ff00; --sur-accent: #2a2746; --marque: #9ed5e1; }
+[data-fond="nb"][data-mise] {
+  --p-fond: light-dark(#fff, #0d0d0d); --fond2: var(--p-fond); --texte: light-dark(#333, #d2d2d2); --doux: light-dark(#555, #b4b4b4); --accent: light-dark(#000, #fff); --sur-accent: light-dark(#fff, #000); --marque: light-dark(#000, #fff);
+  --champ: light-dark(#fff, #1c1c1c); --champ-texte: light-dark(#000, #fff); --champ-bord: light-dark(#767676, #8c8c8c);
+}
+[data-fond="papier"][data-mise] { color-scheme: light; --p-fond: #f6efe2; --fond2: #eaddc5; --texte: #2b2622; --accent: #2b2622; --sur-accent: #f6efe2; --marque: #8f3d12; --champ: #fffdf8; --champ-texte: #2b2622; --champ-bord: #7b6e5d; }
+[data-fond="foret"][data-mise] { color-scheme: dark; --p-fond: #16362c; --fond2: #0b201a; --texte: #fff; --accent: #d5ea6a; --sur-accent: #16362c; --marque: #fff2a8; }
+[data-fond="ardoise"][data-mise] { color-scheme: dark; --p-fond: #2b3440; --fond2: #1a2028; --texte: #fff; --accent: #8fd0ff; --sur-accent: #1a2028; --marque: #fff2a8; }
+[data-fond="crepuscule"][data-mise] { color-scheme: dark; --p-fond: #2a1a45; --fond2: #6b2a4d; --texte: #fff; --accent: #ffc08a; --sur-accent: #2a1a45; --marque: #fff2a8; }
+[data-titre="theme"][data-fond="julienweb"] { --titre: #f5ff00; } [data-titre="theme"][data-fond="nb"] { --titre: light-dark(#000, #fff); } [data-titre="theme"][data-fond="papier"] { --titre: #8f3d12; }
+[data-titre="theme"][data-fond="foret"] { --titre: #d5ea6a; } [data-titre="theme"][data-fond="ardoise"] { --titre: #8fd0ff; } [data-titre="theme"][data-fond="crepuscule"] { --titre: #ffc08a; }
 [data-titre="libre"][data-mise] { --titre: var(--tl); }
 
 /* ---------- base */

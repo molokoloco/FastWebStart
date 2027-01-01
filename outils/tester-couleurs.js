@@ -29,6 +29,25 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const photo = async (nom) => { await w(300); fs.writeFileSync(path.join(travail, nom), Buffer.from((await dire('Page.captureScreenshot', { format: 'png' }, sessionId)).result.data, 'base64')); };
     const aller = async () => { await dire('Page.navigate', { url: base + 'index.html' }, sessionId); await w(150); return jusqua("typeof FWS_DEFAUT !== 'undefined' && document.querySelectorAll('.carte').length > 10 && document.readyState === 'complete'"); };
     const poser = async (cles) => { cles = { 'fws-guide': 0, ...cles }; await ev(`localStorage.clear(); Object.entries(${JSON.stringify(cles)}).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)))`); await aller(); };
+    // Contrastes : texte des cartes, titres, barre et champ, sur les deux bouts du fond
+    const contraste = `(() => { const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = (c, f = [255, 255, 255]) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = 'rgb(' + f + ')'; cv.fillRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const lum = (c) => { const [r, g, b] = c.map((x) => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; }, k = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+      const sonde = document.createElement('i'); document.body.append(sonde); const lire = (nom) => { sonde.style.color = ''; sonde.style.color = 'var(' + nom + ')'; return getComputedStyle(sonde).color; }, fonds = ['--fond', '--fond2'].map((x) => rgb(lire(x)));
+      const pire = [];
+      for (const e of document.querySelectorAll('h1, h2, #barre button, .carte a, .carte li, #q, footer *')) { if (!e.offsetWidth || ![...e.childNodes].some((x) => x.nodeType === 3 && x.data.trim())) continue;
+        const couches = []; let plein = false; for (let x = e; x && x !== document.body && !plein; x = x.parentElement) { const b = getComputedStyle(x).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)') { couches.unshift(b); plein = !/rgba|\\/ /.test(b); } }
+        const enHaut = !!e.closest('#barre'), st = getComputedStyle(e), seuil = parseFloat(st.fontSize) >= 24 ? 3 : 4.5; for (const f of enHaut ? fonds.slice(0, 1) : [fonds[0].map((x, i) => x + (fonds[1][i] - x) * Math.min(1, (e.getBoundingClientRect().bottom + scrollY) / document.documentElement.scrollHeight))]) { const fond = couches.reduce((a, b) => rgb(b, a), f), r = k(rgb(st.color, fond), fond); if (r < seuil) pire.push(e.tagName + (e.id ? '#' + e.id : '') + ' « ' + e.textContent.trim().slice(0, 14) + ' » ' + r.toFixed(2)); } }
+      const bord = Math.min(...fonds.map((f) => k(rgb(lire('--champ-bord'), f), f))), champ = Math.min(...fonds.map((f) => k(rgb(lire('--champ'), f), f))); sonde.remove(); return { pire: [...new Set(pire)], bord: +bord.toFixed(2), champ: +champ.toFixed(2) }; })()`;
+    // Thèmes des réglages : lisibles en clair comme en sombre, titres distincts des liens, tous différents
+    if (partie === 'themes') {
+      await taille(1600, 900); await aller(); const themes = await ev('Commun.THEMES'), vus = new Set();
+      for (const [cle, { r }] of Object.entries(themes)) for (const t of ['light', 'dark']) {
+        await theme(t); const image = t === 'dark' || cle === 'nb'; await poser({ 'fws-reglages': r }); if (image) await jusqua("document.querySelector('.widget iframe:not(.attend)')", 4000);
+        const m = await ev(contraste), d = await ev("(() => { const c = (e, p) => getComputedStyle(document.querySelector(e))[p]; return { titre: c('.tete h2', 'color'), lien: c('.carte li a', 'color'), fond: c('html', 'backgroundColor') }; })()");
+        voir(`thème ${cle} ${t} : lisible`, !m.pire.length && Math.max(m.bord, m.champ) >= 3, `${m.pire.slice(0, 4).join(' ; ')} (champ ${m.champ}, son bord ${m.bord})`); voir(`thème ${cle} ${t} : titres distincts des liens`, d.titre !== d.lien, `${d.titre} / ${d.lien}`); vus.add(d.fond + d.titre); if (image) await photo(`theme-${cle}-${t}.png`);
+      }
+      voir('tous les thèmes sont différents', vus.size >= Object.keys(themes).length, String(vus.size)); voir('journal vide', !journal.length, [...new Set(journal)].slice(0, 4).join(' | ')); return;
+    }
     // Le principe de la page : un gros champ, centré sur les liens, des cartes de chaque côté, rien qui le touche
     if (partie !== 'reste') await aller();
     if (partie !== 'reste') for (const [x, y, gros] of [[1100, 800], [1366, 768], [1920, 950], [2560, 1300], [1366, 768, { px: 19 }], [1920, 950, { px: 19 }]]) { await taille(x, y); for (const mise of ['colonnes', 'lignes']) { const faux = []; for (const c of ['bleue', 'blanche', 'rouge']) {
@@ -66,15 +85,6 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     voir('ancienne liste : pages ajoutées une fois', ['blanche', 'rouge'].every((c) => neuve.filter((x) => x.p === c).length === defaut.filter((x) => x.p === c).length) && !!par('systemes') && new Set(neuve.map((c) => c.id)).size === neuve.length);
     await aller(); voir('ancienne liste : stable au second passage', JSON.stringify(await garde('fws-cartes')) === JSON.stringify(neuve));
 
-    // Contrastes : texte des cartes, titres, barre et champ, sur les deux bouts du fond
-    const contraste = `(() => { const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = (c, f = [255, 255, 255]) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = 'rgb(' + f + ')'; cv.fillRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
-      const lum = (c) => { const [r, g, b] = c.map((x) => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; }, k = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
-      const sonde = document.createElement('i'); document.body.append(sonde); const lire = (nom) => { sonde.style.color = ''; sonde.style.color = 'var(' + nom + ')'; return getComputedStyle(sonde).color; }, fonds = ['--fond', '--fond2'].map((x) => rgb(lire(x)));
-      const pire = [];
-      for (const e of document.querySelectorAll('h1, h2, #barre button, .carte a, .carte li, #q, footer *')) { if (!e.offsetWidth || ![...e.childNodes].some((x) => x.nodeType === 3 && x.data.trim())) continue;
-        const couches = []; let plein = false; for (let x = e; x && x !== document.body && !plein; x = x.parentElement) { const b = getComputedStyle(x).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)') { couches.unshift(b); plein = !/rgba|\\/ /.test(b); } }
-        const enHaut = !!e.closest('#barre'), st = getComputedStyle(e), seuil = parseFloat(st.fontSize) >= 24 ? 3 : 4.5; for (const f of enHaut ? fonds.slice(0, 1) : [fonds[0].map((x, i) => x + (fonds[1][i] - x) * Math.min(1, (e.getBoundingClientRect().bottom + scrollY) / document.documentElement.scrollHeight))]) { const fond = couches.reduce((a, b) => rgb(b, a), f), r = k(rgb(st.color, fond), fond); if (r < seuil) pire.push(e.tagName + (e.id ? '#' + e.id : '') + ' « ' + e.textContent.trim().slice(0, 14) + ' » ' + r.toFixed(2)); } }
-      const bord = Math.min(...fonds.map((f) => k(rgb(lire('--champ-bord'), f), f))); sonde.remove(); return { pire: [...new Set(pire)], bord: +bord.toFixed(2) }; })()`;
     for (const t of ['light', 'dark']) { await theme(t); for (const [nom, fond] of [['fond foncé', '#14213d'], ['dégradé', ''], ['fond clair', '#f1e7d6']]) for (const c of ['bleue', 'blanche', 'rouge']) {
       await poser({ 'fws-reglages': { couleur: c, fond } }); const r = await ev(contraste); voir(`contraste ${nom} ${c} ${t}`, !r.pire.length, `${r.pire.slice(0, 4).join(' ; ')} (bord du champ ${r.bord})`); await photo(`${nom.replace(' ', '-')}-${c}-${t}.png`);
     } }

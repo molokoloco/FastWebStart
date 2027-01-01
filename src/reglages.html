@@ -20,14 +20,18 @@
 
 <iframe id="vue" tabindex="-1" src="index.html?apercu" title="Votre page, en direct"></iframe>
 
-<nav id="sommaire" aria-label="Parties des réglages"><a href="#apparence" title="Apparence : mise en page, couleur, taille">Apparence</a><a href="#recherche" title="Recherche : moteur, propositions">Recherche</a><a href="#liens" title="Liens : cartes affichées">Liens</a><a href="#widgets" title="Widgets : horloge et autres">Widgets</a><a href="#donnees" title="Données : export, import, retour à l'origine">Données</a></nav>
+<nav id="sommaire" aria-label="Parties des réglages"><a href="#theme" title="Thème : couleurs de la page">Thème</a><a href="#apparence" title="Apparence : mise en page, taille, police">Apparence</a><a href="#recherche" title="Recherche : moteur, propositions">Recherche</a><a href="#liens" title="Liens : cartes affichées">Liens</a><a href="#widgets" title="Widgets : horloge et autres">Widgets</a><a href="#donnees" title="Données : export, import, retour à l'origine">Données</a></nav>
 
 <main id="corps">
+<section id="theme" aria-labelledby="h-theme"><h2 class="cache" id="h-theme">Thème</h2>
+<div class="bloc"><div id="habits" class="vignettes" role="radiogroup" aria-labelledby="h-theme"></div><p class="note" id="n-fond" hidden>Le thème habille la page bleue. Les pages blanche et rouge gardent leur couleur.</p></div>
+<div class="bloc"><h3>Mes couleurs</h3><div class="couleurs"><label><input type="color" id="fond-libre"> Fond</label><label><input type="color" id="titre-libre"> Titres</label></div>
+<p class="note" id="n-habit" hidden>Couleurs personnalisées. Choisissez un thème pour repartir de lui.</p><p class="note" id="n-titre" hidden>Cette couleur de titre se lit mal sur ce fond.</p></div>
+<div class="ligne"><h3 id="l-theme">Clair ou sombre</h3><div><div class="segments" data-choix="theme" role="radiogroup" aria-labelledby="l-theme" data-options="auto:Comme l'appareil|clair:Clair|sombre:Sombre"></div><p class="note" id="n-theme" hidden>Sur la page bleue, le thème choisi en décide.</p></div></div>
+</section>
+
 <section id="apparence" aria-labelledby="h-apparence"><h2 class="cache" id="h-apparence">Apparence</h2>
 <div class="bloc"><h3 id="l-mise">Mise en page</h3><div id="mises" class="vignettes" role="radiogroup" aria-labelledby="l-mise"></div></div>
-<div class="ligne"><h3 id="l-fond">Couleur de fond</h3><div><div id="fonds" class="pastilles" role="radiogroup" aria-labelledby="l-fond"></div><p class="note" id="n-fond" hidden>Elle se voit sur la page bleue. Les pages blanche et rouge gardent leur couleur.</p></div></div>
-<div class="ligne"><h3 id="l-titre">Couleur des titres</h3><div><div id="titres" class="pastilles" role="radiogroup" aria-labelledby="l-titre"></div><p class="note" id="n-titre" hidden>Cette couleur se lit mal sur ce fond.</p></div></div>
-<div class="ligne"><h3 id="l-theme">Clair ou sombre</h3><div><div class="segments" data-choix="theme" role="radiogroup" aria-labelledby="l-theme" data-options="auto:Comme l'appareil|clair:Clair|sombre:Sombre"></div><p class="note" id="n-theme" hidden>Sur la page bleue, la couleur de fond choisie en décide.</p></div></div>
 <div class="ligne"><h3 id="l-densite">Densité</h3><div class="segments" id="densites" role="group" aria-labelledby="l-densite"></div><p class="note">Règle ensemble les titres, les liens et l'espace.</p></div>
 <div class="ligne"><h3 id="l-police">Police des liens</h3><div class="segments" data-choix="police" role="radiogroup" aria-labelledby="l-police" data-options="systeme:Système|tahoma:Tahoma|verdana:Verdana|geo:Geo|orbitron:Orbitron|montserrat:Montserrat|bebas:Bebas Neue|playfair:Playfair Display|squada:Squada One"></div></div>
 <div class="ligne"><h3 id="l-largeur">Largeur de la page</h3><div class="segments" data-choix="largeur" role="radiogroup" aria-labelledby="l-largeur" data-options="etroite:Étroite|normale:Normale|pleine:Tout l'écran"></div></div>

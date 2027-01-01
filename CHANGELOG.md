@@ -2,6 +2,12 @@
 
 La plus récente en haut. À compléter à chaque version, avant de fabriquer l'extension.
 
+## 2.3.0, 01/01/2027
+
+- Huit thèmes, en un clic : JulienWeb, Noir et blanc, Marine, 2011, Papier, Forêt, Ardoise, Crépuscule. Ils ont leur onglet dans les réglages, avant Apparence.
+- Les pastilles de couleur sont remplacées par ces thèmes. Le fond et les titres se règlent toujours à la main, et les couleurs déjà choisies sont gardées.
+- Bouton « Ajouter cette page à mes liens » : il propose un nom court, le nom du site pour un accueil, le titre de la page sinon. Il reste modifiable.
+
 ## 2.2.0, 01/01/2027
 
 - Deux mises en page, Colonnes et Lignes. Couronne et Côtés sont retirées : qui les avait choisies retrouve Colonnes, avec ses liens, ses couleurs et ses tailles.

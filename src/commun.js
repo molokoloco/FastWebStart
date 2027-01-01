@@ -9,7 +9,18 @@ const Commun = (() => {
   const MESURES = { px: [9, 24, 0.5], pxTitre: [9, 36, 0.5], ligne: [9, 48, 1], col: [60, 260, 2], ecart: [0, 40, 1] };
   /** Un seul réglage, cinq mesures liées. Largeur : le plus long titre d'origine tient sur une ligne ; dix colonnes tiennent sur 1920 px à côté d'un widget, jusqu'à Aérée. */
   const DENSITES = { tres: { px: 11, pxTitre: 14, ligne: 15, col: 126, ecart: 10 }, condensee: { px: 13, pxTitre: 16, ligne: 19, col: 144, ecart: 14 }, aeree: { px: 15, pxTitre: 18, ligne: 23, col: 157, ecart: 14 }, grande: { px: 19, pxTitre: 23, ligne: 29, col: 206, ecart: 24 } };
-  const COULEURS = ['ambre', 'ciel', 'menthe', 'corail', 'lilas', 'liens'];
+  const COULEURS = ['theme', 'ambre', 'ciel', 'menthe', 'corail', 'lilas', 'liens'];
+  /** Thèmes : un clic pose le fond et les titres ; les couleurs sont dans style.css. p = fond et titres, pour les deux sélecteurs de couleur. */
+  const THEMES = {
+    julienweb: { n: 'JulienWeb', r: { fond: 'julienweb', titre: 'theme' }, p: ['#242139', '#f5ff00'] },
+    nb: { n: 'Noir et blanc', r: { fond: 'nb', titre: 'theme' }, p: ['#0d0d0d', '#ffffff'] },
+    marine: { n: 'Marine', r: { fond: '#14213d', titre: 'ambre' }, p: ['#14213d', '#ffbf47'] },
+    origine: { n: '2011', r: { fond: '', titre: 'ambre' }, p: ['#1d3157', '#ffdfa3'] },
+    papier: { n: 'Papier', r: { fond: 'papier', titre: 'theme' }, p: ['#f6efe2', '#8f3d12'] },
+    foret: { n: 'Forêt', r: { fond: 'foret', titre: 'theme' }, p: ['#16362c', '#d5ea6a'] },
+    ardoise: { n: 'Ardoise', r: { fond: 'ardoise', titre: 'theme' }, p: ['#2b3440', '#8fd0ff'] },
+    crepuscule: { n: 'Crépuscule', r: { fond: 'crepuscule', titre: 'theme' }, p: ['#2a1a45', '#ffc08a'] },
+  };
   const NAV = 'Moteur du navigateur', MOTEURS = ['DuckDuckGo', 'Brave Search', 'Qwant', 'Ecosia', 'Startpage', 'Bing', 'Perplexity', 'ChatGPT'];
 
   /** Widgets d'une page neuve : l'horloge de Julien, en bas à droite. */
@@ -20,7 +31,7 @@ const Commun = (() => {
     const r = {};
     if (x && typeof x === 'object') for (const k of seulement) {
       const v = x[k];
-      if (k === 'fond' ? v === '' || /^#[0-9a-f]{6}$/i.test(v) : k === 'titre' ? COULEURS.includes(v) || /^#[0-9a-f]{6}$/i.test(v) : MESURES[k] ? typeof v === 'number' && v >= MESURES[k][0] && v <= MESURES[k][1] : k === 'cachees' ? Array.isArray(v) : k === 'moteur' ? typeof v === 'string' : CHOIX[k] ? CHOIX[k].includes(v) : typeof v === 'boolean') r[k] = k === 'cachees' ? v.filter((i) => typeof i === 'string') : v;
+      if (k === 'fond' ? v === '' || /^#[0-9a-f]{6}$/i.test(v) || Object.values(THEMES).some((t) => t.r.fond === v) : k === 'titre' ? COULEURS.includes(v) || /^#[0-9a-f]{6}$/i.test(v) : MESURES[k] ? typeof v === 'number' && v >= MESURES[k][0] && v <= MESURES[k][1] : k === 'cachees' ? Array.isArray(v) : k === 'moteur' ? typeof v === 'string' : CHOIX[k] ? CHOIX[k].includes(v) : typeof v === 'boolean') r[k] = k === 'cachees' ? v.filter((i) => typeof i === 'string') : v;
     }
     // Réglages gardés avant les mesures au pixel : quatre tailles
     if (x?.taille && x.px === undefined && seulement.includes('px')) { if (/grande/.test(x.taille)) Object.assign(r, DENSITES.grande); }
@@ -55,5 +66,5 @@ const Commun = (() => {
     let parti = ''; addEventListener('pagehide', () => { parti = etat(); });
     addEventListener('pageshow', (e) => { if (e.persisted && parti !== etat()) location.reload(); });
   }
-  return { completer, auRetour, colonnes, MESURES, DENSITES, REGLAGES, APPARENCE, WIDGETS, NAV, MOTEURS, lireReglages, valides };
+  return { completer, auRetour, colonnes, MESURES, DENSITES, THEMES, REGLAGES, APPARENCE, WIDGETS, NAV, MOTEURS, lireReglages, valides };
 })();

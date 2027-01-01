@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { tete, couleurs, serrer, lire } = require('./construire.js');
 const RACINE = path.join(__dirname, '..'), SITE = path.join(RACINE, 'site'), EXT = path.join(RACINE, 'src', 'extension'), SORTIE = path.resolve(process.argv[2] || path.join(RACINE, 'extension'));
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 
 const remplacer = (s, avant, apres) => { if (s.split(avant).length !== 2) throw new Error('Repère absent ou en double : ' + avant); return s.replace(avant, () => apres); };
 let page = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
@@ -49,7 +49,7 @@ if (commun.description.length > 132) throw new Error('Description trop longue po
 
 const fichiers = { 'index.html': Buffer.from(page), 'reglages.html': Buffer.from(reglages), 'pont.js': fs.readFileSync(path.join(EXT, 'pont.js')) };
 fichiers['ajouter.html'] = Buffer.from(remplacer(lire('extension/ajouter.html'), '/*CSS*/', serrer(couleurs + lire('extension/ajouter.css'))));
-fichiers['ajouter.js'] = Buffer.from(tete + '\n' + lire('extension/ajouter.js'));
+fichiers['ajouter.js'] = Buffer.from(tete + '\n' + lire('extension/nom-court.js') + '\n' + lire('extension/ajouter.js'));
 for (const f of fs.readdirSync(SITE, { recursive: true }).map((x) => x.replaceAll('\\', '/'))) {
   if (['index.html', 'reglages.html', 'sw.js', 'manifeste.webmanifest'].includes(f) || !fs.statSync(path.join(SITE, f)).isFile()) continue;
   fichiers[f] = fs.readFileSync(path.join(SITE, f));

@@ -30,10 +30,10 @@ input[type="text"] { flex: 1 1 160px; min-width: 0; background: var(--d-creux); 
 .coches { display: grid; gap: 10px; } .coche { display: flex; gap: 10px; align-items: start; } .coche input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--d-accent); }
 
 /* Un choix parmi quelques-uns, tous visibles */
-.segments { display: flex; flex-wrap: wrap; gap: 4px; } .segments label, .pastilles label { position: relative; }
-.segments input, .pastilles input[type="radio"], .vignettes input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.segments { display: flex; flex-wrap: wrap; gap: 4px; } .segments label { position: relative; }
+.segments input, .vignettes input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .segments span { display: block; min-height: 36px; padding: 7px 11px; line-height: 20px; border: 1px solid var(--d-bord); border-radius: 6px; } .segments label:hover span { background: var(--d-creux); }
-.segments :checked + span { background: var(--d-accent); border-color: var(--d-accent); color: var(--d-sur-accent); font-weight: 600; } .segments :focus-visible + span, .vignettes :focus-visible + .mini, .pastilles :focus-visible + i { outline: 2px solid var(--d-accent); outline-offset: 3px; }
+.segments :checked + span { background: var(--d-accent); border-color: var(--d-accent); color: var(--d-sur-accent); font-weight: 600; } .segments :focus-visible + span, .vignettes :focus-visible + .mini { outline: 2px solid var(--d-accent); outline-offset: 3px; }
 /* Chaque police se choisit dans la sienne */
 [data-choix="police"] [value="tahoma"] + span { font-family: Tahoma; } [data-choix="police"] [value="verdana"] + span { font-family: Verdana; } [data-choix="police"] [value="geo"] + span { font-family: Geo; font-size: 18px; } [data-choix="police"] [value="orbitron"] + span { font-family: "FWS Orb"; } [data-choix="police"] [value="montserrat"] + span { font-family: "FWS Mon"; } [data-choix="police"] [value="bebas"] + span { font-family: "FWS Beb"; } [data-choix="police"] [value="playfair"] + span { font-family: "FWS Pla"; } [data-choix="police"] [value="squada"] + span { font-family: "FWS Squ"; }
 .segments :disabled + span { opacity: .5; } .segments :disabled { cursor: default; }
@@ -45,7 +45,7 @@ input[type="text"] { flex: 1 1 160px; min-width: 0; background: var(--d-creux); 
 .vignettes > * { position: relative; display: grid; gap: 6px; align-content: start; } .vignettes b { font-weight: 550; font-size: 15px; overflow-wrap: anywhere; } .vignettes :checked ~ b { font-weight: 700; }
 .vignette { padding: 0; border: 0; background: none !important; text-align: left; display: grid; gap: 6px; }
 /* Une vignette suit son propre style, même quand le reste de la page est clair ou foncé */
-:where(.mini, .origine) { color-scheme: light dark; } :is(.mini, .origine)[data-theme="clair"]:not([data-fond]) { color-scheme: light; } :is(.mini, .origine)[data-theme="sombre"]:not([data-fond]) { color-scheme: dark; }
+:where(.mini) { color-scheme: light dark; } .mini[data-theme="clair"]:is(:not([data-fond]), [data-fond="nb"]) { color-scheme: light; } .mini[data-theme="sombre"]:is(:not([data-fond]), [data-fond="nb"]) { color-scheme: dark; }
 .mini { --i: repeating-linear-gradient(var(--texte) 0 2px, transparent 2px 5px) 0 5px/78% 12px no-repeat, linear-gradient(var(--titre), var(--titre)) 0 0/60% 3px no-repeat; display: grid; align-content: center; gap: 6px; height: 96px; padding: 8px 10px; border-radius: 8px; background: linear-gradient(var(--fond), var(--fond2)); border: 1px solid var(--d-trait); overflow: hidden; }
 .vignettes :checked + .mini { outline: 3px solid var(--d-accent); outline-offset: 2px; } .vignettes > :hover .mini { border-color: var(--d-accent); }
 .mini .champ { height: 15px; border-radius: 3px; background: var(--champ); border: 1px solid var(--champ-bord); }
@@ -53,8 +53,7 @@ input[type="text"] { flex: 1 1 160px; min-width: 0; background: var(--d-creux); 
 .mini[data-mise="lignes"] .champ { width: 60%; margin-inline: auto; } .mini[data-mise="lignes"] .rang { grid-template-columns: 1fr; gap: 0; } .mini[data-mise="lignes"] .rang i { height: 9px; border-top: 1px solid var(--trait); background: linear-gradient(var(--titre), var(--titre)) 0 3px/16% 3px no-repeat, repeating-linear-gradient(90deg, var(--texte) 0 14%, transparent 14% 19%) 100% 3px/74% 2px no-repeat; }
 .vignettes .oter { justify-self: start; font-size: 14px; }
 
-.pastilles { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .pastilles i { display: block; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--d-bord); background: var(--c); } .pastilles :checked + i { outline: 3px solid var(--d-accent); outline-offset: 2px; }
-#fonds i.origine { background: linear-gradient(135deg, var(--fond), var(--fond2)); } .pastilles .libre { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-left: 4px; } .pastilles input[type="color"] { width: 48px; height: 36px; padding: 2px; border: 1px solid var(--d-bord); border-radius: 6px; background: none; cursor: pointer; }
+.couleurs { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 4px; } .couleurs label { display: flex; align-items: center; gap: 10px; font-size: 15px; } input[type="color"] { width: 48px; height: 36px; padding: 2px; border: 1px solid var(--d-bord); border-radius: 6px; background: none; cursor: pointer; }
 
 #cartes { display: grid; gap: 16px; } #cartes ul, #poses { border: 1px solid var(--d-trait); border-radius: 8px; } #cartes h3 { margin-bottom: 6px; }
 #cartes li, #poses li { display: flex; align-items: center; gap: 12px; padding: 5px 6px 5px 12px; border-bottom: 1px solid var(--d-trait); } #cartes li:last-child, #poses li:last-child { border: 0; }
@@ -73,5 +72,6 @@ body { display: grid; height: 100dvh; overflow: hidden; grid-template: "apercu t
 @media (max-width: 900px) { body { grid-template: "apercu" 38dvh "tete" auto "sommaire" auto "corps" minmax(0, 1fr) / minmax(0, 1fr); } :is(#tete, #sommaire, #corps) { border-left: 0; } }
 
 @media (max-width: 480px) { #sommaire a { padding-inline: 3px; font-size: 14px; } }
+@media (max-width: 360px) { #sommaire { flex-wrap: wrap; } #sommaire a { flex: 1 0 33%; } } /* six parties sur deux rangs */
 @media (pointer: coarse) { button, select, .segments span, #sommaire a, .coche, #retour { min-height: 44px !important; } .segments span { padding-block: 11px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

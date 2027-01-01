@@ -92,6 +92,14 @@ juste('recherche ôtée', E.lire('https://a.fr/12 Cherche', durs).liens[0].r ===
 for (const x of ['javascript:alert(1)', 'data:text/html,x', 'file:///c:/x', '', null, 'rien']) juste('refusé : ' + x, E.exacte(x) === '');
 for (const x of ['http://nas/', 'https://fr.wikipedia.org/wiki/S.A.R.L.', 'https://a.fr/x?f=a|b', 'https://a.fr/?q={R}']) juste('gardé : ' + x, E.exacte(x) === x);
 
+// Nom proposé par le bouton d'ajout : court, sans le nom du site hors de l'accueil
+const nomCourt = require('../src/extension/nom-court.js');
+for (const [u, t, attendu] of [
+  ['https://julienweb.fr/', 'Création site internet Pantin — JulienWeb.fr Studio', 'JulienWeb.fr Studio'], ['https://fr.wikipedia.org/wiki/Pantin', 'Pantin — Wikipédia', 'Pantin'],
+  ['https://fr.wikipedia.org/wiki/France', 'Café de France — Wikipédia', 'Café de France'], ['https://www.exemple.fr/a', '(3) Le jardin d’essai', 'Le jardin d’essai'], ['https://www.exemple.fr/a', '', ''],
+  ['https://www.exemple.fr/a', 'Une recette de tarte aux pommes de ma grand-mère normande', 'Une recette de tarte aux pommes de ma…'], ['https://www.exemple.fr/', 'Exemple | Un site', 'Exemple'], ['https://www.exemple.fr/a', 'Exemple', 'Exemple'],
+]) juste('nom court : ' + t, nomCourt(t, u) === attendu, nomCourt(t, u));
+
 // Les fichiers de 2011 sont relus par le même chemin
 const vieux = path.join(__dirname, '../v1-2011/js/sitesDatas.js');
 if (fs.existsSync(vieux)) { const r = E.lire(fs.readFileSync(vieux, 'utf8')); console.log(`fichier de 2011 : ${r.liens.length} liens, format ${r.format}, ${new Set(r.liens.map((l) => l.g)).size} dossiers`); if (r.liens.length < 150) ko++; }
