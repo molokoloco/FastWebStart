@@ -5,7 +5,7 @@
  * node boutiques/captures.js <dossier de travail, chemin complet> <dossier de l'extension Chrome> [dossier de sortie]
  * Le dossier de l'extension vient de « node outils/construire-extension.js <dossier> » : prendre <dossier>/chrome.
  */
-const { spawn } = require('child_process'), fs = require('fs'), path = require('path');
+const profilJetable = require('../outils/profil'), { spawn } = require('child_process'), fs = require('fs'), path = require('path');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const [travail, ext, sortie = path.join(__dirname, 'captures')] = process.argv.slice(2).map((x) => path.resolve(x));
 if (!travail || !ext) { console.error('Attendu : <dossier de travail> <dossier de l’extension>'); process.exit(2); }
@@ -34,7 +34,7 @@ const VUES = [
 
 (async () => {
   fs.mkdirSync(travail, { recursive: true }); fs.mkdirSync(sortie, { recursive: true });
-  const profil = fs.mkdtempSync(path.join(travail, 'profil-'));
+  const profil = profilJetable(travail, 'profil-');
   // Chrome n'accepte de charger une extension que par le tube de débogage
   const p = spawn(CHROME, ['--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', `--user-data-dir=${profil}`, `--window-size=${L / ECHELLE},${H / ECHELLE + 100}`, '--no-first-run', '--lang=fr', `--force-device-scale-factor=${ECHELLE}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   let n = 0, reste = ''; const att = new Map();
@@ -69,6 +69,5 @@ const VUES = [
   } finally { // fermeture demandée à Chrome, forcée au bout de 5 s : un tube resté ouvert empêcherait le script de finir
     const fini = new Promise((r) => p.once('exit', r)); dire('Browser.close').catch(() => {}); await Promise.race([fini, w(5000)]); p.kill();
   }
-  await w(500); try { fs.rmSync(profil, { recursive: true, force: true }); } catch { /* Chrome tient encore un fichier : le dossier de travail est jetable */ }
   process.exit(rates ? 1 : 0);
 })().catch((e) => { console.error(e.message); process.exit(1); });
