@@ -83,7 +83,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 #barre { grid-area: barre; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 14px; padding: 4px 16px; position: relative; z-index: 0; }
 #barre h1 { font: 600 17px/1 var(--titres); color: var(--titre); letter-spacing: -.02em; }
 #couleurs, #outils { display: flex; gap: 4px; }
-#couleurs button { display: inline-flex; align-items: center; gap: 7px; } #couleurs button::before { content: ""; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--texte); background: #fff; }
+#couleurs button { position: relative; display: grid; place-items: center; min-width: 32px; } #couleurs button::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--texte); background: #fff; }
 #couleurs [data-couleur-choix="bleue"]::before { background: #2f6fd0; } #couleurs [data-couleur-choix="rouge"]::before { background: #d6322b; }
 #barre button, #pied button, #avancee { min-height: 26px; padding: 2px 8px; border: 0; border-radius: var(--rayon); background: none; color: var(--doux); }
 #barre button:hover, #pied button:hover, #avancee:hover { background: var(--survol); color: var(--texte); }
@@ -240,7 +240,7 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
 @media (min-width: 1100px) and (max-width: 1480px) { #barre { column-gap: 9px; } #barre button { padding-inline: 7px; } }
 @media (max-width: 760px) {
   .zone { grid-template-columns: repeat(auto-fit, minmax(min(var(--col), 100%), 1fr)); max-width: none; }
-  #couleurs button { padding-inline: 6px; gap: 5px; } #couleurs { gap: 2px; margin: 0 0 0 auto; }
+  #couleurs { gap: 2px; margin: 0 0 0 auto; }
   #barre { padding: 8px 12px; justify-content: flex-start; } #outils { order: 3; } #heure { order: 5; margin: 0 0 0 auto; } #page { padding: 4px 12px 24px; }
   #outils { flex-wrap: wrap; } #outils button { padding-inline: 7px; } #ok { padding: 0 14px; } #q { padding: 0 48px 0 10px; }
   .ed-corps { grid-template-columns: minmax(0, 1fr); } #ed-liste { max-height: none; } #ed-liste:empty { display: none; } dialog form { padding: 16px; } .d-pied { margin-bottom: -16px; } #ed-texte { min-height: 180px; }
