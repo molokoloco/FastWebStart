@@ -13,6 +13,7 @@ let page = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
 const init = /<script>([\s\S]*?)<\/script>/.exec(page);
 page = remplacer(page, init[0], '<script src="pont.js"></script>\n<script src="init.js"></script>');
 page = page.replace(/ 'sha256-[^']+'/, '');
+page = remplacer(page, "connect-src 'self' https://fr.wikipedia.org;", "connect-src 'self' https://fr.wikipedia.org https://duckduckgo.com;"); // suggestions : option éteinte au départ
 for (const ligne of ['<link rel="manifest" href="manifeste.webmanifest">\n', '<meta name="robots" content="noindex, nofollow">\n']) page = remplacer(page, ligne, '');
 page = remplacer(page, 'Entrée cherche sur Google.', 'Entrée cherche avec le moteur du navigateur.');
 let reglages = fs.readFileSync(path.join(SITE, 'reglages.html'), 'utf8');
@@ -31,6 +32,7 @@ const commun = {
   options_ui: { page: 'reglages.html', open_in_tab: true },
   action: { default_title: 'Ajouter cette page à mes liens', default_popup: 'ajouter.html', default_icon: Object.fromEntries([16, 32, 48].map((n) => [n, `icones/${n}.png`])) },
   permissions: ['activeTab', 'search', 'storage'], // activeTab : l'adresse et le titre de l'onglet, au clic sur le bouton seulement
+  optional_host_permissions: ['https://duckduckgo.com/*'], // suggestions pendant la frappe : demandée quand la personne coche la case
   // Les widgets tournent dans une page sans accès à l'extension, au réseau ni aux liens
   sandbox: { pages: ['bac.html'] },
   content_security_policy: { sandbox: "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:" },

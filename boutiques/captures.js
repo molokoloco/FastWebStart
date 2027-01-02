@@ -32,8 +32,8 @@ const VUES = [
   { nom: '1-page', reglages: {}, pret: "document.querySelector('.carte li a')" },
   { nom: '2-chercher', reglages: {}, geste: taper('w'), pret: "document.querySelectorAll('.pareil').length > 0 && document.querySelector('.carte li a')" },
   { nom: '3-coller', reglages: {}, geste: `document.querySelector('[data-agir=ajouter]').click(); const t = document.querySelector('#ed-texte'); t.value = ${JSON.stringify(COURRIEL)}; t.dispatchEvent(new Event('input', { bubbles: true })); t.blur()`, pret: "document.querySelectorAll('#ed-liste li').length === 5" },
-  { nom: '4-reglages', page: 'reglages.html', reglages: { fond: 'foret', titre: 'theme', mise: 'lignes', couleur: 'blanche' }, pret: "document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length > 100" },
-  { nom: '5-lignes', reglages: { mise: 'lignes', couleur: 'blanche', fond: 'julienweb', titre: 'theme' }, pret: "document.querySelector('.carte li a')" },
+  { nom: '4-reglages', page: 'reglages.html', reglages: { fond: 'foret', titre: 'theme', couleur: 'blanche' }, pret: "document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length > 100" },
+  { nom: '5-blanche', reglages: { couleur: 'blanche', fond: 'julienweb', titre: 'theme' }, pret: "document.querySelector('.carte li a')" },
   { nom: '6-rouge', reglages: { couleur: 'rouge' }, grande: true, large: 2320, haut: 1450, pret: "document.querySelector('.carte li a')" }, // onze colonnes ; pour GitHub seulement, les boutiques s'arrêtent à cinq
 ];
 
@@ -68,7 +68,7 @@ async function prendre({ dossier, echelle }) {
       const cache = v.page ? '' : await ev("const b = document.querySelector('#foxy').getBoundingClientRect(), x = b.left + b.width / 2; return [...document.querySelectorAll('.carte li a, .carte h2')].filter((a) => { const r = document.createRange(); r.selectNodeContents(a); const t = r.getBoundingClientRect(); return t.width && t.left < x + 20 && t.right > x - 34 && t.top < b.bottom && t.bottom > b.top; }).map((a) => a.textContent.trim()).join(', ')");
       if (cache) { ok = false; console.log('      Foxy cache :', cache); }
       // Colonnes : les titres s'alignent par le bas en haut de la page, par le haut en bas ; sinon une carte est passée à la ligne
-      const rangs = v.page || v.reglages.mise === 'lignes' ? '' : await ev("return ['#haut', '#bas'].filter((z) => new Set([...document.querySelectorAll(z + ' .carte h2')].filter((t) => t.getClientRects().length).map((t) => Math.round(t.getBoundingClientRect()[z === '#haut' ? 'bottom' : 'top'] / 4))).size !== 1).join(', ')");
+      const rangs = v.page ? '' : await ev("return ['#haut', '#bas'].filter((z) => new Set([...document.querySelectorAll(z + ' .carte h2')].filter((t) => t.getClientRects().length).map((t) => Math.round(t.getBoundingClientRect()[z === '#haut' ? 'bottom' : 'top'] / 4))).size !== 1).join(', ')");
       if (rangs) { ok = false; console.log('      Carte passée à la ligne :', rangs); }
       const penche = v.page ? 0 : await ev("const r = document.querySelector('#q').closest('form').getBoundingClientRect(); return Math.round(Math.abs(r.left + r.right - innerWidth) / 2)");
       if (penche > 8) { ok = false; console.log('      Page décentrée de', penche, 'px'); }

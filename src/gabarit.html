@@ -20,6 +20,7 @@
 <symbol id="i-monter" viewBox="0 0 16 16"><path d="M8 13.5v-11M3.5 7 8 2.5 12.5 7"/></symbol>
 <symbol id="i-descendre" viewBox="0 0 16 16"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9"/></symbol>
 <symbol id="i-dernier" viewBox="0 0 16 16"><path d="M3 13.5h10M8 2v8.500M4 7l4 4 4-4"/></symbol>
+<symbol id="i-crayon" viewBox="0 0 16 16"><path pathLength="1" d="M10.6 3.1 12.9 5.4 5.6 12.7 2.700 13.3 3.300 10.4Z"/><path pathLength="1" d="M9 4.7 11.300 7"/></symbol>
 <symbol id="i-oter" viewBox="0 0 16 16"><path d="m3.500 3.500 9 9m0-9-9 9"/></symbol>
 <symbol id="i-prise" viewBox="0 0 16 16"><path d="M6 3.500v.01M10 3.500v.01M6 8v.01M10 8v.01M6 12.500v.01M10 12.500v.01"/></symbol>
 </defs></svg>
@@ -32,11 +33,10 @@
 <g class="chat"><g class="f1"><path d="M39 72c-1 8-2 16 3 18l8 0c6-3 5-10 3-16Z"/><path d="M39.500 85h5.500v13.500a2.750 2.750 0 0 1-5.500 0Zm10.500 0h4.500l1 13.500a2.300 2.300 0 0 1-4.500.8Z"/><path d="M46.500 86c0 13-1.500 24 5.500 32 5 6 11 7 13 2 2-5-5-7-9-11-4-5-5-13-5-23Z"/><path d="M38 27.500a3.500 3.500 0 0 1 7 0V37h-7Zm10 0a3.500 3.500 0 0 1 7 0V38h-7Z"/><path d="M31 35C40 33 55 34 63 42c7 8 8 18 7 32l-8-4c-10 5-17 5-22 3C28 66 22 57 23 49c0-7 4-13 8-14Z"/></g>
 <g clip-path="url(#tete)"><path class="f2" d="m61 71 8-9 0 13Z"/><ellipse class="f2" cx="53.500" cy="51" rx="12.500" ry="11.500"/><ellipse class="f2" cx="24" cy="44" rx="8" ry="8"/><g class="pupilles"><circle class="f3" cx="54" cy="50" r="7"/><circle class="f3" cx="24" cy="43" r="4.500"/><circle class="f4" cx="58.500" cy="47" r="2.800"/></g></g>
 <path class="nez" d="m34.800 40.300 2.600.3-1.400 1.100ZM34 46.300q2-2 4-.6"/></g></svg></div></div>
-<h1>Fast Web Start</h1>
-<div id="couleurs" role="group" aria-label="Choix des liens"><button type="button" data-couleur-choix="bleue" aria-pressed="true" title="Page bleue, la plus officielle (Alt + B)">Bleue</button><button type="button" data-couleur-choix="blanche" aria-pressed="false" title="Page blanche, un peu des deux (Alt + W)">Blanche</button><button type="button" data-couleur-choix="rouge" aria-pressed="false" title="Page rouge, l'alternative (Alt + R)">Rouge</button></div>
-<div id="outils"><button type="button" data-agir="ajouter">Ajouter des liens</button><button type="button" data-agir="organiser" aria-pressed="false">Organiser</button><button type="button" data-agir="reglages">Réglages</button></div>
-<div id="mises" role="group" aria-label="Mise en page"><button type="button" data-mise-choix="colonnes" aria-pressed="true" title="Pour ordinateur : des colonnes au-dessus et au-dessous du champ">PC</button><button type="button" data-mise-choix="lignes" aria-pressed="false" title="Comme sur un téléphone : une ligne par carte, au-dessus et au-dessous du champ">Mobile</button></div>
+<div id="enseigne"><h1>Fast Web Start</h1>
+<div id="couleurs" role="group" aria-label="Choix des liens"><button type="button" data-couleur-choix="bleue" aria-pressed="true" title="Page bleue, la plus officielle (Alt + B)">Bleue</button><button type="button" data-couleur-choix="blanche" aria-pressed="false" title="Page blanche, un peu des deux (Alt + W)">Blanche</button><button type="button" data-couleur-choix="rouge" aria-pressed="false" title="Page rouge, l'alternative (Alt + R)">Rouge</button></div></div>
 <p id="heure"><time></time></p>
+<div id="outils"><button type="button" data-agir="ajouter">Ajouter des liens</button><button type="button" data-agir="organiser" aria-pressed="false">Organiser</button><button type="button" data-agir="reglages">Réglages</button></div>
 </header>
 
 <div class="bord" id="bord-haut"></div>
@@ -56,7 +56,7 @@
 <div class="bord" id="bord-droite"></div>
 <div class="bord" id="bord-bas"></div>
 
-<footer id="pied"><p>Fast Web Start V<!--VERSION--> © <a href="https://julienweb.fr/" title="JulienWeb.fr : ouvre le site de l'auteur">JulienWeb.fr</a> 2011-2027 <a href="https://github.com/molokoloco/FastWebStart" title="Code source : ouvre le dépôt sur GitHub">Code source</a></p><button type="button" data-agir="aide">Raccourcis et aide</button></footer>
+<footer id="pied"><p>Fast Web Start V<!--VERSION--> © <a href="https://julienweb.fr/" title="JulienWeb.fr : ouvre le site de l'auteur">JulienWeb.fr</a> 2011-2027</p><a href="https://github.com/molokoloco/FastWebStart" title="Code source : ouvre le dépôt sur GitHub">Code source</a><button type="button" data-agir="aide">Raccourcis et aide</button></footer>
 
 <div id="operateurs" popover><h2>Recherche avancée</h2><ul></ul></div>
 <div id="menu" popover role="group" aria-label="Déplacer le lien"></div>

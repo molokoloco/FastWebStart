@@ -21,7 +21,7 @@
 
 <iframe id="vue" tabindex="-1" src="index.html?apercu" title="Votre page, en direct"></iframe>
 
-<nav id="sommaire" aria-label="Parties des réglages"><a href="#theme" title="Thème : couleurs de la page">Thème</a><a href="#apparence" title="Apparence : mise en page, taille, police">Apparence</a><a href="#recherche" title="Recherche : moteur, propositions">Recherche</a><a href="#liens" title="Liens : cartes affichées">Liens</a><a href="#widgets" title="Widgets : horloge et autres">Widgets</a><a href="#donnees" title="Données : export, import, retour à l'origine">Données</a></nav>
+<nav id="sommaire" aria-label="Parties des réglages"><a href="#theme" title="Thème : couleurs de la page">Thème</a><a href="#apparence" title="Apparence : taille, police">Apparence</a><a href="#recherche" title="Recherche : moteur, propositions">Recherche</a><a href="#liens" title="Liens : cartes affichées">Liens</a><a href="#widgets" title="Widgets : horloge et autres">Widgets</a><a href="#donnees" title="Données : export, import, retour à l'origine">Données</a></nav>
 
 <main id="corps">
 <section id="theme" aria-labelledby="h-theme"><h2 class="cache" id="h-theme">Thème</h2>
@@ -32,7 +32,6 @@
 </section>
 
 <section id="apparence" aria-labelledby="h-apparence"><h2 class="cache" id="h-apparence">Apparence</h2>
-<div class="bloc"><h3 id="l-mise">Mise en page</h3><div id="mises" class="vignettes" role="radiogroup" aria-labelledby="l-mise"></div><p class="note">Sur un téléphone, la page passe toute seule en lignes.</p></div>
 <div class="ligne"><h3 id="l-densite">Densité</h3><div class="segments" id="densites" role="group" aria-labelledby="l-densite"></div><p class="note">Règle ensemble les titres, les liens et l'espace.</p></div>
 <div class="ligne"><h3 id="l-police">Police des liens</h3><div class="segments" data-choix="police" role="radiogroup" aria-labelledby="l-police" data-options="systeme:Système|tahoma:Tahoma|verdana:Verdana|geo:Geo|orbitron:Orbitron|montserrat:Montserrat|bebas:Bebas Neue|playfair:Playfair Display|squada:Squada One"></div></div>
 <div class="ligne"><h3 id="l-largeur">Largeur de la page</h3><div class="segments" data-choix="largeur" role="radiogroup" aria-labelledby="l-largeur" data-options="etroite:Étroite|normale:Normale|pleine:Tout l'écran"></div></div>
@@ -46,7 +45,7 @@
 <section id="recherche" aria-labelledby="h-recherche"><h2 class="cache" id="h-recherche">Recherche</h2>
 <div class="ligne"><label for="moteur">La touche Entrée cherche avec</label><select id="moteur" data-reg="moteur"></select></div>
 <div class="ligne"><h3 id="l-ouvrir">Ouvrir dans un nouvel onglet</h3><div class="segments" data-choix="ouvrir" role="radiogroup" aria-labelledby="l-ouvrir" data-options="auto:Pour chercher dans un site|toujours:Toujours|jamais:Jamais"></div></div>
-<div class="ligne"><h3>Pendant la frappe</h3><div class="coches"><label class="coche"><input type="checkbox" data-reg="wiki"> <span>Proposer des articles de Wikipédia <small>le texte tapé lui est envoyé</small></span></label><label class="coche"><input type="checkbox" data-reg="histo"> <span>Proposer mes recherches passées <small>gardées sur cet appareil seulement</small></span></label><label class="coche" id="p-curseur" hidden><input type="checkbox" data-reg="curseur"> <span>Curseur dans le champ à chaque nouvel onglet <small>sinon, il reste dans la barre d'adresse</small></span></label></div></div>
+<div class="ligne"><h3>Pendant la frappe</h3><div class="coches"><label class="coche"><input type="checkbox" data-reg="wiki"> <span>Proposer des articles de Wikipédia <small>le texte tapé lui est envoyé</small></span></label><label class="coche" id="p-ddg"><input type="checkbox" data-reg="ddg"> <span>Proposer les suggestions de DuckDuckGo <small>le texte tapé lui est envoyé</small></span></label><label class="coche"><input type="checkbox" data-reg="histo"> <span>Proposer mes recherches passées <small>gardées sur cet appareil seulement</small></span></label><label class="coche" id="p-curseur" hidden><input type="checkbox" data-reg="curseur"> <span>Curseur dans le champ à chaque nouvel onglet <small>sinon, il reste dans la barre d'adresse</small></span></label></div></div>
 <p class="actions"><button type="button" data-agir="oublier">Effacer mes recherches</button></p>
 </section>
 

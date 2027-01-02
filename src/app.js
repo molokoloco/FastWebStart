@@ -35,7 +35,7 @@ const FWS = (() => {
   }
   let perso, passees = null, cartes = lireCartes(); // passees : cartes personnelles qui viennent de passer sur les trois pages, à dire une fois
   const reg = { ...Commun.REGLAGES, ...EXT?.reglages, ...Commun.lireReglages(memoire.lire('fws-reglages', {})) };
-  { const avant = memoire.lire('fws-reglages', {}); if (avant?.taille || (avant?.mise && avant.mise !== reg.mise) || (avant?.px !== undefined && Object.keys(Commun.DENSITES.tres).some((k) => avant[k] !== reg[k]))) memoire.ecrire('fws-reglages', reg); } // mesures d'avant les quatre densités, mises en page retirées : réécrites une fois pour toutes
+  { const avant = memoire.lire('fws-reglages', {}); if (avant?.taille || avant?.mise || (avant?.px !== undefined && Object.keys(Commun.DENSITES.tres).some((k) => avant[k] !== reg[k]))) memoire.ecrire('fws-reglages', reg); } // mesures d'avant les quatre densités, choix de mise en page retiré : réécrits une fois pour toutes
   const CONNUS = FWS_DEFAUT.flatMap((c) => c.l);
   const MOTEURS = { ...(EXT && { [NAV]: 'navigateur:{R}' }), Google: 'https://www.google.com/search?q={R}', 'Mode IA Google': 'https://www.google.com/search?udm=50&q={R}' };
   for (const n of Commun.MOTEURS) MOTEURS[n] = CONNUS.find((l) => l.t === n)?.r;
@@ -72,11 +72,11 @@ const FWS = (() => {
     noms.forEach((k, i) => { if (!fin[i]) zones[k].style.alignItems = 'start'; }); // mesurer chaque carte à sa propre hauteur
     const lus = noms.map((k) => {
       const s = getComputedStyle(zones[k]), pistes = s.gridTemplateColumns.split(' ').map(parseFloat).filter((x) => x > 0);
-      return { max: Math.max(1, pistes.length), large: pistes[0] || 0, entre: parseFloat(s.columnGap) || 0, ecart: parseFloat(s.rowGap) || 0, v: [...zones[k].children].filter((c) => c.offsetWidth && c.matches('.carte')).map((c) => ({ c, h: c.getBoundingClientRect().height })) };
+      return { max: Math.max(1, pistes.length), large: pistes[0] || 0, entre: parseFloat(s.columnGap) || 0, ecart: parseFloat(s.rowGap) || 0, neuve: $('.nouvelle', zones[k]), v: [...zones[k].children].filter((c) => c.offsetWidth && c.matches('.carte')).map((c) => ({ c, h: c.getBoundingClientRect().height })) };
     });
     for (const k of noms) zones[k].style.alignItems = '';
     let n = 1; const col = parseFloat(getComputedStyle(html).getPropertyValue('--col')) || 157;
-    lus.forEach(({ max, large, entre, ecart, v }, z) => {
+    lus.forEach(({ max, large, entre, ecart, neuve, v }, z) => {
       /** Les cartes, dans l'ordre, chacune sous la colonne la plus proche où elle tient, sinon dans une nouvelle. */
       const piles = (l) => { const haut = Math.max(...l.map((x) => x.h)) + 0.5, p = []; for (const x of l) { const sous = p.findLast((q) => q.h + ecart + x.h <= haut); if (sous) { sous.h += ecart + x.h; sous.l.push(x); } else p.push({ h: x.h, l: [x] }); } return p; };
       for (let i = 0, rang = 1; i < v.length; rang++) {
@@ -87,6 +87,10 @@ const FWS = (() => {
           if (q.l.length > 1) { if (fin[z]) c.style.marginBlock = `0 ${q.h - y - h}px`; else { c.style.alignSelf = 'start'; c.style.marginBlock = `${y}px 0`; } }
           y += h + ecart;
         }); });
+        if (neuve && i >= v.length) { // « Nouvelle carte » : contre une carte courte de la dernière rangée, pour ne rien décaler ; sinon à la suite
+          const haut = Math.max(...p.map((q) => q.h)), j = p.findLastIndex((q) => q.h + ecart + 64 <= haut);
+          if (j >= 0) { if (!fin[z]) for (const { c } of p[j].l) c.style.alignSelf = 'start'; neuve.style.gridArea = `${rang} / ${j + 1}`; neuve.style.alignSelf = fin[z] ? 'end' : 'start'; neuve.style.marginBlock = fin[z] ? `0 ${p[j].h + ecart}px` : `${p[j].h + ecart}px 0`; }
+        }
       }
     });
     html.style.setProperty('--n', n);
@@ -176,7 +180,7 @@ const FWS = (() => {
     memoire.ecrire('fws-histo', [texte, ...memoire.lire('fws-histo', []).filter((x) => x !== texte)].slice(0, 60));
   }
 
-  const liste = $('#propositions'); let choix = [], actif = -1, demande = 0, minuteurWiki;
+  const liste = $('#propositions'); let choix = [], actif = -1, demande = 0, minuteurFrappe;
   function proposer(items) {
     choix = items; actif = -1;
     liste.hidden = !items.length; q.setAttribute('aria-expanded', String(items.length > 0)); q.removeAttribute('aria-activedescendant');
@@ -195,17 +199,18 @@ const FWS = (() => {
     if (p.length > 1) tous().filter((l) => plat(l.t).startsWith(p)).slice(0, 3).forEach((l) => items.push({ t: l.t, d: 'Ouvrir le site', url: l.u, direct: true }));
     items.push(...historique(p).slice(0, 3));
     proposer(items);
-    clearTimeout(minuteurWiki); const n = ++demande;
-    if (!reg.wiki || p.length < 3 || RE_ADRESSE.test(texte) || comprendre(texte).l) return;
-    minuteurWiki = setTimeout(async () => {
+    clearTimeout(minuteurFrappe); const n = ++demande;
+    // DuckDuckGo n'accepte pas l'appel d'une page web : extension seulement, avec l'autorisation donnée en cochant la case
+    const sources = [EXT && reg.ddg && 'https://duckduckgo.com/ac/?type=list&kl=fr-fr&q=', reg.wiki && 'https://fr.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=5&search='].filter(Boolean);
+    if (!sources.length || p.length < 3 || RE_ADRESSE.test(texte) || comprendre(texte).l) return;
+    minuteurFrappe = setTimeout(() => sources.forEach(async (u) => {
       try {
-        const r = await fetch('https://fr.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=5&search=' + encodeURIComponent(texte), { credentials: 'omit' });
-        const mots = (await r.json())[1] || [];
-        if (n !== demande || !mots.length || actif >= 0) return;
-        const vus = new Set(items.map((x) => plat(x.t)));
-        proposer([...items, ...mots.filter((x) => !vus.has(plat(x))).map((x) => ({ t: x, d: 'Chercher', mots: x }))]);
-      } catch { /* hors ligne : les propositions locales suffisent */ }
-    }, 160);
+        const mots = (await (await fetch(u + encodeURIComponent(texte), { credentials: 'omit' })).json())[1] || [];
+        if (n !== demande || actif >= 0) return;
+        const vus = new Set([p, ...items.map((x) => plat(x.t))]), plus = mots.filter((x) => typeof x === 'string' && !vus.has(plat(x)) && vus.add(plat(x))).slice(0, sources.length > 1 ? 4 : 6);
+        if (plus.length) { items.push(...plus.map((x) => ({ t: x, d: 'Chercher', mots: x }))); proposer(items); } // à la suite : rien ne bouge sous la souris
+      } catch { /* hors ligne ou autorisation retirée : les propositions locales suffisent */ }
+    }), 160);
   }
   function suivre(x) { if (!x.direct) retenir(x.mots || q.value.trim()); proposer([]); partir(x.url || comprendre(x.mots).url); }
 
@@ -525,7 +530,6 @@ const FWS = (() => {
   function appliquer() {
     if (!MOTEURS[reg.moteur]) reg.moteur = EXT?.reglages.moteur || 'Google';
     window.FWSPoser(reg); masquer(); marquer(); // les sites allumés sont ceux de la page affichée
-    $$('[data-mise-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.miseChoix === reg.mise)));
     $$('[data-couleur-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.couleurChoix === reg.couleur)));
     if (!q.value) $('#indice').textContent = comprendre('').dit;
     document.dispatchEvent(new Event('fws-theme'));
@@ -573,7 +577,7 @@ const FWS = (() => {
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.miseChoix) regler('mise', b.dataset.miseChoix); else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = b.parentNode.id; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, guide: () => { $('#aide').close(); guide(); }, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
+    if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = b.parentNode.id; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, guide: () => { $('#aide').close(); guide(); }, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
   });
   // Clic à côté d'une fenêtre : elle se ferme (l'éditeur propose de reprendre ce qui n'était pas enregistré)
   for (const d of $$('dialog')) { let hors = false; const dehors = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }; d.addEventListener('pointerdown', (e) => { hors = dehors(e); }); d.addEventListener('pointerup', (e) => { if (hors && dehors(e)) d.close(); }); }
@@ -581,7 +585,7 @@ const FWS = (() => {
   // ---------------------------------------------------------------- heure, Foxy
   function heure() {
     const d = new Date(), t = $('#heure time'); t.dateTime = d.toISOString();
-    t.innerHTML = `<span>${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/(^| )\p{L}/gu, (l) => l.toUpperCase())} - </span><b>${d.toLocaleTimeString('fr-FR')}</b>`; // Samedi 2 Janvier - 01:05:10
+    t.innerHTML = `<span>${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/(^| )\p{L}/gu, (l) => l.toUpperCase())} </span><span><b>${d.toLocaleTimeString('fr-FR').slice(0, 5)}</b>${d.toLocaleTimeString('fr-FR').slice(5)}</span>`; // Samedi 2 Janvier   01:05:10, heures et minutes en gras
     setTimeout(heure, 1005 - (Date.now() % 1000));
   }
   /** Comme en 2011 : il se tient à une demi-page de la souris, part lentement, un trajet à la fois. Approché, il file ; coincé au bord, il passe de l'autre côté. */

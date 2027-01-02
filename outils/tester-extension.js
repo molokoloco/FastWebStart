@@ -39,7 +39,7 @@ const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matc
     const { id } = await dire('Extensions.loadUnpacked', { path: ext }); voir('extension chargée', Boolean(id), id);
     let o = await onglet();
     voir('le nouvel onglet est la page', (await o.ev('location.href')).startsWith(`chrome-extension://${id}/index.html`), await o.ev('location.href'));
-    voir('51 cartes, 488 liens', await o.ev("document.querySelectorAll('.carte').length + '/' + document.querySelectorAll('.carte li a').length") === '51/488');
+    voir('49 cartes, 484 liens', await o.ev("document.querySelectorAll('.carte').length + '/' + document.querySelectorAll('.carte li a').length") === '49/484');
     voir('mise en page de départ', await o.ev('document.documentElement.dataset.mise') === 'colonnes');
     voir('champ prêt à la frappe', await o.ev("document.activeElement.id === 'q' && document.hasFocus()"));
     voir('moteur du navigateur par défaut', (await o.ev("document.querySelector('#indice').textContent")).includes('moteur du navigateur'));
@@ -54,6 +54,7 @@ const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matc
     let b = await o.ev(BULLE); voir('guide au premier lancement, curseur laissé au champ', b?.n === '1 sur 4' && b.foyer === 'q', JSON.stringify(b));
     await o.ev("q.value = 'jardin'; q.dispatchEvent(new Event('input', { bubbles: true }))"); await w(200); voir('guide effacé pendant la frappe', await o.ev("getComputedStyle(document.querySelector('#guide')).visibility") === 'hidden');
     await o.ev("q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true }))"); await w(200);
+    await o.ev("q.scrollIntoView({ block: 'nearest' })"); await w(200); // l'horloge, ajoutée guide ouvert, a pu pousser le champ sous l'écran
     for (let i = 1; i <= 4; i++) { b = await o.ev(BULLE); voir(`guide, étape ${i}`, b?.n === `${i} sur 4` && b.sens && b.dedans && !b.cache, JSON.stringify(b)); await w(250); await o.image(`guide-${i}.png`); await o.ev("document.querySelector('[data-g=apres]').click()"); await w(150); }
     voir('guide terminé, étape gardée à 0', await o.ev(BULLE) === null && await o.ev("localStorage.getItem('fws-guide')") === '0');
     const o3 = await onglet(); voir('guide absent des onglets suivants', await o3.ev("!document.querySelector('#guide')")); await dire('Target.closeTarget', { targetId: o3.targetId });
@@ -88,16 +89,17 @@ const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matc
     await dire('Target.closeTarget', { targetId: j.targetId }); await dire('Target.activateTarget', { targetId: o.targetId }); await o.ev('location.reload()'); await w(1500);
 
     // Sauvegarde : un style choisi, puis localStorage effacé comme par un nettoyage du navigateur
-    await o.ev("document.querySelector('[data-mise-choix=lignes]').click()"); await w(400);
-    voir('copie de sauvegarde écrite', await bientot(o, "chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).mise === 'lignes')"));
+    await o.ev("document.querySelector('[data-couleur-choix=rouge]').click()"); await w(400);
+    voir('copie de sauvegarde écrite', await bientot(o, "chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).couleur === 'rouge')"));
     await o.ev('localStorage.clear()'); await dire('Target.closeTarget', { targetId: o.targetId });
     o = await onglet(); await w(800);
-    voir('réglages retrouvés après effacement', await bientot(o, "document.documentElement.dataset.mise === 'lignes'"));
+    voir('réglages retrouvés après effacement', await bientot(o, "document.documentElement.dataset.couleur === 'rouge'"));
 
     // Page des réglages
     const r = await onglet(`chrome-extension://${id}/reglages.html`);
-    voir('réglages : la page est dans le panneau de gauche', await bientot(r, "location.pathname === '/reglages.html' && document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length === 488"));
-    voir('réglages : départ de l’extension', await r.ev("!document.querySelector('[data-reg=wiki]').checked && document.querySelector('[data-reg=curseur]').checked && !document.querySelector('#p-curseur').hidden && document.querySelector('#moteur').value === 'Moteur du navigateur'"));
+    voir('réglages : la page est dans le panneau de gauche', await bientot(r, "location.pathname === '/reglages.html' && document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length === 484"));
+    voir('réglages : départ de l’extension', await r.ev("!document.querySelector('[data-reg=wiki]').checked && !document.querySelector('[data-reg=ddg]').checked && !document.querySelector('[data-reg=ddg]').disabled && document.querySelector('[data-reg=curseur]').checked && !document.querySelector('#p-curseur').hidden && document.querySelector('#moteur').value === 'Moteur du navigateur'"));
+    voir('DuckDuckGo : aucun accès sans accord', await r.ev("chrome.permissions.contains({ origins: ['https://duckduckgo.com/*'] })") === false);
     await r.ev("document.querySelector('[name=habit][value=foret]').click()"); await w(500);
     voir('réglages : la page ouverte à côté suit', await bientot(o, "document.documentElement.dataset.fond === 'foret'"));
     voir('réglages : copie de sauvegarde écrite', await bientot(r, "chrome.storage.local.get('copie').then((x) => JSON.parse(x.copie['fws-reglages']).fond === 'foret')"));

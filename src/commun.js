@@ -1,10 +1,10 @@
 /* commun.js : ce que la page de démarrage et la page des réglages partagent. construire.js le met devant app.js et reglages.js. */
 const Commun = (() => {
   'use strict';
-  const REGLAGES = { mise: 'colonnes', theme: 'auto', fond: '#14213d', titre: 'ambre', police: 'systeme', px: 15, pxTitre: 18, ligne: 23, col: 157, ecart: 14, largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, histo: true, cachees: [], couleur: 'bleue' };
+  const REGLAGES = { theme: 'auto', fond: '#14213d', titre: 'ambre', police: 'systeme', px: 15, pxTitre: 18, ligne: 23, col: 157, ecart: 14, largeur: 'normale', heure: true, foxy: true, moteur: 'Google', ouvrir: 'auto', wiki: true, ddg: false, histo: true, cachees: [], couleur: 'bleue' };
   /** Ce qu'un style enregistré retient ; le reste (recherche, données) ne change pas quand on l'applique. */
-  const APPARENCE = ['mise', 'theme', 'fond', 'titre', 'police', 'px', 'pxTitre', 'ligne', 'col', 'ecart', 'largeur', 'heure', 'foxy'];
-  const CHOIX = { mise: ['colonnes', 'lignes'], theme: ['auto', 'clair', 'sombre'], police: ['systeme', 'orbitron', 'montserrat', 'bebas', 'playfair', 'squada', 'tahoma', 'verdana', 'geo'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], couleur: ['bleue', 'blanche', 'rouge'] };
+  const APPARENCE = ['theme', 'fond', 'titre', 'police', 'px', 'pxTitre', 'ligne', 'col', 'ecart', 'largeur', 'heure', 'foxy'];
+  const CHOIX = { theme: ['auto', 'clair', 'sombre'], police: ['systeme', 'orbitron', 'montserrat', 'bebas', 'playfair', 'squada', 'tahoma', 'verdana', 'geo'], largeur: ['etroite', 'normale', 'pleine'], ouvrir: ['auto', 'toujours', 'jamais'], couleur: ['bleue', 'blanche', 'rouge'] };
   /** Mesures en pixels : la plus petite, la plus grande, le pas. */
   const MESURES = { px: [9, 24, 0.5], pxTitre: [9, 36, 0.5], ligne: [9, 48, 1], col: [60, 260, 2], ecart: [0, 40, 1] };
   /** Un seul réglage, cinq mesures liées. Largeur : le plus long titre d'origine tient sur une ligne ; dix colonnes tiennent sur 1920 px à côté d'un widget, jusqu'à Aérée. */
@@ -37,8 +37,6 @@ const Commun = (() => {
     if (x?.taille && x.px === undefined && seulement.includes('px')) { if (/grande/.test(x.taille)) Object.assign(r, DENSITES.grande); }
     // Mesures réglées une par une, avant : la densité la plus proche les remplace, jamais un mélange. L'ancienne taille de départ (12 px, lignes de 16) n'était pas un choix : elle devient celle d'aujourd'hui
     if (r.px === 12 && r.ligne === 16) Object.assign(r, DENSITES.aeree); else if (r.px !== undefined) Object.assign(r, DENSITES[r.px < 12 ? 'tres' : r.px < 14 ? 'condensee' : r.px < 18 ? 'aeree' : 'grande']); else for (const k in MESURES) delete r[k];
-    // L'ancien style Répertoire est devenu la mise en page Lignes
-    if (x?.style === 'clair' && !r.mise && seulement.includes('mise')) r.mise = 'lignes';
     return r;
   }
   /** Nombre de colonnes utiles : les cartes montrées dans la plus longue des deux zones, haut et bas. */

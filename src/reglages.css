@@ -27,7 +27,7 @@ input[type="text"] { flex: 1 1 160px; min-width: 0; background: var(--d-creux); 
 .principal { min-height: 38px; padding: 6px 18px; border: 0; border-radius: 6px; background: var(--d-accent); color: var(--d-sur-accent); font-weight: 650; } .principal:hover { filter: brightness(1.1); }
 .lien { border: 0; padding: 2px 0; background: none; color: var(--d-accent); text-decoration: underline; text-underline-offset: 3px; } .danger { color: var(--danger); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.coches { display: grid; gap: 10px; } .coche { display: flex; gap: 10px; align-items: start; } .coche input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--d-accent); }
+.coches { display: grid; gap: 10px; } .coche { display: flex; gap: 10px; align-items: start; } .coche:has(:disabled) { cursor: default; color: var(--d-doux, inherit); } .coche input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--d-accent); }
 
 /* Un choix parmi quelques-uns, tous visibles */
 .segments { display: flex; flex-wrap: wrap; gap: 4px; } .segments label { position: relative; }
@@ -50,7 +50,6 @@ input[type="text"] { flex: 1 1 160px; min-width: 0; background: var(--d-creux); 
 .vignettes :checked + .mini { outline: 3px solid var(--d-accent); outline-offset: 2px; } .vignettes > :hover .mini { border-color: var(--d-accent); }
 .mini .champ { height: 15px; border-radius: 3px; background: var(--champ); border: 1px solid var(--champ-bord); }
 .mini .rang { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; } .mini .rang i { height: 17px; background: var(--i); }
-.mini[data-mise="lignes"] .champ { width: 60%; margin-inline: auto; } .mini[data-mise="lignes"] .rang { grid-template-columns: 1fr; gap: 0; } .mini[data-mise="lignes"] .rang i { height: 9px; border-top: 1px solid var(--trait); background: linear-gradient(var(--titre), var(--titre)) 0 3px/16% 3px no-repeat, repeating-linear-gradient(90deg, var(--texte) 0 14%, transparent 14% 19%) 100% 3px/74% 2px no-repeat; }
 .vignettes .oter { justify-self: start; font-size: 14px; }
 
 .couleurs { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 4px; } .couleurs label { display: flex; align-items: center; gap: 10px; font-size: 15px; } input[type="color"] { width: 48px; height: 36px; padding: 2px; border: 1px solid var(--d-bord); border-radius: 6px; background: none; cursor: pointer; }
@@ -78,7 +77,6 @@ body { display: grid; height: 100dvh; overflow: hidden; grid-template: "apercu t
 :is(#tete, #sommaire, #corps) { border-left: 1px solid var(--d-bord); }
 #sommaire { grid-area: sommaire; display: flex; background: var(--d-creux); padding: 0 8px; border-bottom: 1px solid var(--d-trait); } #sommaire a { flex: auto; text-align: center; padding: 11px 6px; font-size: 15px; color: var(--d-doux); text-decoration: none; } #sommaire a:hover { color: var(--d-texte); background: var(--d-fond); } #sommaire a:focus-visible { outline-offset: -2px; } #sommaire [aria-current] { color: var(--d-texte); font-weight: 650; background: var(--d-fond); box-shadow: inset 0 -3px var(--d-accent); }
 #corps { grid-area: corps; overflow: auto; overscroll-behavior: contain; } section:not(.vue) { display: none; }
-#mises { grid-template-columns: repeat(2, 1fr); gap: 12px; }
 @media (max-width: 900px) { body { grid-template: "apercu" 38dvh "tete" auto "sommaire" auto "corps" minmax(0, 1fr) / minmax(0, 1fr); } :is(#tete, #sommaire, #corps) { border-left: 0; } }
 
 @media (max-width: 900px) { .pied { position: static; } }

@@ -92,15 +92,15 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
       poser(''); return { n, faux: [...new Set(faux)] };
     })()`;
     // « 1 » ou « 2 » après le dossier de travail : une moitié du balayage, pour lancer les deux ensemble
-    for (const couleur of ['bleue', 'blanche', 'rouge']) for (const mise of ['colonnes', 'lignes']) for (const largeur of [390, 1100, 1600]) {
-      if ((process.argv[3] === '1' && mise !== 'colonnes') || (process.argv[3] === '2' && mise === 'colonnes')) continue;
+    for (const couleur of ['bleue', 'blanche', 'rouge']) for (const largeur of [390, 700, 800, 1100, 1366, 1600]) {
+      const mise = largeur <= 760 ? 'lignes' : 'colonnes'; if ((process.argv[3] === '1' && largeur < 1100) || (process.argv[3] === '2' && largeur >= 1100)) continue; // la largeur décide de la mise en page
       await dire('Emulation.setDeviceMetricsOverride', { width: largeur, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
-      await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ mise: '${mise}', couleur: '${couleur}' }))`); await recharger(largeur <= 760 ? 'lignes' : mise); // un écran de téléphone passe en lignes
+      await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ couleur: '${couleur}' }))`); await recharger(mise);
       const b = await ev(BALAYAGE); voir(`page ${couleur}, ${mise}, ${largeur} px : ${b.n} noms allumés, lisibles, sans mordre ni bouger`, b.n > (couleur === 'blanche' ? 60 : 100) && !b.faux.length, b.faux.slice(0, 8).join(' ; ') + (b.faux.length > 8 ? ` (${b.faux.length})` : ''));
     }
-    await dire('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
+    await dire('Emulation.setDeviceMetricsOverride', { width: 700, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
     for (const mise of ['lignes']) {
-      await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ mise: '${mise}' }))`); await recharger(mise);
+      await ev("localStorage.removeItem('fws-reglages')"); await recharger(mise);
       await ev("document.querySelector('#q').focus()"); await touche('t', 't'); voir(`mise en page ${mise} : sites en T allumés`, await allumes() === await attendus('t')); await photo(`lettre-${mise}.png`);
     }
     // Extension dont le stockage ne répond jamais : le guide vient quand même

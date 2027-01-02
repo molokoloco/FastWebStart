@@ -37,15 +37,14 @@
   function regler(changements) { Object.assign(reg, changements); memoire.ecrire('fws-reglages', reg); montrer(); }
 
   // ---------------------------------------------------------------- construire les choix
-  const NOMS = { colonnes: 'PC, en colonnes', lignes: 'Mobile, en lignes' };
-  const CASES = { colonnes: 5, lignes: 3 }, mini = (m) => { const rang = `<span class="rang">${'<i></i>'.repeat(CASES[m] || 5)}</span>`; return `<span class="mini" data-mise="${m}" aria-hidden="true">${rang}<span class="champ"></span>${rang}</span>`; };
-  $('#mises').innerHTML = Object.entries(NOMS).map(([k, n]) => `<label><input type="radio" name="mise" value="${k}">${mini(k)}<b>${n}</b></label>`).join('');
-  $('#habits').innerHTML = Object.entries(THEMES).map(([k, t]) => `<label><input type="radio" name="habit" value="${k}">${mini('colonnes')}<b>${t.n}</b></label>`).join('');
+  const RANG = `<span class="rang">${'<i></i>'.repeat(5)}</span>`, MINI = `<span class="mini" data-mise="colonnes" aria-hidden="true">${RANG}<span class="champ"></span>${RANG}</span>`;
+  $('#habits').innerHTML = Object.entries(THEMES).map(([k, t]) => `<label><input type="radio" name="habit" value="${k}">${MINI}<b>${t.n}</b></label>`).join('');
   const NOMS_D = { tres: 'Très dense', condensee: 'Dense', aeree: 'Aérée', grande: 'Grande' };
   $('#densites').innerHTML = Object.entries(NOMS_D).map(([k, n]) => `<button type="button" data-densite="${k}">${n}</button>`).join('');
   for (const s of $$('.segments[data-options]')) s.innerHTML = s.dataset.options.split('|').map((o) => { const [v, n] = o.split(':'); return `<label><input type="radio" name="${s.dataset.choix}" value="${v}"><span>${esc(n)}</span></label>`; }).join('');
   $('#moteur').innerHTML = [...(EXT ? [NAV] : []), 'Google', 'Mode IA Google', ...Commun.MOTEURS].map((n) => `<option>${esc(n)}</option>`).join('');
   $('#p-curseur').hidden = !EXT;
+  if (!EXT) { $('#p-ddg input').disabled = true; $('#p-ddg small').textContent = 'dans l\'extension seulement : DuckDuckGo refuse les appels d\'une page web'; }
 
   // ---------------------------------------------------------------- montrer l'état
   function montrer() {
@@ -53,9 +52,8 @@
     for (const x of $$('input[type="radio"][name]')) x.checked = x.value === reg[x.name];
     for (const x of $$('[data-reg]')) if (x.type === 'checkbox') x.checked = reg[x.dataset.reg]; else x.value = reg[x.dataset.reg];
     if ($('#moteur').selectedIndex < 0) $('#moteur').value = ORIGINE.moteur;
-    for (const m of $$('#mises .mini')) window.FWSPoser({ ...reg, mise: m.dataset.mise }, m);
     const habit = habitDe(reg);
-    $$('#habits .mini').forEach((m, i) => window.FWSPoser({ ...reg, mise: 'colonnes', ...Object.values(THEMES)[i].r }, m));
+    $$('#habits .mini').forEach((m, i) => window.FWSPoser({ ...reg, ...Object.values(THEMES)[i].r }, m));
     for (const x of $$('[name="habit"]')) x.checked = x.value === habit;
     $('#n-habit').hidden = !!habit;
     for (const b of $$('[data-densite]')) b.setAttribute('aria-pressed', String(Object.entries(DENSITES[b.dataset.densite]).every(([k, v]) => reg[k] === v)));
@@ -77,7 +75,7 @@
   }
   function montrerStyles() {
     const v = styles(), actuel = JSON.stringify(apparence(reg));
-    $('#miens').innerHTML = v.map((s, i) => `<div><button type="button" class="vignette" data-style-mien="${i}" title="Appliquer ce style" aria-pressed="${JSON.stringify(s.r) === actuel}">${mini(s.r.mise || 'colonnes')}<b>${esc(s.n)}</b></button><button type="button" class="lien oter" data-style-oter="${i}" aria-label="Supprimer le style ${esc(s.n)}">Supprimer</button></div>`).join('');
+    $('#miens').innerHTML = v.map((s, i) => `<div><button type="button" class="vignette" data-style-mien="${i}" title="Appliquer ce style" aria-pressed="${JSON.stringify(s.r) === actuel}">${MINI}<b>${esc(s.n)}</b></button><button type="button" class="lien oter" data-style-oter="${i}" aria-label="Supprimer le style ${esc(s.n)}">Supprimer</button></div>`).join('');
     $$('#miens .mini').forEach((m, i) => window.FWSPoser(v[i].r, m)); $('[data-agir="styles-exporter"]').hidden = !v.length;
   }
   const PAGES = { bleue: 'Bleue', blanche: 'Blanche', rouge: 'Rouge' };
@@ -143,8 +141,8 @@
         const lues = x.cartes.map(carteLue), perdus = x.cartes.reduce((n, c, i) => n + c.l.length - lues[i].l.length, 0);
         avecRetour(`Export rétabli.${perdus ? ` ${perdus} lien${perdus > 1 ? 's' : ''} illisible${perdus > 1 ? 's' : ''} laissé${perdus > 1 ? 's' : ''} de côté.` : ''}`, () => {
           mettreDeCote(); memoire.ecrire('fws-cartes', Commun.partout(lues, FWS_DEFAUT));
-          // dans l'extension, l'envoi à Wikipédia garde son réglage : il demande un accord que le fichier ne donne pas
-          if (x.reglages) memoire.ecrire('fws-reglages', { ...ORIGINE, ...lireReglages(x.reglages), ...(EXT && { wiki: reg.wiki }) });
+          // l'envoi à DuckDuckGo et, dans l'extension, à Wikipédia garde son réglage : il demande un accord que le fichier ne donne pas
+          if (x.reglages) memoire.ecrire('fws-reglages', { ...ORIGINE, ...lireReglages(x.reglages), ddg: reg.ddg, ...(EXT && { wiki: reg.wiki }) });
           if (x.styles) ajouterStyles(stylesLus(x.styles));
           if (Array.isArray(x.widgets?.poses)) {
             const du = (v) => (Array.isArray(v?.miens) ? v.miens : []), miens = du(x.widgets); // les widgets écrits ici et absents du fichier restent

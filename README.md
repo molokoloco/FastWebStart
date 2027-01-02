@@ -43,9 +43,9 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 
 ## Trois pages, deux mises en page
 
-- **Bleue** : les sites les plus officiels. **Rouge** : médias indépendants, Linux et logiciels libres, sans les services Google (restent deux outils pour développeurs, web.dev et PageSpeed). **Blanche** : un peu des deux, en plus court. On passe de l'une à l'autre par `Alt` + `B`, `W` ou `R`. Seuls les liens changent, jamais les couleurs.
+- **Bleue** : les sites les plus officiels. **Rouge** : médias indépendants, Linux et logiciels libres, sans les services Google (reste un outil pour développeurs, web.dev). **Blanche** : un peu des deux, en plus court. On passe de l'une à l'autre par `Alt` + `B`, `W` ou `R`. Seuls les liens changent, jamais les couleurs.
 - **Vos cartes** : elles se voient sur les trois pages. Le choix « Page » en réserve une à la bleue, à la blanche ou à la rouge.
-- **PC ou Mobile** : des colonnes ou des lignes, autour d'un gros champ de recherche. En colonnes, deux petites cartes se rangent l'une sous l'autre quand elles tiennent dans la hauteur de la rangée.
+- **S'adapte à l'écran** : des colonnes sur un ordinateur, des lignes sur un téléphone, autour d'un gros champ de recherche. En colonnes, deux petites cartes se rangent l'une sous l'autre quand elles tiennent dans la hauteur de la rangée.
 
 ![La page rouge : médias indépendants, logiciels libres et outils sans Google](boutiques/captures/grandes/6-rouge.png "La page rouge")
 
@@ -69,13 +69,15 @@ proposer pendant la frappe. Une case des réglages arrête cet enregistrement et
 **Ce qui part, et vers qui**
 - Votre recherche, quand vous la lancez : elle va au moteur ou au site que vous avez choisi.
 - Le texte tapé, vers Wikipédia, pour proposer des articles. Cette option est éteinte au départ dans l'extension.
+- Le texte tapé, vers DuckDuckGo, pour proposer des recherches. Cette option n'existe que dans l'extension et elle est éteinte au départ. Le navigateur demande votre accord quand vous la cochez ; la décocher retire l'accès.
 
 **Trois autorisations** : `storage` pour garder vos liens, `search` pour chercher avec le moteur du navigateur, `activeTab` pour
-lire l'adresse et le titre de l'onglet quand vous cliquez sur son bouton. Le contenu des pages visitées n'est jamais lu.
+lire l'adresse et le titre de l'onglet quand vous cliquez sur son bouton. Une quatrième, facultative : l'accès à `duckduckgo.com`,
+demandé seulement si vous allumez ses suggestions. Le contenu des pages visitées n'est jamais lu.
 
 **À vérifier vous-même** : `node outils/tester-reseau.js <dossier de travail>` ouvre l'extension dans Chrome, tape du texte, change de
-page et de thème, et relève chaque requête. Il n'en trouve aucune vers l'extérieur. Il allume ensuite Wikipédia, pour montrer
-qu'il sait voir un appel. Dans le code, la règle de sécurité en tête de [src/gabarit.html](src/gabarit.html "src/gabarit.html : la page et sa règle de sécurité") n'autorise les appels en arrière-plan que vers Wikipédia.
+page et de thème, et relève chaque requête. Il n'en trouve aucune vers l'extérieur. Il allume ensuite Wikipédia, puis DuckDuckGo, pour montrer
+qu'il sait voir un appel. Dans le code, la règle de sécurité en tête de [src/gabarit.html](src/gabarit.html "src/gabarit.html : la page et sa règle de sécurité") n'autorise les appels en arrière-plan que vers Wikipédia ; celle de l'extension y ajoute DuckDuckGo.
 
 **La page en ligne** marche de la même façon, à deux différences près : Wikipédia y est allumée au départ, et l'hébergeur reçoit
 l'adresse IP des visiteurs, comme pour tout site.

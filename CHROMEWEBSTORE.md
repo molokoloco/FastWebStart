@@ -58,7 +58,7 @@ Build: see BUILD.md (Node.js 24, no npm package). "node outils/construire.js" th
 
 The extension replaces the new tab page and the home page with a page contained in the package. No account or login is needed.
 
-Data: nothing is sent to the developer. A search goes to the browser's search engine, or to the site the user clicks. Wikipedia suggestions send the typed text to fr.wikipedia.org: they are off by default, and turning them on asks for the optional "searchTerms" permission.
+Data: nothing is sent to the developer. A search goes to the browser's search engine, or to the site the user clicks. Wikipedia suggestions send the typed text to fr.wikipedia.org: they are off by default, and turning them on asks for the optional "searchTerms" permission. DuckDuckGo suggestions work the same way: off by default, they send the typed text to duckduckgo.com/ac/, and turning them on asks for the optional host permission "https://duckduckgo.com/*" (that address sends no CORS header). Turning them off removes it.
 
 Widgets and the "content_security_policy.sandbox" warning: a user can import a widget file. It runs in bac.html, a sandboxed page with "default-src 'none'" and no "allow-same-origin": no access to the extension, the links or the network. 'unsafe-inline' is only there for that page. No remote code.
 
@@ -73,6 +73,7 @@ Widgets and the "content_security_policy.sandbox" warning: a user can import a w
 | `search` | La touche Entrée lance la recherche avec le moteur choisi par la personne dans son navigateur. |
 | `activeTab` | Lit l'adresse et le titre de l'onglet ouvert, seulement au clic sur le bouton de l'extension, pour ajouter cette page aux liens. |
 | `storage` | Garde sur l'appareil une copie des liens, des réglages, des widgets et des recherches passées, pour les retrouver après un nettoyage du navigateur. Rien n'est envoyé. |
+| `https://duckduckgo.com/*` (facultative) | Recevoir les suggestions de recherche de DuckDuckGo pendant la frappe. Demandée seulement quand la personne coche cette option, rendue quand elle la décoche. |
 | Page d'accueil (Firefox seulement) | Au lancement, Firefox ouvre la page d'accueil et non un nouvel onglet : la même page s'y affiche. |
 
 Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
@@ -82,6 +83,7 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 - Bouton « Ajouter cette page » : l'adresse et le titre de l'onglet sont lus au clic, puis gardés sur l'appareil avec les autres liens.
 - Liens, réglages et historique de recherche restent sur l'appareil. Rien n'est envoyé à JulienWeb : `outils/tester-reseau.js` le contrôle.
 - Suggestions de Wikipédia : éteintes au départ. Si la personne les allume, le texte tapé est envoyé à fr.wikipedia.org. Firefox demande alors son accord (`searchTerms`).
+- Suggestions de DuckDuckGo : éteintes au départ. Si la personne les allume, le texte tapé est envoyé à duckduckgo.com, après l'accord demandé par Chrome ou Firefox.
 - Un widget s'exécute dans un cadre isolé : il ne voit ni les liens, ni les réglages, ni les recherches, et la politique de sécurité de ce cadre bloque ses requêtes vers le réseau.
 
 ## Avant le dépôt

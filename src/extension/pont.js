@@ -41,10 +41,13 @@ window.FWS_EXT = (() => {
   // Une fenêtre refermée trop vite (celle du bouton) peut laisser une copie en retard : la page suivante la remet à jour
   addEventListener('load', () => setTimeout(() => garder(), 1000));
 
-  // Firefox demande un accord avant d'envoyer le texte tapé à Wikipédia
+  // Le texte tapé ne part qu'après un accord : Firefox le demande pour Wikipédia, les deux navigateurs pour DuckDuckGo. Décocher rend l'accès à DuckDuckGo.
+  const FIREFOX = Boolean(globalThis.browser?.runtime.getBrowserInfo), DDG = { origins: ['https://duckduckgo.com/*'] };
+  addEventListener('load', () => setTimeout(() => { if (!repart && lire('fws-reglages')?.ddg !== true) nav.permissions.remove(DDG).catch(() => {}); }, 1000)); // « remettre les réglages » l'éteint aussi
   addEventListener('change', async ({ target: x }) => {
-    if (x.dataset?.reg !== 'wiki' || !x.checked || !globalThis.browser?.runtime.getBrowserInfo) return;
-    const oui = await nav.permissions.request({ data_collection: ['searchTerms'] }).catch(() => false);
+    const ddg = x.dataset?.reg === 'ddg'; if (!ddg && (x.dataset?.reg !== 'wiki' || !FIREFOX)) return;
+    if (!x.checked) { if (ddg) nav.permissions.remove(DDG).catch(() => {}); return; }
+    const oui = await nav.permissions.request({ ...(ddg && DDG), ...(FIREFOX && { data_collection: ['searchTerms'] }) }).catch(() => false);
     if (!oui && x.checked) x.click();
   });
 

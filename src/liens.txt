@@ -142,6 +142,8 @@ https://books.google.fr/ Livres
     https://www.google.fr/search?udm=36&q={R}
 https://www.google.com/alerts Alertes
     https://www.google.com/alerts?q={R}
+https://fonts.google.com/ Google Fonts
+    https://fonts.google.com/?query={R}
 
 # Google [haut blanche]
 https://www.google.com/ Google
@@ -163,7 +165,7 @@ https://libretranslate.com/ LibreTranslate
     https://libretranslate.com/?source=auto&target=fr&q={R}
 https://www.chatons.org/ Chatons
 
-# Réseaux sociaux [haut bleue]
+# RS [haut bleue]
 https://www.facebook.com/ Facebook
     https://www.facebook.com/search/top?q={R}
 https://www.instagram.com/ Instagram
@@ -194,10 +196,10 @@ https://www.tumblr.com/ Tumblr
     https://www.tumblr.com/search/{R}
 https://web.snapchat.com/ Snapchat
 
-# Réseaux sociaux [haut blanche]
+# RS [haut blanche]
 = Facebook, Instagram, LinkedIn, X, Reddit, Mastodon, Bluesky, WhatsApp, Signal
 
-# Réseaux sociaux [haut rouge]
+# RS [haut rouge]
 https://mastodon.social/ Mastodon
     https://mastodon.social/search?q={R}
 https://piaille.fr/ Piaille
@@ -674,19 +676,6 @@ https://www.softwareheritage.org/ Software Heritage
     https://archive.softwareheritage.org/browse/search/?q={R}&with_visit=true
 https://stackoverflow.com/ Stack Overflow
     https://stackoverflow.com/search?q={R}
-
-# Contrôles [bas]
-https://pagespeed.web.dev/ PageSpeed
-    https://pagespeed.web.dev/analysis?url={R}
-https://regex101.com/ regex101
-https://validator.w3.org/ W3C Validator
-    https://validator.w3.org/nu/?doc={R}
-
-# Polices et icônes [bas bleue]
-https://fonts.google.com/ Google Fonts
-    https://fonts.google.com/?query={R}
-https://icon-sets.iconify.design/ Iconify
-    https://icon-sets.iconify.design/?query={R}
 
 # Polices et icônes [bas blanche]
 = Google Fonts, Bunny Fonts, Velvetyne, Iconify

@@ -36,7 +36,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     await onglet();
     const adresse = await nav('return gBrowser.selectedBrowser.currentURI.spec;'); voir('le nouvel onglet est la page', /^moz-extension:.*index\.html/.test(adresse), adresse);
     voir("page d'accueil de Firefox", /^moz-extension:.*index\.html/.test(await nav("const { HomePage } = ChromeUtils.importESModule('resource:///modules/HomePage.sys.mjs'); return HomePage.get();")));
-    voir('51 cartes, 488 liens', await page("return document.querySelectorAll('.carte').length + '/' + document.querySelectorAll('.carte li a').length;") === '51/488');
+    voir('49 cartes, 484 liens', await page("return document.querySelectorAll('.carte').length + '/' + document.querySelectorAll('.carte li a').length;") === '49/484');
     voir('mise en page de départ', await page('return document.documentElement.dataset.mise;') === 'colonnes');
     const barre = await nav('return gURLBar.focused;'); voir('champ prêt à la frappe', await page("return document.activeElement.id === 'q';") && !barre, `barre d'adresse active : ${barre}`);
     voir('moteur du navigateur par défaut', (await page("return document.querySelector('#indice').textContent;")).includes('moteur du navigateur'));
@@ -83,19 +83,28 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
 
     // Wikipédia éteinte au départ ; l'allumer demande l'accord de Firefox, que l'on refuse ici
     await page("setTimeout(() => location.assign('reglages.html#recherche'), 50);");
-    const liensVus = await jusqua(() => page("return location.pathname === '/reglages.html' ? document.querySelector('#vue')?.contentDocument?.querySelectorAll('.carte li a').length ?? -1 : -2;"), (n) => n === 488); voir('réglages : la page est dans le panneau de gauche', liensVus === 488, `${liensVus} liens`);
+    const liensVus = await jusqua(() => page("return location.pathname === '/reglages.html' ? document.querySelector('#vue')?.contentDocument?.querySelectorAll('.carte li a').length ?? -1 : -2;"), (n) => n === 484); voir('réglages : la page est dans le panneau de gauche', liensVus === 484, `${liensVus} liens`);
     voir('Wikipédia éteinte au départ', await page("return !document.querySelector('[data-reg=wiki]').checked;"));
     const { x, y } = await page("const r = document.querySelector('[data-reg=wiki]').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };");
     await dire('WebDriver:PerformActions', { actions: [{ type: 'pointer', id: 'souris', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x, y, duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }); await w(1200);
     const avis = await nav("const a = window.PopupNotifications.getNotification('addon-webext-permissions'); return a ? 'oui' : 'non';"); voir('Firefox demande l\'accord pour Wikipédia', avis === 'oui', avis);
     await nav("const b = document.querySelector('#addon-webext-permissions-notification'); b?.secondaryButton?.click() ?? b?.button?.click();"); await w(800);
     voir('refus respecté', await page("return !document.querySelector('[data-reg=wiki]').checked && JSON.parse(localStorage.getItem('fws-reglages')).wiki === false;"));
+    // DuckDuckGo : même demande, acceptée cette fois ; les suggestions arrivent, puis décocher rend l'accès
+    const cocher = async () => { const c = await page("const e = document.querySelector('[data-reg=ddg]'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };"); await dire('WebDriver:PerformActions', { actions: [{ type: 'pointer', id: 'souris', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', ...c, duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }); await w(1200); };
+    const acces = () => page("return await browser.permissions.contains({ origins: ['https://duckduckgo.com/*'] });");
+    await cocher(); voir('DuckDuckGo : accord demandé, aucun accès avant', await nav("return Boolean(window.PopupNotifications.getNotification('addon-webext-permissions'));") === true && await acces() === false);
+    await nav("document.querySelector('#addon-webext-permissions-notification').button.click();"); voir('DuckDuckGo : accès donné', await jusqua(acces, (v) => v === true) === true);
+    // Tapé dans la page de gauche : les réglages, eux, n'ont pas le droit d'appeler l'extérieur
+    await page("const f = document.querySelector('#vue').contentWindow, q = f.document.querySelector('#q'); q.focus(); q.value = 'perpig'; q.dispatchEvent(new f.Event('input', { bubbles: true }));");
+    const mots = await jusqua(() => page("return [...document.querySelector('#vue').contentDocument.querySelectorAll('[role=option]')].map((x) => x.textContent).filter((x) => /^perpig/i.test(x));"), (v) => v?.length > 0); voir('DuckDuckGo : suggestions proposées', mots?.length > 0, JSON.stringify(mots).slice(0, 160));
+    await cocher(); voir('DuckDuckGo : décocher rend l’accès', await jusqua(acces, (v) => v === false) === false);
     fs.writeFileSync(path.join(travail, 'ext-firefox-reglages.png'), Buffer.from(await dire('WebDriver:TakeScreenshot', { full: false }), 'base64'));
 
     // Sauvegarde, puis localStorage effacé comme par un nettoyage du navigateur
-    await page("document.querySelector('[name=mise][value=lignes]').click();"); await jusqua(() => page("return ((await browser.storage.local.get('copie')).copie?.['fws-reglages'] || '').includes('lignes');"), (v) => v === true);
+    await page("document.querySelector('[name=habit][value=foret]').click();"); await jusqua(() => page("return ((await browser.storage.local.get('copie')).copie?.['fws-reglages'] || '').includes('foret');"), (v) => v === true);
     await page('localStorage.clear();'); await onglet(); await w(1200);
-    voir('réglages retrouvés après effacement', await jusqua(() => page('return document.documentElement.dataset.mise;'), (v) => v === 'lignes') === 'lignes');
+    voir('réglages retrouvés après effacement', await jusqua(() => page('return document.documentElement.dataset.fond;'), (v) => v === 'foret') === 'foret');
 
     // Relevé avant la recherche : ensuite, la console est celle du moteur
     const journal = await nav("return Services.console.getMessageArray().filter((m) => m instanceof Ci.nsIScriptError && m.sourceName.startsWith('moz-extension:')).map((m) => (m.flags & 1 ? 'avert. ' : 'erreur ') + m.errorMessage + ' (' + m.sourceName.split('/').pop() + ':' + m.lineNumber + ')');");

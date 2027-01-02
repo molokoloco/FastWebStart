@@ -3,7 +3,7 @@ const petit = matchMedia('(max-width: 760px)'); let pose = {}; petit.addEventLis
 window.FWSPoser = (r, h = document.documentElement) => {
   const d = h.dataset;
   const page = h === document.documentElement; if (page) pose = r;
-  if (r.mise || page) d.mise = r.mise === 'lignes' || (page && petit.matches) ? 'lignes' : 'colonnes'; // « PC » : colonnes, et lignes sur un écran de téléphone ; « Mobile » : lignes partout
+  d.mise = page && petit.matches ? 'lignes' : 'colonnes'; // la largeur décide : lignes sur un écran de téléphone, colonnes au-delà
   if (r.couleur) d.couleur = r.couleur;
   if (r.police && r.police !== 'systeme') d.police = r.police; else delete d.police;
   if (r.theme && r.theme !== 'auto') d.theme = r.theme; else delete d.theme;

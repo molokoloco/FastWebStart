@@ -6,11 +6,15 @@ La plus récente en haut. À compléter à chaque version, avant de fabriquer l'
 
 - Foxy est suspendu en haut de la page et la décolle : on voit le creux sombre derrière. Ses contours sont plus lisses. Il flotte, va et vient en transparence, puis s'en va après onze secondes sans souris, comme en 2011.
 - En colonnes, deux petites cartes se rangent l'une sous l'autre quand elles tiennent ensemble dans la hauteur de la rangée.
-- « Colonnes » et « Lignes » deviennent « PC » et « Mobile ». Sur un écran de téléphone, les lignes se mettent d'elles-mêmes.
+- Plus de choix entre « Colonnes » et « Lignes » : la page s'adapte à la largeur de l'écran, en colonnes sur un ordinateur, en lignes sur un téléphone.
 - Aucun widget au départ. « Organiser » affiche une zone « Nouveau widget » à droite, là où le widget arrive ; le bouton Widgets quitte la barre du haut.
 - Réglages, Widgets : « Créez le vôtre », avec deux exemples à ouvrir ou à télécharger, Hello World et Flat Clock 3D, et le guide sur GitHub.
 - Réglages, Liens : un onglet par page, « Ajouter » en haut, l'export et le retour aux liens d'origine en bas.
-- La barre du haut donne la date et l'heure en toutes lettres.
+- « Modifier » devient un crayon qui se dessine au survol du titre d'une carte. Rien ne bouge plus quand on passe sur les liens, et tout le titre se clique.
+- « Nouvelle carte » se place contre une carte courte, sans repousser le champ de recherche.
+- Liens d'origine : les cartes « Contrôles » et « Polices et icônes » (page bleue) sont retirées, Google Fonts passe dans la carte « Google », « Réseaux sociaux » s'appelle « RS ».
+- Barre du haut en trois zones : les trois pages à gauche, la date et l'heure en toutes lettres au centre, les boutons à droite. En bas, la signature passe à droite, plus discrète.
+- Réglages, Recherche : les suggestions de DuckDuckGo pendant la frappe, en option, éteintes au départ. Dans l'extension seulement ; le navigateur demande votre accord quand vous cochez la case.
 
 ## 2.4.0, 01/01/2027
 

@@ -10,11 +10,13 @@ const Extraire = require(path.join(SRC, 'extraire.js')), Rendu = require(path.jo
 
 // liens.txt → cartes. « # Nom [haut rouge] » ouvre une carte, sans couleur elle est sur les trois pages.
 // « = Gmail, Drive » reprend des liens écrits ailleurs dans le fichier ; le reste est lu comme dans l'éditeur.
+// Une carte renommée garde son identifiant : les listes et les cartes cachées déjà enregistrées la retrouvent.
+const IDS = { RS: 'reseaux-sociaux' };
 const cartes = [];
 for (const bloc of lire('liens.txt').split(/^(?=# )/m).filter((b) => b.startsWith('# '))) {
   const [tete, ...corps] = bloc.split('\n'), m = /^# (.+?) \[(haut|bas)(?: (bleue|blanche|rouge))?\]\s*$/.exec(tete);
   if (!m) throw new Error('Titre de carte illisible : ' + tete);
-  const p = m[3] || 'toutes', id = m[1].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + (/^(blanche|rouge)$/.test(p) ? '-' + p : '');
+  const p = m[3] || 'toutes', id = (IDS[m[1]] || m[1]).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + (/^(blanche|rouge)$/.test(p) ? '-' + p : '');
   if (cartes.some((c) => c.id === id)) throw new Error('Carte en double : ' + id);
   cartes.push({ id, n: m[1], z: m[2], p, l: corps.join('\n').split(/^(=.*)$/m).flatMap((x) => (x[0] === '=' ? x.slice(1).split(',').map((t) => t.trim()) : Extraire.lire(x).liens.map(({ u, t, r }) => ({ u, t, r })))) });
 }

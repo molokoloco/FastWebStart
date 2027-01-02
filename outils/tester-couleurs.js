@@ -50,8 +50,8 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     }
     // Le principe de la page : un gros champ, centré sur les liens, des cartes de chaque côté, rien qui le touche
     if (partie !== 'reste') await aller();
-    if (partie !== 'reste') for (const [x, y, gros] of [[1100, 800], [1366, 768], [1920, 950], [2560, 1300], [1366, 768, { px: 19 }], [1920, 950, { px: 19 }]]) { await taille(x, y); for (const mise of ['colonnes', 'lignes']) { const faux = []; for (const c of ['bleue', 'blanche', 'rouge']) {
-      await poser({ 'fws-reglages': { mise, couleur: c, ...gros } }); await w(60);
+    if (partie !== 'reste') for (const [x, y, gros] of [[1100, 800], [1366, 768], [1920, 950], [2560, 1300], [1366, 768, { px: 19 }], [1920, 950, { px: 19 }]]) { await taille(x, y); for (const mise of ['colonnes']) { const faux = []; for (const c of ['bleue', 'blanche', 'rouge']) {
+      await poser({ 'fws-reglages': { couleur: c, ...gros } }); await w(60);
       const r = await ev(`(() => { const b = (e) => e.getBoundingClientRect(), q = b(document.querySelector('#cadre')), v = [...document.querySelectorAll('.carte')].filter((e) => e.offsetWidth).map((e) => ({ n: e.textContent.trim().slice(0, 12), r: b(e) })), g = Math.min(...v.map((e) => e.r.left)), d = Math.max(...v.map((e) => e.r.right)), dit = [];
         if (q.height < 56 || q.width < 380) dit.push('petit champ ' + Math.round(q.width) + 'x' + Math.round(q.height)); if (Math.abs((q.left + q.right) - (g + d)) / 2 > 60) dit.push('décentré de ' + Math.round((q.left + q.right - g - d) / 2)); if (q.top < 0 || q.bottom > innerHeight) dit.push('hors écran');
         for (const e of v) if (e.r.left < q.right && e.r.right > q.left && e.r.top < q.bottom && e.r.bottom > q.top) dit.push('touche ' + e.n);
