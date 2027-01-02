@@ -100,12 +100,12 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 - [x] Petite image de présentation en 440 × 280 : `boutiques/presentation.png`, choisie le 01/01/2027, source `boutiques/presentation.html`
 - [x] Essais automatiques de la 2.4.0 dans Chrome et Firefox (01/01/2027)
 - [x] 2.5.0 : essais automatiques du paquet publié dans Chrome (02/01/2027)
-- [ ] 2.5.0, au dépôt : donner les raisons de `bookmarks`, `history` et `https://duckduckgo.com/*` dans la console Chrome
+- [x] 2.5.0, au dépôt (02/01/2027) : donner les raisons de `bookmarks`, `history` et `https://duckduckgo.com/*` dans la console Chrome
 - [ ] Marques citées dans les liens livrés : à garder dans la page, jamais dans le nom ni le résumé
 
 ## Versions
 
-- **2.5.0** (02/01/2027, pas encore déposée) : import des favoris les plus visités, fenêtres déplaçables, suggestions DuckDuckGo en option, aucun widget au départ.
+- **2.5.0** (02/01/2027, à l'examen chez Chrome) : import des favoris les plus visités, fenêtres déplaçables, suggestions DuckDuckGo en option, aucun widget au départ.
 - **2.4.0** (01/01/2027, parue chez Chrome le 02/01/2027, à l'examen chez Mozilla) : bleue, blanche et rouge ne changent que les liens ; les cartes personnelles se voient sur les trois pages.
 - **2.3.1** (01/01/2027, jamais déposée) : le numéro de version en bas de la page.
 - **2.3.0** (01/01/2027, jamais déposée) : huit thèmes de couleurs, dans leur propre onglet des réglages.
