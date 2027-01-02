@@ -2,6 +2,10 @@
 
 La plus récente en haut. À compléter à chaque version, avant de fabriquer l'extension.
 
+## À venir
+
+- Réglages : le numéro de version s'affiche à côté du titre, et en entier dans « Données », « À propos ».
+
 ## 2.5.0, 02/01/2027
 
 - Foxy est suspendu en haut de la page et la décolle : on voit le creux sombre derrière. Ses contours sont plus lisses. Il flotte, va et vient en transparence, puis s'en va après onze secondes sans souris, comme en 2011.

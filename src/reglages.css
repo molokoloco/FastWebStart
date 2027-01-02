@@ -12,7 +12,7 @@ a { color: var(--d-accent); text-underline-offset: 3px; }
 #tete { grid-area: tete; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: linear-gradient(90deg, var(--fond), var(--fond2)); color: var(--texte); border-bottom: 1px solid var(--trait); }
 #tete :focus-visible { outline-color: var(--marque); }
 #tete h1:focus { outline: none; }
-#tete h1 { font: 600 22px/1.2 var(--titres); color: var(--titre); letter-spacing: -.02em; }
+#tete h1 { font: 600 22px/1.2 var(--titres); color: var(--titre); letter-spacing: -.02em; } #tete small { display: inline; margin-left: 6px; font: 400 14px/1.2 var(--police); color: var(--texte); letter-spacing: 0; }
 #retour { padding: 7px 16px; border-radius: 6px; background: var(--accent); color: var(--sur-accent); font-weight: 650; text-decoration: none; } #retour:hover { filter: brightness(1.1); }
 
 /* ---------- contenu */

@@ -51,7 +51,7 @@ sortie['app.js'] = tete + '\n' + lire('app.js');
 // La page des réglages reprend les couleurs de style.css : ses vignettes suivent les vrais styles
 const couleurs = lire('style.css').split('/* ---------- base */')[0];
 const icones = /<svg width="0"[\s\S]*?<\/svg>/.exec(lire('gabarit.html'))[0]; // les mêmes flèches que dans l'éditeur de carte
-sortie['reglages.html'] = poser(poser(lire('reglages.html'), '/*CSS*/', serrer(couleurs + lire('reglages.css'))), '<!--ICONES-->', icones);
+sortie['reglages.html'] = poser(poser(lire('reglages.html'), '/*CSS*/', serrer(couleurs + lire('reglages.css'))), '<!--ICONES-->', icones).replaceAll('<!--VERSION-->', VERSION);
 sortie['guide.js'] = lire('guide.js');
 sortie['reglages.js'] = tete + '\n' + lire('reglages.js'); sortie['init.js'] = init;
 for (const f of ['widgets.js', 'bac.html', 'icone.svg', 'manifeste.webmanifest']) sortie[f] = lire(f);
