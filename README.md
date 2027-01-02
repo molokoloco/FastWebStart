@@ -73,7 +73,8 @@ proposer pendant la frappe. Une case des réglages arrête cet enregistrement et
 
 **Trois autorisations** : `storage` pour garder vos liens, `search` pour chercher avec le moteur du navigateur, `activeTab` pour
 lire l'adresse et le titre de l'onglet quand vous cliquez sur son bouton. Une quatrième, facultative : l'accès à `duckduckgo.com`,
-demandé seulement si vous allumez ses suggestions. Le contenu des pages visitées n'est jamais lu.
+demandé seulement si vous allumez ses suggestions. Deux autres, facultatives aussi, pour « Importer mes favoris » : vos favoris et votre
+historique, demandés quand vous lancez l'import, lus dans le navigateur, rendus à la fermeture de la fenêtre. Le contenu des pages visitées n'est jamais lu.
 
 **À vérifier vous-même** : `node outils/tester-reseau.js <dossier de travail>` ouvre l'extension dans Chrome, tape du texte, change de
 page et de thème, et relève chaque requête. Il n'en trouve aucune vers l'extérieur. Il allume ensuite Wikipédia, puis DuckDuckGo, pour montrer
@@ -116,6 +117,7 @@ python -m http.server 8811 --directory site
 - `src/commun.js` : les réglages de départ (fond, police, widgets).
 - `src/guide.js` : le guide de prise en main.
 - `src/extension/pont.js` : ce que l'extension ajoute, moteur du navigateur, curseur dans le champ, copie de sauvegarde.
+- `src/extension/favoris.js` : « Importer mes favoris », les plus visités d'abord, une carte par dossier.
 - `src/extension/ajouter.html`, `.css`, `.js` : la fenêtre du bouton « Ajouter cette page à mes liens ».
 - `src/widgets/FORMAT.md` : le format d'un widget.
 - `outils/polices.py` : prépare les polices des liens, `src/polices/liens-*.woff2`, d'après Flat Clock 3D. Une police n'est lue que si elle est choisie.
@@ -133,6 +135,7 @@ node outils/tester-clavier.js <dossier de travail>   # lettre qui allume les sit
 node outils/tester-perso.js <dossier de travail>     # cartes personnelles, sur trois pages ou une seule
 node outils/tester-pertes.js <dossier de travail>    # aucun lien perdu
 node outils/tester-reseau.js <dossier de travail>     # aucun appel vers l'extérieur
+node outils/tester-favoris.js <dossier de travail> [dossier de l'extension]  # import des favoris les plus visités
 node outils/tester-extension.js <dossier de travail> [dossier de l'extension]
 node outils/tester-extension-firefox.js <dossier de travail> <firefox.exe> [dossier de l'extension]
 ```

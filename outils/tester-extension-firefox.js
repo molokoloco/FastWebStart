@@ -101,6 +101,34 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     await cocher(); voir('DuckDuckGo : décocher rend l’accès', await jusqua(acces, (v) => v === false) === false);
     fs.writeFileSync(path.join(travail, 'ext-firefox-reglages.png'), Buffer.from(await dire('WebDriver:TakeScreenshot', { full: false }), 'base64'));
 
+    // « Importer mes favoris » : marque-pages et historique fabriqués dans ce profil neuf ; le vrai accord de Firefox, refusé puis donné
+    await nav(`const { PlacesUtils: P } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs'), lien = (x, n) => ({ title: x + ' ' + n, url: 'https://' + x + n + '.example/page' });
+      await P.bookmarks.insertTree({ guid: P.bookmarks.toolbarGuid, children: [{ title: 'Travail', type: P.bookmarks.TYPE_FOLDER, children: [1, 2, 3, 4].map((n) => lien('outil', n)) }, { type: P.bookmarks.TYPE_SEPARATOR }, lien('seul', 1)] });
+      await P.history.insertMany([[1, 2], [2, 5], [3, 1]].map(([n, v]) => ({ url: 'https://outil' + n + '.example/page', visits: Array.from({ length: v }, (_, i) => ({ date: new Date(Date.now() - 864e5 * 200 - i * 6e4) })) })));`);
+    await dire('Marionette:SetContext', { value: 'content' }); const accueil2 = await onglet(); await jusqua(() => page("return Boolean(document.querySelector('#fa-ouvrir')) && document.readyState === 'complete';"), (v) => v === true);
+    const cliquer = async (x) => { const c = await page(`const e = document.querySelector(${JSON.stringify(x)}); e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };`); await dire('WebDriver:PerformActions', { actions: [{ type: 'pointer', id: 'souris', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', ...c, duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }); await w(300); };
+    const demande = () => jusqua(() => nav("const b = document.querySelector('#addon-webext-permissions-notification'); return window.PopupNotifications.getNotification('addon-webext-permissions') && b ? b.textContent.replace(/\\s+/g, ' ').trim() || 'oui' : '';"), (v) => Boolean(v) && !v.startsWith('ERREUR'), 5000);
+    const ouvertes = () => page("return (await browser.permissions.getAll()).permissions.filter((x) => ['bookmarks', 'history'].includes(x)).sort().join();");
+    await cliquer('[data-agir=ajouter]'); voir('favoris : aucun accès avant, rien de demandé', await ouvertes() === '' && await nav("return !window.PopupNotifications.getNotification('addon-webext-permissions');"));
+    await cliquer('#fa-ouvrir'); let mot = await demande(); voir('favoris : Firefox demande l\'accord', Boolean(mot), mot);
+    await nav("document.querySelector('#addon-webext-permissions-notification').secondaryButton.click();"); mot = await jusqua(() => page("return document.querySelector('#fa-dit').textContent;"), Boolean, 5000); voir('favoris : refus dit simplement', mot.startsWith('Accès refusé') && await ouvertes() === '', mot);
+    await cliquer('[data-fa=visites]'); await demande(); await nav("document.querySelector('#addon-webext-permissions-notification').button.click();");
+    const lus = await jusqua(() => page("return [...document.querySelectorAll('#fa-cartes li')].map((l) => [l.querySelector('b').textContent, l.querySelector('.fa-n')?.textContent, l.querySelector('input').checked]);"), (v) => v?.length > 0, 10000);
+    voir('favoris : lus aussitôt après l\'accord, visites anciennes comptées', JSON.stringify(lus) === JSON.stringify([['outil 2', '5 visites', true], ['outil 1', '2 visites', true], ['outil 3', '1 visite', true]]), JSON.stringify(lus));
+    fs.writeFileSync(path.join(travail, 'favoris-firefox.png'), Buffer.from(await dire('WebDriver:TakeScreenshot', { full: false }), 'base64'));
+    await cliquer('#fa-ok'); const mis = await jusqua(() => page("const c = [...document.querySelectorAll('.carte')].find((x) => x.querySelector('h2').textContent === 'Travail'); return c ? [...c.querySelectorAll('li a')].map((a) => a.textContent).join() : '';"), Boolean, 5000); voir('favoris : carte ajoutée', mis === 'outil 2,outil 1,outil 3', mis);
+    voir('favoris : accès rendu à la fermeture', await jusqua(ouvertes, (v) => v === '', 5000) === '');
+    // Onglet fermé pendant l'import : l'accès est rendu par la page suivante
+    await cliquer('[data-agir=ajouter]'); await cliquer('#fa-ouvrir'); await demande(); await nav("document.querySelector('#addon-webext-permissions-notification').secondaryButton.click();"); await w(500); await cliquer('[data-fa=favoris]'); await demande(); await nav("document.querySelector('#addon-webext-permissions-notification').button.click();"); const seuls = await jusqua(ouvertes, (v) => v === 'bookmarks', 5000); voir('favoris seuls : l\'historique n\'est pas demandé', seuls === 'bookmarks', seuls);
+    await dire('WebDriver:CloseWindow'); await dire('WebDriver:SwitchToWindow', { handle: (await dire('WebDriver:GetWindowHandles')).find((x) => x !== accueil2), focus: true }); await w(500); await onglet();
+    voir('favoris : onglet fermé en plein import, accès rendu à l\'ouverture suivante', await jusqua(ouvertes, (v) => v === '', 5000) === ''); 
+    // Case décochée : l'accès reste, et l'import suivant ne demande plus rien
+    await cliquer('[data-agir=ajouter]'); await cliquer('#fa-ouvrir'); await cliquer('#fa-rendre'); await demande(); await nav("document.querySelector('#addon-webext-permissions-notification').button.click();"); await jusqua(ouvertes, (v) => v === 'bookmarks,history', 5000);
+    await cliquer('#d-favoris .d-pied [data-fermer]'); await page('setTimeout(() => location.reload(), 50);'); await w(2500); const reste = await ouvertes(); await cliquer('[data-agir=ajouter]'); await cliquer('#fa-ouvrir');
+    voir('favoris : case décochée, accès gardé et choix retenu', reste === 'bookmarks,history' && await jusqua(() => page("return !document.querySelector('#fa-rendre').checked && !document.querySelector('[data-etape=choix]').hidden;"), (v) => v === true, 5000) === true, reste);
+    await cliquer('#fa-rendre'); await cliquer('#d-favoris .d-pied [data-fermer]'); voir('favoris : case recochée, accès rendu', await jusqua(ouvertes, (v) => v === '', 5000) === '');
+    await page("localStorage.removeItem('fws-cartes'); setTimeout(() => location.assign('reglages.html#recherche'), 50);"); await jusqua(() => page("return Boolean(document.querySelector('[name=habit][value=foret]'));"), (v) => v === true);
+
     // Sauvegarde, puis localStorage effacé comme par un nettoyage du navigateur
     await page("document.querySelector('[name=habit][value=foret]').click();"); await jusqua(() => page("return ((await browser.storage.local.get('copie')).copie?.['fws-reglages'] || '').includes('foret');"), (v) => v === true);
     await page('localStorage.clear();'); await onglet(); await w(1200);

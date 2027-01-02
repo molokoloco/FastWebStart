@@ -19,7 +19,9 @@ and turn the list of links (`src/liens.txt`) into HTML. The JavaScript is neithe
 Where to look first:
 
 - `src/app.js`: the page. `src/commun.js`: default settings. `src/extraire.js`: finds links in pasted text.
-- `src/extension/pont.js`: what the extension adds, and the only place that asks for a permission.
+- `src/extension/pont.js`: what the extension adds. It asks for access to duckduckgo.com, when its option is turned on.
+- `src/extension/favoris.js`: imports bookmarks, ranked by visits. It asks for `bookmarks` and `history` on a click, only
+  reads them, sends nothing, and gives the access back when its window closes.
 - `src/widgets.js` and `src/bac.html`: widgets run in a sandboxed frame, with no network access.
 - `outils/tester-reseau.js`: opens the extension in Chrome and lists every network request.
 

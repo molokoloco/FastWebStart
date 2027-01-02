@@ -1,0 +1,17 @@
+/* favoris.css : « Importer mes favoris », ajouté à la feuille de la page par construire-extension.js */
+.fa-entree { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 14px; border: 1px solid var(--d-accent); border-radius: 8px; background: var(--d-creux); } .fa-entree p { flex: 1 1 240px; font-size: 14px; }
+#editeur:has(#ed-p-dest[hidden]) .fa-entree { display: none; }
+.fa-accord { display: grid; gap: 12px; max-width: 68ch; }
+#fa-dit:empty { display: none; }
+.fa-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.fa-options p:first-child { display: flex; align-items: center; gap: 8px; } .fa-options select { width: auto; }
+#fa-bilan { margin-left: auto; font-weight: 650; }
+#fa-cartes { columns: 272px; column-gap: 16px; margin: 12px 0; }
+#fa-cartes section { break-inside: avoid-column; border: 1px solid var(--d-trait); border-radius: 6px; margin-bottom: 16px; overflow: clip; }
+#fa-cartes section:has(li:nth-child(13)) { break-inside: auto; }
+#fa-cartes .coche { align-items: center; padding: 4px 10px; gap: 10px; cursor: pointer; } #fa-cartes .coche input { margin: 0; }
+#fa-cartes .fa-tete { background: var(--d-creux); border-bottom: 1px solid var(--d-trait); min-height: 38px; } .fa-tete b { flex: 1; font-weight: 650; }
+#fa-cartes li { break-inside: avoid; } #fa-cartes li + li { border-top: 1px solid var(--d-trait); } #fa-cartes li label:hover { background: var(--d-creux); }
+#fa-cartes .quoi { flex: 1; min-width: 0; display: grid; } #fa-cartes .quoi > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #fa-cartes .quoi b { font-weight: 400; }
+#fa-cartes small { font-size: 13px; color: var(--d-doux); } .fa-n { flex: none; font-variant-numeric: tabular-nums; }
+#fa-deja summary { font-size: 14px; cursor: pointer; }

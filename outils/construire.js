@@ -65,4 +65,4 @@ sortie['sw.js'] = poser(poser(lire('sw.js'), '/*VERSION*/', version.digest('hex'
 for (const [f, c] of Object.entries(sortie)) { const p = path.join(SITE, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, c); }
 const ko = (c) => (gzipSync(c).length / 1024).toFixed(1) + ' Ko';
 console.log(`site/ : ${cartes.length} cartes, ${cartes.reduce((n, c) => n + c.l.length, 0)} liens · compressé : index.html ${ko(sortie['index.html'])}, app.js ${ko(sortie['app.js'])}, widgets.js ${ko(sortie['widgets.js'])}`);
-module.exports = { VERSION, tete, couleurs, serrer, lire }; // repris par construire-extension.js
+module.exports = { VERSION, tete, couleurs, serrer, lire, sansModule }; // repris par construire-extension.js

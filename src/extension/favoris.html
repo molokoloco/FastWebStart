@@ -1,0 +1,13 @@
+<dialog id="d-favoris" aria-labelledby="fa-titre"><form method="dialog">
+<div class="d-tete"><h1 id="fa-titre">Importer mes favoris</h1><button type="button" class="fermer" data-fermer title="Fermer" aria-label="Fermer"><svg><use href="#i-oter"/></svg></button></div>
+<div data-etape="accord" class="fa-accord"><p>Fast Web Start lit vos favoris et compte vos visites, puis vous propose les plus visités, rangés en cartes. Vous cochez ceux que vous gardez.</p>
+<p class="aide">Tout se passe dans ce navigateur : rien n'est envoyé, et votre historique n'est jamais enregistré. <!--ACCORD--></p>
+<div class="d-actions"><button type="button" class="principal" data-fa="visites" autofocus>Lire mes favoris et mes visites</button><button type="button" data-fa="favoris">Mes favoris seulement</button></div></div>
+<p id="fa-dit" role="status"></p>
+<div data-etape="choix" hidden><div class="fa-options"><p><label for="fa-combien">Cocher</label><select id="fa-combien"><option value="0">aucun lien</option><option value="12">les 12 premiers</option><option value="24">les 24 premiers</option><option value="48">les 48 premiers</option><option value="-1">tous les liens</option></select></p>
+<p id="fa-p-jamais"><label class="coche"><input type="checkbox" id="fa-jamais"> Montrer aussi les favoris sans visite</label></p><p id="fa-bilan" role="status"></p></div>
+<p class="aide" id="fa-par"><!--DUREE--></p>
+<div id="fa-cartes"></div>
+<details id="fa-deja"><summary></summary><p class="aide"></p></details></div>
+<div class="d-pied"><label class="coche"><input type="checkbox" id="fa-rendre" checked> Retirer l'accès à la fermeture</label><span></span><button type="button" data-fermer>Annuler</button><button type="submit" class="principal" id="fa-ok" value="ok" disabled>Ajouter</button></div>
+</form></dialog>
