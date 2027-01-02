@@ -1,0 +1,35 @@
+{
+  "fwsWidget": 1,
+  "id": "hello-world",
+  "nom": "Hello World",
+  "version": "1.0.0",
+  "auteur": "Julien, JulienWeb",
+  "source": "https://github.com/molokoloco/FastWebStart",
+  "licence": "MIT",
+  "description": "Une phrase aux couleurs de la page. Le plus court des exemples, à copier pour faire le vôtre.",
+  "taille": {
+    "l": 200,
+    "h": 80,
+    "min": 100,
+    "max": 480,
+    "ratio": false
+  },
+  "options": [
+    {
+      "cle": "texte",
+      "nom": "Texte",
+      "type": "texte",
+      "defaut": "Hello World"
+    },
+    {
+      "cle": "lettres",
+      "nom": "Taille des lettres",
+      "type": "nombre",
+      "defaut": 26,
+      "min": 12,
+      "max": 90,
+      "pas": 1
+    }
+  ],
+  "html": "<style>\n  body { display: grid; place-items: center; text-align: center; font: 700 1em/1.2 system-ui; }\n</style>\n<div id=\"mot\"></div>\n<script>\n  // widget.options : les réglages choisis. widget.theme : les couleurs de la page.\n  function dessiner() {\n    mot.textContent = widget.options.texte;\n    mot.style.fontSize = widget.options.lettres + 'px';\n    mot.style.color = widget.theme.texte;\n  }\n  dessiner();\n  widget.quand('options', dessiner); // un réglage change\n  widget.quand('theme', dessiner);   // les couleurs de la page changent\n</script>"
+}

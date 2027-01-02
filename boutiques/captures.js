@@ -29,12 +29,12 @@ const TAILLES = [{ dossier: '', echelle: 1280 / LARGE }, { dossier: 'grandes', e
 
 /** page, réglages de départ, geste, puis condition à attendre avant la photo. */
 const VUES = [
-  { nom: '1-page', reglages: {}, pret: "document.querySelector('.widget iframe:not(.attend)')" },
-  { nom: '2-chercher', reglages: {}, geste: taper('w'), pret: "document.querySelectorAll('.pareil').length > 0 && document.querySelector('.widget iframe:not(.attend)')" },
+  { nom: '1-page', reglages: {}, pret: "document.querySelector('.carte li a')" },
+  { nom: '2-chercher', reglages: {}, geste: taper('w'), pret: "document.querySelectorAll('.pareil').length > 0 && document.querySelector('.carte li a')" },
   { nom: '3-coller', reglages: {}, geste: `document.querySelector('[data-agir=ajouter]').click(); const t = document.querySelector('#ed-texte'); t.value = ${JSON.stringify(COURRIEL)}; t.dispatchEvent(new Event('input', { bubbles: true })); t.blur()`, pret: "document.querySelectorAll('#ed-liste li').length === 5" },
   { nom: '4-reglages', page: 'reglages.html', reglages: { fond: 'foret', titre: 'theme', mise: 'lignes', couleur: 'blanche' }, pret: "document.querySelector('#vue').contentDocument.querySelectorAll('.carte li a').length > 100" },
-  { nom: '5-lignes', reglages: { mise: 'lignes', couleur: 'blanche', fond: 'julienweb', titre: 'theme' }, pret: "document.querySelector('.widget iframe:not(.attend)')" },
-  { nom: '6-rouge', reglages: { couleur: 'rouge' }, grande: true, large: 2320, haut: 1450, pret: "document.querySelector('.widget iframe:not(.attend)')" }, // onze colonnes ; pour GitHub seulement, les boutiques s'arrêtent à cinq
+  { nom: '5-lignes', reglages: { mise: 'lignes', couleur: 'blanche', fond: 'julienweb', titre: 'theme' }, pret: "document.querySelector('.carte li a')" },
+  { nom: '6-rouge', reglages: { couleur: 'rouge' }, grande: true, large: 2320, haut: 1450, pret: "document.querySelector('.carte li a')" }, // onze colonnes ; pour GitHub seulement, les boutiques s'arrêtent à cinq
 ];
 
 async function prendre({ dossier, echelle }) {

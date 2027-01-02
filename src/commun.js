@@ -23,8 +23,8 @@ const Commun = (() => {
   };
   const NAV = 'Moteur du navigateur', MOTEURS = ['DuckDuckGo', 'Brave Search', 'Qwant', 'Ecosia', 'Startpage', 'Bing', 'Perplexity', 'ChatGPT'];
 
-  /** Widgets d'une page neuve : l'horloge de Julien, en bas à droite. */
-  const WIDGETS = { poses: [{ k: 'w0', id: 'flat-clock-3d', bord: 'droite', place: 'fin', o: { modele: 'julien' } }], miens: [] };
+  /** Widgets d'une page neuve : aucun. « Organiser » propose d'en ajouter. */
+  const WIDGETS = { poses: [], miens: [] };
 
   /** Ne garde d'un objet lu (stockage, fichier importé) que des réglages valables. */
   function lireReglages(x, seulement = [...Object.keys(REGLAGES), 'curseur']) {

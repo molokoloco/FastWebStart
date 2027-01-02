@@ -44,7 +44,7 @@ const BULLE = "(() => { const g = document.querySelector('#guide'); if (!g?.matc
     voir('champ prêt à la frappe', await o.ev("document.activeElement.id === 'q' && document.hasFocus()"));
     voir('moteur du navigateur par défaut', (await o.ev("document.querySelector('#indice').textContent")).includes('moteur du navigateur'));
     // Attente bornée : sur un ordinateur chargé, l'horloge arrive après les cartes
-    const delai = await o.ev("(async () => { const fin = Date.now() + 15000; while (Date.now() < fin) { if (document.querySelector('.widget iframe:not(.attend)') && performance.getEntriesByName('first-contentful-paint')[0]) return Math.round(performance.now()); await new Promise((r) => setTimeout(r, 100)); } return 0; })()");
+    const delai = await o.ev("(async () => { FWSWidgets.ouvrir(); await new Promise((r) => setTimeout(r, 800)); document.querySelector('#w-dispo [data-w=ajouter]').click(); document.querySelector('#d-widgets').close(); const fin = Date.now() + 15000; while (Date.now() < fin) { if (document.querySelector('.widget iframe:not(.attend)') && performance.getEntriesByName('first-contentful-paint')[0]) return Math.round(performance.now()); await new Promise((r) => setTimeout(r, 100)); } return 0; })()");
     voir('horloge affichée', delai > 0, `vue ${delai} ms après l'ouverture, attente du test comprise`);
     voir('cadre sans accès à la page', await o.ev("(() => { try { return document.querySelector('.widget iframe').contentWindow.document === null; } catch { return true; } })()"));
     const temps = await o.ev("Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime)"); console.log('      premier affichage :', temps, 'ms');

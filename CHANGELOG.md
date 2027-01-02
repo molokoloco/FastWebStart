@@ -2,6 +2,16 @@
 
 La plus récente en haut. À compléter à chaque version, avant de fabriquer l'extension.
 
+## À venir
+
+- Foxy est suspendu en haut de la page et la décolle : on voit le creux sombre derrière. Ses contours sont plus lisses. Il flotte, va et vient en transparence, puis s'en va après onze secondes sans souris, comme en 2011.
+- En colonnes, deux petites cartes se rangent l'une sous l'autre quand elles tiennent ensemble dans la hauteur de la rangée.
+- « Colonnes » et « Lignes » deviennent « PC » et « Mobile ». Sur un écran de téléphone, les lignes se mettent d'elles-mêmes.
+- Aucun widget au départ. « Organiser » affiche une zone « Nouveau widget » à droite, là où le widget arrive ; le bouton Widgets quitte la barre du haut.
+- Réglages, Widgets : « Créez le vôtre », avec deux exemples à ouvrir ou à télécharger, Hello World et Flat Clock 3D, et le guide sur GitHub.
+- Réglages, Liens : un onglet par page, « Ajouter » en haut, l'export et le retour aux liens d'origine en bas.
+- La barre du haut donne la date et l'heure en toutes lettres.
+
 ## 2.4.0, 01/01/2027
 
 - Bleue, Blanche et Rouge ne changent plus que les liens. Le fond, les titres et le thème choisis valent pour les trois pages.

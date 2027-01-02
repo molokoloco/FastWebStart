@@ -6,7 +6,7 @@
 window.FWSWidgets = (() => {
   'use strict';
   const { $, $$, esc, memoire, avis, html, sobre } = FWS;
-  const LIVRES = ['flat-clock-3d'];
+  const LIVRES = ['flat-clock-3d', 'hello-world'], DEPART = { 'flat-clock-3d': { place: 'fin', o: { modele: 'julien' } } }; // l'horloge arrive en bas du bord, au modèle de Julien
   const BORDS = { haut: 'En haut', droite: 'À droite', bas: 'En bas', gauche: 'À gauche' }, PLACES = { debut: 'Au début', milieu: 'Au milieu', fin: 'À la fin' };
   const livres = new Map(), vivants = new Map();
 
@@ -88,15 +88,15 @@ window.FWSWidgets = (() => {
     for (const [k, v] of vivants) if (!etat.poses.some((p) => p.k === k)) { oeil.unobserve(v.boite); v.finir(); v.boite.remove(); vivants.delete(k); }
     for (const p of etat.poses) {
       const m = modeles.get(p.id); if (!m) continue;
-      let v = vivants.get(p.k); const bord = $('#bord-' + p.bord), o = reglages(m, p.o);
+      let v = vivants.get(p.k); const bord = $('#bord-' + p.bord), zone = $('.nouvelle', bord), o = reglages(m, p.o); // zone : « Nouveau widget », toujours en dernier
       if (v && v.m !== m) { oeil.unobserve(v.boite); v.finir(); v.boite.remove(); vivants.delete(p.k); v = null; }
       if (!v) {
         v = cadre(m, o); v.m = m; v.boite = document.createElement('div'); v.boite.className = 'widget'; v.boite.dataset.k = p.k;
         v.boite.innerHTML = `<div class="w-prise" draggable="true"><b>${esc(m.nom)}</b><button type="button" data-w="regler">Régler</button><button type="button" data-w="oter">Retirer</button></div>`;
-        v.boite.append(v.f); vivants.set(p.k, v); bord.append(v.boite); oeil.observe(v.boite);
+        v.boite.append(v.f); vivants.set(p.k, v); bord.insertBefore(v.boite, zone); oeil.observe(v.boite);
       } else if (JSON.stringify(v.options) !== JSON.stringify(o)) { v.options = o; v.dire({ sorte: 'options', options: o }); }
       // Déplacer un cadre le recharge, sauf avec moveBefore : on ne le bouge que si son bord change
-      if (v.boite.parentNode !== bord) { if (bord.moveBefore) { try { bord.moveBefore(v.boite, null); } catch { v.pret = false; bord.append(v.boite); } } else { v.pret = false; bord.append(v.boite); } }
+      if (v.boite.parentNode !== bord) { if (bord.moveBefore) { try { bord.moveBefore(v.boite, zone); } catch { v.pret = false; bord.insertBefore(v.boite, zone); } } else { v.pret = false; bord.insertBefore(v.boite, zone); } }
       const t = taille(m, p); v.boite.style.cssText = `width:${t.l}px;height:${t.h}px;order:${etat.poses.indexOf(p)}`; v.boite.dataset.place = p.place;
     }
     largeurs(modeles);
@@ -107,7 +107,7 @@ window.FWSWidgets = (() => {
     changer(() => etat.poses.splice(i, 1)); lister();
     annoncer('Widget retiré de la page.', 'Annuler', () => { changer(() => etat.poses.splice(i, 0, p)); lister(); });
   }
-  function ajouter(id, bord = 'droite') { const k = 'w' + Date.now().toString(36); return changer(() => etat.poses.push({ k, id, bord, place: 'debut', o: {} })).then(() => { lister(k); }); }
+  function ajouter(id, bord = 'droite') { const k = 'w' + Date.now().toString(36); return changer(() => etat.poses.push({ k, id, bord, place: 'debut', o: {}, ...structuredClone(DEPART[id]) })).then(() => { lister(k); }); }
 
   // Mode « Organiser » : le widget se prend et se dépose sur l'un des quatre bords
   const cibles = document.createElement('div'); cibles.id = 'cibles'; cibles.hidden = true;
@@ -244,5 +244,7 @@ window.FWSWidgets = (() => {
   // Les widgets arrivent après la page : ils ne retardent jamais son affichage
   const lancer = () => ('requestIdleCallback' in window ? requestIdleCallback(poser, { timeout: 800 }) : setTimeout(poser, 50));
   if (document.readyState === 'complete') lancer(); else addEventListener('load', lancer, { once: true });
-  return { ouvrir };
+  /** Depuis les réglages : ouvre le code d'un exemple. L'enregistrer en fait une copie, posée sur la page. */
+  async function partir(id) { const m = await modele(id); if (m) creer(m); }
+  return { ouvrir, partir };
 })();

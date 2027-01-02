@@ -34,9 +34,14 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const clic = (sel) => ev(`document.querySelector('${sel}').click()`);
     await taille(1863, 960);
     if (PARTIE !== '2') {
-    voir('page des réglages et aperçu affichés', await aller('reglages.html')); await jusqua("document.querySelector('#vue').contentDocument.querySelector('#bord-droite .widget')?.offsetWidth", 15000); await w(2500);
+    voir('page des réglages et aperçu affichés', await aller('reglages.html')); await w(2500);
+    voir('au départ : aucun widget, ni bouton dans la barre', await ev("(() => { const d = document.querySelector('#vue').contentDocument; return !d.querySelector('.widget') && !d.querySelector('#barre [data-agir=widgets]') && /Aucun widget/.test(document.querySelector('#poses').textContent); })()"));
+    await aller('index.html', "window.FWSWidgets && document.querySelector('.carte li a')"); await ev("localStorage.setItem('fws-guide', '0')"); await ev("document.querySelector('[data-agir=organiser]').click(); document.querySelector('#bord-droite > [data-agir=widgets]').click()");
+    voir('« Organiser » : zone « Nouveau widget »', await jusqua("document.querySelector('#d-widgets')?.open && document.querySelector('#w-dispo [data-w=ajouter]')", 5000)); await ev("document.querySelector('#w-dispo [data-w=ajouter]').click()"); await jusqua("document.querySelector('#bord-droite .widget')", 5000);
+    await ev("document.querySelector('#d-widgets').close(); document.querySelector('[data-agir=organiser]').click()"); voir('« Terminer » : zones retirées', await ev("!document.querySelector('.nouvelle')"));
+    await aller('reglages.html'); await jusqua("document.querySelector('#vue').contentDocument.querySelector('#bord-droite .widget')?.offsetWidth", 15000); await w(2500);
     voir('au départ : fond sombre', await ev(`${dans('html', 'backgroundColor')} === 'rgb(20, 33, 61)' && document.querySelector('[name=habit]:checked').value === 'marine'`));
-    voir('au départ : horloge « Julien » en bas à droite', await ev("(() => { const v = document.querySelector('#vue'), x = v.contentDocument.querySelector('#bord-droite .widget'); const r = x.getBoundingClientRect(); return x.dataset.place === 'fin' && r.right > v.clientWidth - 40 && r.bottom <= v.clientHeight && r.bottom > v.clientHeight - 90; })()"), await ev("JSON.stringify(document.querySelector('#vue').contentDocument.querySelector('.widget').getBoundingClientRect())"));
+    voir('horloge ajoutée : en bas à droite', await ev("(() => { const v = document.querySelector('#vue'), x = v.contentDocument.querySelector('#bord-droite .widget'); const r = x.getBoundingClientRect(); return x.dataset.place === 'fin' && r.right > v.clientWidth - 40 && r.bottom <= v.clientHeight && r.bottom > v.clientHeight - 90; })()"), await ev("JSON.stringify(document.querySelector('#vue').contentDocument.querySelector('.widget').getBoundingClientRect())"));
     voir("au départ : l'heure à droite de la barre", await ev("(() => { const d = document.querySelector('#vue').contentDocument, r = d.querySelector('#heure').getBoundingClientRect(); return [...d.querySelectorAll('#barre button')].every((b) => b.getBoundingClientRect().right <= r.left || b.getBoundingClientRect().bottom <= r.top); })()"));
     const LIEN = "document.querySelector('#vue').contentDocument.querySelector('.carte li a')", aucune = await ev("document.querySelector('#vue').contentWindow.performance.getEntriesByType('resource').filter((x) => x.name.includes('/liens-')).length"); voir('aucune police de liens lue au départ', aucune === 0, String(aucune));
     for (const [cle, nom] of [['orbitron', 'FWS Orb'], ['montserrat', 'FWS Mon'], ['bebas', 'FWS Beb'], ['playfair', 'FWS Pla'], ['squada', 'FWS Squ']]) {
@@ -75,6 +80,8 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     await clic('[data-reg="heure"]'); voir('heure cachée', await jusqua(`${dans('#heure', 'display')} === 'none'`, 2000));
     await clic('[data-agir="reglages-origine"]'); voir("réglages d'origine", await jusqua("document.querySelector('#vue').contentDocument.documentElement.dataset.mise === 'colonnes' && document.querySelector('#vue').contentDocument.documentElement.dataset.fond === 'fonce'", 2000));
     voir('onglet Thème en premier, ouvert au départ', await ev("document.querySelector('#sommaire a').hash === '#theme' && document.querySelector('#theme').offsetHeight > 0 && document.querySelectorAll('#sommaire a').length === 6"));
+    await clic('[data-demande="exemple=hello-world"]'); voir('« Créez le vôtre » : le code de Hello World s’ouvre', await jusqua("(() => { const d = document.querySelector('#vue').contentDocument; return d.querySelector('#atelier')?.open && d.querySelector('#at-nom').value === 'Hello World (copie)' && d.querySelector('#at-vue iframe:not(.attend)'); })()", 8000));
+    await ev("document.querySelector('#vue').contentDocument.querySelector('#atelier [data-fermer]').click()"); voir('exemples à télécharger', await ev("Promise.all([...document.querySelectorAll('#exemples a')].map((a) => fetch(a.href).then((r) => r.json()).then((x) => x.fwsWidget === 1))).then((v) => v.length === 2 && v.every(Boolean))"));
     voir('widget nommé', await ev("/Flat Clock/.test(document.querySelector('#poses').textContent)"));
     await clic('[name="mise"][value="lignes"]'); await clic('#sommaire a[href="#liens"]'); await photo('reg-liens.png');
     voir('une partie à la fois', await ev("[...document.querySelectorAll('section')].filter((x) => x.offsetHeight).length === 1"));
@@ -101,7 +108,8 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     // Durée prise à l'horloge de la page, du mouvement de souris à l'arrivée : la charge de la machine n'y compte pas
     await ev("addEventListener('pointermove', () => { window.t0 = performance.now(); }, { once: true }); document.querySelector('#foxy').addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') window.t1 ||= performance.now(); }); true");
     const f0 = await ou(); await souris(1420, 400); await jusqua('window.t1', 6000); const f2 = await ou(), duree = Math.round(await ev('window.t1 - window.t0'));
-    voir('Foxy lent : deux secondes pour se poser à une demi-page', duree > 1800 && duree < 2600 && Math.abs(f2 - 620) < 5, `départ ${f0}, arrivé ${f2} en ${duree} ms`);
+    // 620, une demi-page plus loin, ou la place libre la plus proche quand un lien monte jusque-là
+    voir('Foxy lent : deux secondes pour se poser à une demi-page', duree > 1800 && duree < 2600 && Math.abs(f2 - 620) < 40, `départ ${f0}, arrivé ${f2} en ${duree} ms`);
     // Écart relevé par la page à l'arrivée de Foxy, pas après un délai fixe : son trajet prend 650 ms, une machine chargée le retarde. Seul un trajet court compte : le trajet lent dure au moins 1,4 s. Sans fuite, 0 et le contrôle échoue
     // Foxy se promène : si la souris arrive à plus de 150 px de lui, il n'a pas à fuir. L'approche est alors refaite, cinq fois au plus
     const approcher = async (sens) => { for (let i = 0; i < 5; i++) { const e = await approche(sens); if (e !== null) return e; } return 0; };
@@ -130,6 +138,25 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
       voir(`${x} px sans débordement`, !trop.length, trop.join(' | ')); if (x < 1300) { await clic('#sommaire a[href="#theme"]'); await photo(`reg-${x}.png`); }
     }
     await taille(390, 844); await aller('reglages.html#liens'); await clic('[data-demande="modifier=ia"]'); voir('petit écran : « Modifier » ouvre la carte sur la page', await jusqua("location.pathname.endsWith('index.html') && document.querySelector('#editeur').open && document.querySelector('#ed-nom').value === 'IA'"));
+
+    // PC ou Mobile : des lignes sur un téléphone, des colonnes dès que la fenêtre s'élargit
+    const MISE = 'document.documentElement.dataset.mise', charge = "document.querySelectorAll('.carte li a').length > 100 && document.querySelector('#heure b')";
+    await aller('index.html', charge); const tel = [await ev(MISE), await ev("document.querySelector('#mises').offsetWidth")]; await taille(1863, 960);
+    voir('téléphone en lignes, sans le choix PC ou Mobile ; grand écran en colonnes', tel.join() === 'lignes,0' && await jusqua(`${MISE} === 'colonnes' && document.querySelector('#mises').offsetWidth > 0`, 2000), tel.join());
+    await clic('[data-mise-choix="lignes"]'); voir('« Mobile » : lignes sur grand écran aussi', await jusqua(`${MISE} === 'lignes'`, 2000)); await clic('[data-mise-choix="colonnes"]');
+    const h1 = await ev("document.querySelector('#heure').textContent");
+    voir("l'heure : « Samedi 2 Janvier - 01:05:10 », et les secondes tournent", /^\p{Lu}\p{Ll}+ \d{1,2} \p{Lu}\p{Ll}+ - \d\d:\d\d:\d\d$/u.test(h1) && await jusqua(`document.querySelector('#heure').textContent !== ${JSON.stringify(h1)}`, 2500), h1);
+
+    // L'onglet Liens : ranger, annuler, exporter, reprendre l'origine
+    await aller('reglages.html#liens'); const ordre = () => ev("[...document.querySelector('#cartes ul').children].slice(0, 3).map((x) => x.dataset.id).join()"), o1 = await ordre(), [a, b, c] = o1.split(',');
+    voir('« Ajouter des liens » en premier', await ev("document.querySelector('#liens button').dataset.demande === 'ajouter'"));
+    await clic('#cartes li [data-l="descendre"]'); const o2 = await ordre();
+    voir('une carte descend, sur la page aussi', o2 === [b, a, c].join() && await jusqua(`(() => { const l = [...document.querySelector('#vue').contentDocument.querySelectorAll('.carte')].map((x) => x.dataset.id); return l.indexOf('${b}') < l.indexOf('${a}'); })()`, 2000), o2);
+    await clic('#avis button'); voir('« Annuler » la remet', await ordre() === o1, await ordre());
+    await ev("(() => { window.lu = null; const f = URL.createObjectURL; URL.createObjectURL = (x) => { x.text().then((t) => { window.lu = JSON.parse(t); }); return f.call(URL, x); }; })()"); await clic('#liens [data-agir="liens-exporter"]');
+    voir('export des liens : les cartes, rien de privé', await jusqua("window.lu && Object.keys(window.lu).join() === 'fws,cartes' && window.lu.cartes.length === FWS_DEFAUT.length", 3000), await ev("window.lu && Object.keys(window.lu).join()"));
+    await clic('#cartes [data-carte="ia"]'); await clic('#cartes li [data-l="descendre"]'); await clic('#liens [data-agir="liens-origine"]');
+    voir("liens d'origine : ordre remis, carte cachée revenue", await ordre() === o1 && await ev("document.querySelector('[data-carte=ia]').checked && !document.querySelector('#liens [data-agir=liens-avant]').hidden"), await ordre());
     }
     voir('journal vide', !journal.length, [...new Set(journal)].slice(0, 4).join(' | '));
   } finally { p.kill(); srv.close(); }

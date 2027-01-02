@@ -143,7 +143,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 
 /* ---------- bords et widgets */
 .bord { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0 16px; min-width: 0; } .bord:empty { padding: 0; }
-#bord-haut { grid-area: haut; } #bord-bas { grid-area: bas; } #bord-gauche { grid-area: gauche; } #bord-droite { grid-area: droite; }
+#bord-haut { grid-area: haut; } #bord-bas { grid-area: bas; } #bord-gauche { grid-area: gauche; } #bord-droite { grid-area: droite; } .bord > .nouvelle { flex: none; width: 148px; order: 99; }
 .widget { position: relative; max-width: 100%; flex: none; } .widget iframe, #at-vue iframe { width: 100%; height: 100%; border: 0; display: block; background: transparent; color-scheme: light; max-width: 100%; }
 .widget iframe { transition: opacity .25s; } .widget iframe.attend { opacity: 0; } .w-prise { display: none; } [data-organiser="1"] .w-prise { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: grab; border: 1px dashed var(--texte); border-radius: var(--rayon); background: color-mix(in srgb, var(--fond) 82%, transparent); text-align: center; }
 .w-prise button { min-height: 32px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--survol); }
@@ -156,9 +156,18 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 [data-apercu] #outils, [data-apercu] #mises { visibility: hidden; }
 
 /* ---------- Foxy */
-#foxy { display: none; position: absolute; top: 100%; left: 0; height: 108px; overflow: hidden; pointer-events: none; transform: translateX(min(var(--x, 78vw) - 50%, 100vw - 100%)); transition: transform .3s ease-out; }
-#foxy svg { width: 240px; height: 135px; stroke: none; margin-top: -27px; } #foxy .pupilles { transform: translate(var(--ox, 0), var(--oy, 0)); }
-.f1 { fill: #bfe0f7; } .f2 { fill: #fff; } .f3 { fill: #1c3557; } .f4 { fill: #fff; }
+#foxy { display: none; position: absolute; top: 100%; left: 0; height: 140px; overflow: hidden; pointer-events: none; transform: translateX(min(var(--x, 78vw) - 50%, 100vw - 100%)); transition: transform .3s ease-out; }
+/* Pendu au bord de la page, il le décolle : la page vient vers nous (bord éclairé, pli dans l'ombre) et laisse voir le trou, un noir translucide */
+#foxy svg { width: 320px; height: 140px; stroke: none; animation: flotte 2.2s ease-in-out infinite alternate; }
+/* Comme en 2011, en plus lent : il flotte entre 100 et 40 % d'opacité ; onze secondes sans souris, il remonte et s'efface */
+@keyframes flotte { to { opacity: .4; transform: translateY(-6px); } }
+#foxy > div { transition: opacity .5s, transform .5s ease-in; } #foxy.parti > div { opacity: 0; transform: translateY(-100%); } #foxy.parti svg { animation-play-state: paused; }
+.t1, .t2 { stop-color: #000; } .t1 { stop-opacity: .5; } .t2 { stop-opacity: .28; } .trou { fill: url(#fond-trou); }
+.levre { fill: url(#fond-levre); } .l1, .l2 { stop-color: color-mix(in srgb, var(--fond), #fff 42%); } .l1 { stop-opacity: 0; } .pli { fill: light-dark(rgb(0 0 0 / .32), rgb(255 255 255 / .2)); filter: blur(8px); } .chat { filter: drop-shadow(3px 5px 4px rgb(0 0 0 / .35)); }
+/* Un point par pixel : contours adoucis, sans marches d'escalier. Un écran fin n'en a pas besoin */
+@media (max-resolution: 1.4dppx) { .trou, .levre { filter: blur(.5px); } .chat { filter: blur(.5px) drop-shadow(3px 5px 4px rgb(0 0 0 / .35)); } }
+#foxy .pupilles { transform: translate(var(--ox, 0), var(--oy, 0)); }
+.f1 { fill: #bfe0f7; } .f2 { fill: #fff; } .f3 { fill: #1c3557; } .f4 { fill: #fff; } .nez { fill: #1c3557; stroke: #1c3557; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
 
 /* ---------- fenêtres */
 dialog, [popover] { font-size: 16px; color: var(--d-texte); background: var(--d-fond); border: 1px solid var(--d-trait); border-radius: 10px; }
@@ -181,7 +190,7 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
 #ed-texte, #at-html { flex: 1; min-height: min(320px, 38vh); resize: vertical; font: 13.5px/1.6 ui-monospace, Consolas, monospace; white-space: pre; overflow: auto; } #at-options { font: 13px/1.5 ui-monospace, Consolas, monospace; }
 #ed-aide, .aide { font-size: 14px; color: var(--d-doux); } .ed-options { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
 .ed-droite { min-width: 0; display: flex; flex-direction: column; gap: 6px; } #ed-bilan, #at-bilan { font-size: 14px; color: var(--d-doux); min-height: 19px; }
-#ed-liste { border: 1px solid var(--d-trait); border-radius: 6px; overflow: auto; max-height: min(460px, 52vh); overscroll-behavior: contain; } #ed-liste:empty { display: none; }
+#ed-liste { border: 1px solid var(--d-trait); border-radius: 6px; overflow: auto; max-height: min(460px, 52vh); overscroll-behavior: contain; } #ed-liste:empty { flex: 1; }
 #ed-liste li { display: flex; align-items: center; gap: 1px; padding: 3px 4px; border-bottom: 1px solid var(--d-trait); cursor: grab; } #ed-liste li:last-child { border: 0; } #ed-liste li:hover { background: var(--d-creux); } #ed-liste .ici { box-shadow: inset 0 3px var(--d-accent); } #ed-liste .fin { box-shadow: inset 0 -3px var(--d-accent); }
 .prise { flex: none; color: var(--d-doux); stroke-width: 2.6; } .quoi { flex: 1; min-width: 0; padding: 0 6px; } .quoi b, .quoi small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .quoi b { font-weight: 550; } .quoi small, #w-dispo small { color: var(--d-doux); font-size: 13px; }
 [data-l] { flex: none; width: 28px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 4px; background: none; } #ed-liste [data-l]:hover:not(:disabled) { background: var(--d-trait); }
@@ -201,12 +210,15 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
 /* ---------- grands écrans */
 @media (min-width: 1100px) {
   /* Contenu au milieu de l'écran : le bord sans widget garde la largeur de l'autre, tant que toutes les colonnes tiennent sur une rangée */
-  body { --g: var(--b-gauche, 0px); --d: var(--b-droite, 236px); --m: max(var(--g), var(--d)); --besoin: max(900px, var(--n, 10) * (var(--col) + var(--ecart) / 2) + 32px); --libre: min(var(--m), 100vw - var(--m) - 16px - var(--besoin)); }
+  body { --g: var(--b-gauche, 0px); --d: var(--b-droite, 0px); --m: max(var(--g), var(--d)); --besoin: max(900px, var(--n, 10) * (var(--col) + var(--ecart) / 2) + 32px); --libre: min(var(--m), 100vw - var(--m) - 16px - var(--besoin)); }
   #page { width: 100%; max-width: min(var(--max, max(1400px, var(--besoin))), 100vw - 32px); margin-inline: auto; }
   body { grid-template: "barre barre barre" "haut haut haut" "gauche page droite" 1fr "bas bas bas" "pied pied pied" / max(var(--g), var(--libre)) minmax(0, 1fr) max(var(--d), var(--libre)); }
   #bord-gauche, #bord-droite { flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: start; padding: 8px 8px 24px 0; overflow: clip; } #bord-gauche { padding: 8px 0 24px 8px; } #bord-gauche:empty, #bord-droite:empty { padding: 0; }
   #bord-haut, #bord-bas { justify-content: start; }
-  #bord-gauche [data-place="milieu"], #bord-droite [data-place="milieu"] { margin-block: auto; } #bord-gauche [data-place="fin"], #bord-droite [data-place="fin"] { margin-top: auto; } :is(#bord-gauche, #bord-droite) > :only-child[data-place="fin"] { position: sticky; bottom: 16px; }
+  #bord-gauche [data-place="milieu"], #bord-droite [data-place="milieu"] { margin-block: auto; } #bord-gauche [data-place="fin"], #bord-droite [data-place="fin"] { margin-top: auto; } :is(#bord-gauche, #bord-droite) > :only-of-type[data-place="fin"] { position: sticky; bottom: 16px; }
+  /* « Nouveau widget » : en bas à droite, sous le widget posé là. Sans widget, le bord s'ouvre le temps d'organiser */
+  [data-organiser="1"] body { --d: max(var(--b-droite, 0px), 164px); } #bord-droite:not(:has([data-place="fin"])) > .nouvelle { margin-top: auto; }
+  #bord-droite:is(:not(:has(.widget)), :has(> .widget[data-place="fin"]:only-of-type)) > .nouvelle { position: sticky; bottom: 16px; } #bord-droite:has(> .nouvelle) > :only-of-type[data-place="fin"] { bottom: 92px; }
   #bord-haut [data-place="milieu"], #bord-bas [data-place="milieu"] { margin-inline: auto; } #bord-haut [data-place="fin"], #bord-bas [data-place="fin"] { margin-left: auto; }
   #barre { border-bottom: 1px solid var(--trait); } #page { justify-content: center; gap: 10px; }
   html:not([data-foxy="non"]) #foxy { display: block; } html:not([data-foxy="non"]) #page { padding-top: 32px; }
@@ -218,13 +230,13 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
   [data-mise="lignes"] .zone { grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-mise="lignes"] #page { gap: 24px; }
 }
 @media (min-width: 1100px) and (max-width: 1480px) { #barre { column-gap: 9px; } #barre button { padding-inline: 7px; } }
-@media (min-width: 1100px) and (max-width: 1340px) { #heure span { display: none; } }
+@media (min-width: 1100px) and (max-width: 1220px) { #heure span { display: none; } }
 @media (max-width: 760px) {
   .zone { grid-template-columns: repeat(auto-fit, minmax(min(var(--col), 100%), 1fr)); max-width: none; }
   #couleurs button { padding-inline: 6px; gap: 5px; } #couleurs { gap: 2px; margin: 0 0 0 auto; }
   #barre { padding: 8px 12px; justify-content: flex-start; } #outils { order: 3; } #mises { border: 0; padding: 0; order: 4; } #heure { order: 5; margin-left: auto; } #page { padding: 4px 12px 24px; }
-  #outils, #mises { flex-wrap: wrap; } [data-apercu] :is(#outils, #mises) { display: none; } #outils button { padding-inline: 7px; } #ok { padding: 0 14px; } #q { padding: 0 48px 0 10px; }
-  .ed-corps { grid-template-columns: minmax(0, 1fr); } #ed-liste { max-height: none; } dialog form { padding: 16px; } .d-pied { margin-bottom: -16px; } #ed-texte { min-height: 180px; }
+  #outils, #mises { flex-wrap: wrap; } #mises, [data-apercu] #outils { display: none; } #outils button { padding-inline: 7px; } #ok { padding: 0 14px; } #q { padding: 0 48px 0 10px; }
+  .ed-corps { grid-template-columns: minmax(0, 1fr); } #ed-liste { max-height: none; } #ed-liste:empty { display: none; } dialog form { padding: 16px; } .d-pied { margin-bottom: -16px; } #ed-texte { min-height: 180px; }
   [data-mise="lignes"] .carte { grid-template-columns: minmax(0, 1fr); } #ed-liste [data-l="premier"], #ed-liste [data-l="dernier"] { width: 26px; }
 }
 @media (max-width: 360px) { #q { font-size: 17px; } #q:placeholder-shown { padding-right: 8px; } }

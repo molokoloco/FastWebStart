@@ -35,7 +35,7 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 - **Collez n'importe quoi.** Page web, marque-pages, JSON, XML, CSV, Markdown, mail : les liens et leurs titres sont retrouvés.
 - **L'ordre à la souris ou au clavier.** Glisser-déposer, menu par lien, `Alt` + flèches, `Alt` + `Début` ou `Fin`, `Ctrl` + `Z`.
 - **Ajouter cette page à mes liens.** Dans l'extension, un bouton du navigateur range la page ouverte dans une carte, avec annulation.
-- **Widgets sur les bords.** Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d "Flat Clock 3D : dépôt de l'appli Android dont vient l'horloge"). Pour faire le vôtre, partez de l'[horloge d'exemple](https://github.com/molokoloco/fastwebstart-widget-clock "Horloge d'exemple : un petit dépôt à télécharger et à transformer").
+- **Widgets sur les bords.** Aucun au départ : « Organiser », puis « Nouveau widget ». Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d "Flat Clock 3D : dépôt de l'appli Android dont vient l'horloge"). Réglages, Widgets, « Créez le vôtre » ouvre le code de deux exemples, Hello World et l'horloge. Pour aller plus loin, partez de l'[horloge d'exemple](https://github.com/molokoloco/fastwebstart-widget-clock "Horloge d'exemple : un petit dépôt à télécharger et à transformer").
 
 ![La lettre W tapée dans le champ : Wikipédia, WhatsApp, WordPress et Windows grossissent, les sites sans recherche pâlissent](boutiques/captures/grandes/2-chercher.png "Une lettre allume les sites")
 
@@ -45,7 +45,7 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 
 - **Bleue** : les sites les plus officiels. **Rouge** : médias indépendants, Linux et logiciels libres, sans les services Google (restent deux outils pour développeurs, web.dev et PageSpeed). **Blanche** : un peu des deux, en plus court. On passe de l'une à l'autre par `Alt` + `B`, `W` ou `R`. Seuls les liens changent, jamais les couleurs.
 - **Vos cartes** : elles se voient sur les trois pages. Le choix « Page » en réserve une à la bleue, à la blanche ou à la rouge.
-- **Colonnes ou lignes** : deux mises en page autour d'un gros champ de recherche.
+- **PC ou Mobile** : des colonnes ou des lignes, autour d'un gros champ de recherche. En colonnes, deux petites cartes se rangent l'une sous l'autre quand elles tiennent dans la hauteur de la rangée.
 
 ![La page rouge : médias indépendants, logiciels libres et outils sans Google](boutiques/captures/grandes/6-rouge.png "La page rouge")
 

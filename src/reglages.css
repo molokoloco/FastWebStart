@@ -55,9 +55,19 @@ input[type="text"] { flex: 1 1 160px; min-width: 0; background: var(--d-creux); 
 
 .couleurs { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 4px; } .couleurs label { display: flex; align-items: center; gap: 10px; font-size: 15px; } input[type="color"] { width: 48px; height: 36px; padding: 2px; border: 1px solid var(--d-bord); border-radius: 6px; background: none; cursor: pointer; }
 
-#cartes { display: grid; gap: 16px; } #cartes ul, #poses { border: 1px solid var(--d-trait); border-radius: 8px; } #cartes h3 { margin-bottom: 6px; }
+#cartes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; } #cartes ul, #poses { border: 1px solid var(--d-trait); border-radius: 8px; } #cartes .segments button { flex: 1; }
 #cartes li, #poses li { display: flex; align-items: center; gap: 12px; padding: 5px 6px 5px 12px; border-bottom: 1px solid var(--d-trait); } #cartes li:last-child, #poses li:last-child { border: 0; }
-#cartes .coche { flex: 1; align-items: center; min-height: 36px; } #cartes .coche input { margin: 0; } #cartes li > small, #poses small { flex: none; } #poses b { flex: 1; font-weight: 550; } #poses:empty { display: none; }
+/* Une carte se range comme un lien dans l'éditeur : poignée, nom et détail, flèches */
+#cartes li { gap: 1px; padding: 4px 6px 4px 4px; cursor: grab; } #cartes li:hover { background: var(--d-creux); } #cartes .ici { box-shadow: inset 0 3px var(--d-accent); } #cartes .fin { box-shadow: inset 0 -3px var(--d-accent); }
+#cartes .coche { flex: 1; min-width: 0; align-items: center; min-height: 40px; padding-left: 6px; } #cartes .coche input { margin: 0; } #poses small { flex: none; }
+.quoi { flex: 1; min-width: 0; } .quoi b, .quoi small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .quoi b { display: block; font-weight: 550; line-height: 1.3; } .quoi small { font-size: 13px; line-height: 1.3; }
+svg { flex: none; width: 16px; height: 16px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .prise { color: var(--d-doux); stroke-width: 2.6; }
+button[data-l] { flex: none; width: 27px; min-height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 4px; background: none; } button[data-l]:hover:not(:disabled) { background: var(--d-trait); } button:disabled { cursor: default; opacity: .35; }
+#cartes [data-demande] { flex: none; margin-left: 5px; padding-inline: 10px; }
+@keyframes bouge { from { background: var(--d-accent); } } .bouge { animation: bouge .3s; }
+/* Pied de l'onglet, comme celui de l'éditeur : toujours à l'écran sous la longue liste */
+.pied { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0 -16px -32px; padding: 10px 16px; background: var(--d-fond); border-top: 1px solid var(--d-trait); } .pied .lien { min-height: 32px; } .pied .lien:not(.danger) { color: inherit; } #poses b { flex: 1; font-weight: 550; } #poses:empty { display: none; }
+#exemples { width: 100%; border: 1px solid var(--d-trait); border-radius: 8px; } #exemples li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; border-bottom: 1px solid var(--d-trait); } #exemples li:last-child { border: 0; } #exemples span { flex: 1 0 100%; } #exemples b { font-weight: 550; } #exemples a { padding: 6px 0; }
 
 #avis { position: fixed; z-index: 50; right: 16px; bottom: 20px; translate: 0 12px; opacity: 0; visibility: hidden; display: flex; align-items: center; gap: 12px; max-width: min(428px, 100vw - 32px); padding: 10px 16px; border-radius: 8px; background: #111827; color: #fff; border: 1px solid #55617a; box-shadow: 0 8px 24px rgb(0 0 0 / .35); transition: opacity .15s, translate .15s; }
 #avis.vu { opacity: 1; visibility: visible; translate: 0 0; } #avis button { background: none; border-color: #8a97b5; color: #fff; } #avis button:hover { background: #2b3750; }
@@ -71,7 +81,8 @@ body { display: grid; height: 100dvh; overflow: hidden; grid-template: "apercu t
 #mises { grid-template-columns: repeat(2, 1fr); gap: 12px; }
 @media (max-width: 900px) { body { grid-template: "apercu" 38dvh "tete" auto "sommaire" auto "corps" minmax(0, 1fr) / minmax(0, 1fr); } :is(#tete, #sommaire, #corps) { border-left: 0; } }
 
-@media (max-width: 480px) { #sommaire a { padding-inline: 3px; font-size: 14px; } }
+@media (max-width: 900px) { .pied { position: static; } }
+@media (max-width: 480px) { #cartes :is([data-l="premier"], [data-l="dernier"]) { display: none; } #sommaire a { padding-inline: 3px; font-size: 14px; } }
 @media (max-width: 360px) { #sommaire { flex-wrap: wrap; } #sommaire a { flex: 1 0 33%; } } /* six parties sur deux rangs */
-@media (pointer: coarse) { button, select, .segments span, #sommaire a, .coche, #retour { min-height: 44px !important; } .segments span { padding-block: 11px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (pointer: coarse) { button[data-l] { width: 34px; } button, select, .segments span, #sommaire a, .coche, #retour { min-height: 44px !important; } .segments span { padding-block: 11px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

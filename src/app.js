@@ -60,7 +60,40 @@ const FWS = (() => {
   /** Cartes décochées dans les réglages. */
   function masquer() {
     for (const c of $$('.carte')) c.hidden = reg.cachees.includes(c.dataset.id);
+    ranger();
+  }
+  /** En colonnes, les cartes d'une rangée qui tiennent l'une sous l'autre sans dépasser la plus haute partagent une colonne. */
+  function ranger() {
+    const noms = Object.keys(zones), tout = noms.flatMap((k) => [...zones[k].children]);
+    for (const c of tout) c.style.gridArea = c.style.alignSelf = c.style.marginBlock = '';
     html.style.setProperty('--n', Commun.colonnes(cartes.filter((c) => !reg.cachees.includes(c.id)), reg.couleur));
+    if (html.dataset.mise !== 'colonnes') return;
+    const fin = noms.map((k) => getComputedStyle(zones[k]).alignItems === 'end'); // au-dessus du champ, sur grand écran, les cartes reposent sur le bas
+    noms.forEach((k, i) => { if (!fin[i]) zones[k].style.alignItems = 'start'; }); // mesurer chaque carte à sa propre hauteur
+    const lus = noms.map((k) => {
+      const s = getComputedStyle(zones[k]), pistes = s.gridTemplateColumns.split(' ').map(parseFloat).filter((x) => x > 0);
+      return { max: Math.max(1, pistes.length), large: pistes[0] || 0, entre: parseFloat(s.columnGap) || 0, ecart: parseFloat(s.rowGap) || 0, v: [...zones[k].children].filter((c) => c.offsetWidth && c.matches('.carte')).map((c) => ({ c, h: c.getBoundingClientRect().height })) };
+    });
+    for (const k of noms) zones[k].style.alignItems = '';
+    let n = 1; const col = parseFloat(getComputedStyle(html).getPropertyValue('--col')) || 157;
+    lus.forEach(({ max, large, entre, ecart, v }, z) => {
+      /** Les cartes, dans l'ordre, chacune sous la colonne la plus proche où elle tient, sinon dans une nouvelle. */
+      const piles = (l) => { const haut = Math.max(...l.map((x) => x.h)) + 0.5, p = []; for (const x of l) { const sous = p.findLast((q) => q.h + ecart + x.h <= haut); if (sous) { sous.h += ecart + x.h; sous.l.push(x); } else p.push({ h: x.h, l: [x] }); } return p; };
+      for (let i = 0, rang = 1; i < v.length; rang++) {
+        let k = Math.min(max, v.length - i); for (let j = v.length - i; j > k; j--) if (piles(v.slice(i, i + j)).length <= max) { k = j; break; }
+        const p = piles(v.slice(i, i + k)); i += k; n = Math.max(n, Math.ceil(p.length * (large + entre) / (col + entre) - 0.01));
+        p.forEach((q, j) => { let y = 0; q.l.forEach(({ c, h }) => {
+          c.style.gridArea = `${rang} / ${j + 1}`;
+          if (q.l.length > 1) { if (fin[z]) c.style.marginBlock = `0 ${q.h - y - h}px`; else { c.style.alignSelf = 'start'; c.style.marginBlock = `${y}px 0`; } }
+          y += h + ecart;
+        }); });
+      }
+    });
+    html.style.setProperty('--n', n);
+  }
+  { // la place change : fenêtre, widgets posés sur un bord, police arrivée
+    let place = ''; const revoir = () => { const p = [innerWidth, ...['gauche', 'droite'].map((k) => html.style.getPropertyValue('--b-' + k))].join(); if (p !== place) { place = p; ranger(); } };
+    new ResizeObserver(revoir).observe($('#page')); addEventListener('resize', revoir); document.fonts.addEventListener('loadingdone', () => ranger());
   }
   function sauver() { perso = cartes; return memoire.ecrire('fws-cartes', cartes); }
 
@@ -299,7 +332,9 @@ const FWS = (() => {
       $$('.nouvelle', z).forEach((b) => b.remove());
       if (oui) z.insertAdjacentHTML('beforeend', '<button type="button" class="nouvelle" data-agir="nouvelle">Nouvelle carte</button>');
     }
-    document.dispatchEvent(new CustomEvent('fws-organiser', { detail: oui }));
+    // À droite, là où un widget arrive
+    $('#bord-droite > .nouvelle')?.remove(); if (oui) $('#bord-droite').insertAdjacentHTML('beforeend', '<button type="button" class="nouvelle" data-agir="widgets">Nouveau widget</button>');
+    ranger(); document.dispatchEvent(new CustomEvent('fws-organiser', { detail: oui }));
   }
 
   // ---------------------------------------------------------------- glisser : liens, cartes, et tout lien venu d'ailleurs
@@ -368,8 +403,8 @@ const FWS = (() => {
     edR.checked = brouillon?.rech ?? false;
     const nouveau = !c && !edition.ajout;
     $('#ed-titre').textContent = edition.ajout ? 'Ajouter des liens' : nouveau ? 'Nouvelle carte' : `Modifier la carte ${c.n}`;
-    $('#ed-p-nom').hidden = edition.ajout; $('#ed-p-dest').hidden = !edition.ajout; $('#ed-p-page').hidden = edition.ajout;
-    $('#ed-nom').value = brouillon?.nom ?? c?.n ?? ''; $('#ed-page').value = brouillon?.page ?? c?.z ?? 'haut';
+    $('#ed-p-nom').hidden = false; $('#ed-p-dest').hidden = !edition.ajout; $('#ed-nom').placeholder = edition.ajout ? 'Mes liens' : '';
+    $('#ed-nom').value = brouillon?.nom ?? c?.n ?? ''; $('#ed-page').disabled = false; $('#ed-page').value = brouillon?.page ?? c?.z ?? (edition.ajout ? 'bas' : 'haut');
     $('#ed-couleur').disabled = false; $('#ed-couleur').value = brouillon?.couleur ?? c?.p ?? 'toutes';
     $('[data-ed="supprimer"]').hidden = !c || edition.ajout; $('[data-ed="origine"]').hidden = !FWS_DEFAUT.some((x) => x.id === edition.id);
     edT.value = brouillon?.texte ?? (texte || Extraire.enTexte(edition.liens));
@@ -383,10 +418,11 @@ const FWS = (() => {
     if ([...s.options].some((o) => o.value === garde)) s.value = garde; if (dossiers > 1 && !edition.dossiersVus) { edition.dossiersVus = true; s.value = '+'; }
     pageDest();
   }
-  /** Une carte neuve va sur la page choisie, les trois au départ ; une carte existante garde la sienne, montrée sans pouvoir la changer ici. */
+  /** Une carte neuve prend le nom, l'emplacement et la page choisis ; une carte existante garde les siens, montrés sans pouvoir les changer ici. */
   function pageDest() {
-    const c = trouver($('#ed-dest').value), s = $('#ed-couleur'); if (c) { if (!s.disabled) edition.pageNeuve = s.value; s.value = c.p; } else if (s.disabled) s.value = edition.pageNeuve;
-    s.disabled = Boolean(c);
+    const c = trouver($('#ed-dest').value), s = $('#ed-couleur'), z = $('#ed-page');
+    if (c) { if (!s.disabled) { edition.pageNeuve = s.value; edition.zoneNeuve = z.value; } s.value = c.p; z.value = c.z; } else if (s.disabled) { s.value = edition.pageNeuve; z.value = edition.zoneNeuve; }
+    s.disabled = z.disabled = Boolean(c); $('#ed-p-nom').hidden = Boolean($('#ed-dest').value); // une carte par dossier : chacune a le nom du dossier
   }
   $('#ed-dest').addEventListener('change', pageDest);
   function apercu() {
@@ -447,11 +483,11 @@ const FWS = (() => {
     if (edition.ajout) {
       if (!liens.length) { e.preventDefault(); edT.focus(); return; }
       const dest = $('#ed-dest').value, groupes = new Map();
-      if (dest === '+') liens.forEach((l) => { const g = l.g || 'Autres liens'; groupes.set(g, [...(groupes.get(g) || []), l]); }); else groupes.set(dest ? null : (liens.find((l) => l.g)?.g || 'Mes liens'), liens);
-      let premier = null; const p = $('#ed-couleur').value, s = liens.length > 1 ? 's' : '', ou = groupes.size > 1 ? '' : ` dans ${dest ? trouver(dest)?.n ?? '' : [...groupes.keys()][0].slice(0, 40)}`;
+      if (dest === '+') liens.forEach((l) => { const g = l.g || 'Autres liens'; groupes.set(g, [...(groupes.get(g) || []), l]); }); else groupes.set(dest ? null : ($('#ed-nom').value.trim() || liens.find((l) => l.g)?.g || 'Mes liens'), liens);
+      let premier = null; const p = $('#ed-couleur').value, z = $('#ed-page').value, s = liens.length > 1 ? 's' : '', ou = groupes.size > 1 ? '' : ` dans ${dest ? trouver(dest)?.n ?? '' : [...groupes.keys()][0].slice(0, 40)}`;
       changer(`${liens.length} lien${s} enregistré${s}${ou}, ${Commun.dire(p)}.`, () => groupes.forEach((l, g) => {
         let c = g === null ? trouver(dest) : cartes.find((x) => x.p === p && plat(x.n) === plat(g.slice(0, 40)));
-        if (!c) { c = { id: nouvelId(), n: g.slice(0, 40), z: 'bas', ...Commun.surPage(p), l: [] }; cartes.push(c); }
+        if (!c) { c = { id: nouvelId(), n: g.slice(0, 40), z, ...Commun.surPage(p), l: [] }; cartes.push(c); }
         fusion(c.l, l.map(({ u, t, r }) => ({ u, t, r }))); premier ??= c.id;
       }));
       $(`.carte[data-id="${CSS.escape(premier)}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -465,7 +501,7 @@ const FWS = (() => {
   const edModifie = () => $('#ed-nom').value + '\n' + $('#ed-page').value + $('#ed-couleur').value + '\n' + edT.value !== edition.depart && !(edition.ajout && !edT.value.trim());
   ed.addEventListener('close', () => {
     const fait = ed.returnValue; ed.returnValue = ''; if (fait || !edModifie()) return;
-    const b = { ...edition, nom: $('#ed-nom').value, page: $('#ed-page').value, couleur: $('#ed-couleur').disabled ? edition.pageNeuve : $('#ed-couleur').value, texte: edT.value, rech: edR.checked };
+    const b = { ...edition, nom: $('#ed-nom').value, page: $('#ed-page').disabled ? edition.zoneNeuve : $('#ed-page').value, couleur: $('#ed-couleur').disabled ? edition.pageNeuve : $('#ed-couleur').value, texte: edT.value, rech: edR.checked };
     avis('Changements non enregistrés.', 'Les reprendre', () => ouvrirEditeur({ id: b.id, brouillon: b }));
   });
 
@@ -503,7 +539,7 @@ const FWS = (() => {
     if (c) { e.preventDefault(); changerCouleur(c); }
   });
   const ouvrirReglages = () => { if (!APERCU) location.assign('reglages.html'); };
-  /** Demandes venues de la page des réglages : index.html?saisie#modifier=ia, #ajouter, #arrivee, #widgets=w0, #aide. */
+  /** Demandes venues de la page des réglages : index.html?saisie#modifier=ia, #ajouter, #arrivee, #widgets=w0, #exemple=hello-world, #aide. */
   function consigne() {
     const [quoi, id] = decodeURIComponent(location.hash.slice(1)).split('='); if (!quoi) return;
     history.replaceState(null, '', location.pathname + location.search);
@@ -512,7 +548,8 @@ const FWS = (() => {
     if (quoi === 'modifier' && trouver(id)) ouvrirEditeur({ id });
     if (quoi === 'ajouter') ouvrirEditeur({ ajout: true });
     if (quoi === 'arrivee') { const texte = sessionStorage.getItem('fws-arrivee'); sessionStorage.removeItem('fws-arrivee'); if (texte) { ouvrirEditeur({ ajout: true }); fichierLu(texte); } }
-    if (quoi === 'widgets') { if (window.FWSWidgets) window.FWSWidgets.ouvrir(id); else addEventListener('load', () => window.FWSWidgets?.ouvrir(id), { once: true }); }
+    const geste = { widgets: 'ouvrir', exemple: 'partir' }[quoi];
+    if (geste) { if (window.FWSWidgets) window.FWSWidgets[geste](id); else addEventListener('load', () => window.FWSWidgets?.[geste](id), { once: true }); }
     if (quoi === 'aide') ouvrirAide();
   }
 
@@ -544,13 +581,13 @@ const FWS = (() => {
   // ---------------------------------------------------------------- heure, Foxy
   function heure() {
     const d = new Date(), t = $('#heure time'); t.dateTime = d.toISOString();
-    t.innerHTML = `<b>${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</b> <span>${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>`;
-    setTimeout(heure, 60050 - (Date.now() % 60000));
+    t.innerHTML = `<span>${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/(^| )\p{L}/gu, (l) => l.toUpperCase())} - </span><b>${d.toLocaleTimeString('fr-FR')}</b>`; // Samedi 2 Janvier - 01:05:10
+    setTimeout(heure, 1005 - (Date.now() % 1000));
   }
   /** Comme en 2011 : il se tient à une demi-page de la souris, part lentement, un trajet à la fois. Approché, il file ; coincé au bord, il passe de l'autre côté. */
   function foxy() {
     const f = $('#foxy'); let x = innerWidth * 0.8, y = 300, prevu = 0, libre = 0, fuite = 0, but = 0;
-    const borner = (v) => Math.round(Math.max(120, Math.min(innerWidth - 120, v)));
+    const borner = (v) => Math.round(Math.max(160, Math.min(innerWidth - 160, v)));
     const filer = (v, ms, courbe) => { but = v; libre = performance.now() + ms; f.style.transition = `transform ${Math.round(ms)}ms ${courbe}`; f.style.setProperty('--x', v + 'px'); };
     // Là où des liens montent jusqu'en haut de la page, Foxy se pose à l'endroit libre le plus proche, jamais sous la souris
     let pris = [], lu = -1e4, venu = false;
@@ -572,14 +609,15 @@ const FWS = (() => {
       if (Math.abs(dx) < 150 && y < r.bottom + 60) {
         if (t < fuite) return;
         const saut = Math.max(320, L * 0.3) * (dx > 0 ? -1 : 1), loin = c + saut; fuite = t + 450;
-        filer(degager(borner(loin < 120 || loin > L - 120 ? x - saut : loin)), 650, 'cubic-bezier(.2, .7, .3, 1)');
+        filer(degager(borner(loin < 160 || loin > L - 160 ? x - saut : loin)), 650, 'cubic-bezier(.2, .7, .3, 1)');
       } else if (t >= libre) {
         const v = degager(borner(x < L / 2 ? x + L / 2 : x - L / 2)), trajet = Math.abs(v - c);
         if ((trajet > 60 || couverts(c) > couverts(v)) && v !== but) filer(v, 1400 + trajet, 'cubic-bezier(.6, .05, .5, 1)');
       }
     }
     const bientot = () => { prevu ||= requestAnimationFrame(vivre); };
-    addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !reg.foxy) return; venu = true; x = e.clientX; y = e.clientY; bientot(); }, { passive: true });
+    let repos; const reveiller = () => { f.classList.remove('parti'); clearTimeout(repos); repos = setTimeout(() => { if (!sobre.matches) f.classList.add('parti'); }, 11100); }; reveiller();
+    addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !reg.foxy) return; venu = true; reveiller(); x = e.clientX; y = e.clientY; bientot(); }, { passive: true });
     f.addEventListener('transitionend', bientot);
     const replacer = () => { if (!f.offsetWidth) return; lu = -1e4; if (venu) bientot(); else { f.style.transition = 'none'; f.style.setProperty('--x', degager(borner(innerWidth * 0.78), 0) + 'px'); } };
     new ResizeObserver(replacer).observe($('#page')); document.fonts.addEventListener('loadingdone', replacer); // les titres changent de largeur quand leur police arrive

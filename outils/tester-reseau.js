@@ -37,7 +37,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
   try {
     await brancher(); const { id } = await dire('Extensions.loadUnpacked', { path: ext }), racine = `chrome-extension://${id}/`;
     let o = await ouvrir(racine + 'index.html?saisie');
-    voir("page ouverte, horloge affichée", await o.ev("(async () => { for (let i = 0; i < 150; i++) { if (document.querySelector('.widget iframe:not(.attend)')) return document.querySelectorAll('.carte').length === 51; await new Promise((r) => setTimeout(r, 100)); } return false; })()"));
+    voir("page ouverte, horloge affichée", await o.ev("(async () => { while (!window.FWSWidgets) await new Promise((r) => setTimeout(r, 100)); FWSWidgets.ouvrir(); await new Promise((r) => setTimeout(r, 800)); document.querySelector('#w-dispo [data-w=ajouter]').click(); document.querySelector('#d-widgets').close(); for (let i = 0; i < 150; i++) { if (document.querySelector('.widget iframe:not(.attend)')) return document.querySelectorAll('.carte').length === 51; await new Promise((r) => setTimeout(r, 100)); } return false; })()"));
     voir('le relevé voit les fichiers de la page', vues.some((u) => u.startsWith(racine)), `${vues.length} requêtes`);
     await o.ev('q.focus()'); await o.taper('perpignan'); voir('texte tapé', await o.ev('q.value') === 'perpignan');
     voir('aucun appel extérieur : page ouverte, texte tapé', !dehors().length, dehors().join(' '));

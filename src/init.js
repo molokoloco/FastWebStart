@@ -1,7 +1,9 @@
 /* Avant le premier affichage : l'apparence choisie. Tient en une lecture de localStorage. */
+const petit = matchMedia('(max-width: 760px)'); let pose = {}; petit.addEventListener('change', () => window.FWSPoser(pose)); // l'écran tourne, la fenêtre change de largeur
 window.FWSPoser = (r, h = document.documentElement) => {
   const d = h.dataset;
-  if (r.mise) d.mise = r.mise === 'lignes' ? 'lignes' : 'colonnes'; // Couronne et Côtés, retirées en 2.2.0, deviennent Colonnes
+  const page = h === document.documentElement; if (page) pose = r;
+  if (r.mise || page) d.mise = r.mise === 'lignes' || (page && petit.matches) ? 'lignes' : 'colonnes'; // « PC » : colonnes, et lignes sur un écran de téléphone ; « Mobile » : lignes partout
   if (r.couleur) d.couleur = r.couleur;
   if (r.police && r.police !== 'systeme') d.police = r.police; else delete d.police;
   if (r.theme && r.theme !== 'auto') d.theme = r.theme; else delete d.theme;

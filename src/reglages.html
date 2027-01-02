@@ -13,6 +13,7 @@
 <style>/*CSS*/</style>
 </head>
 <body>
+<!--ICONES-->
 <header id="tete">
 <h1 tabindex="-1">Réglages</h1>
 <a id="retour" href="index.html?saisie" title="Revenir à ma page : ferme les réglages">Revenir à ma page</a>
@@ -31,7 +32,7 @@
 </section>
 
 <section id="apparence" aria-labelledby="h-apparence"><h2 class="cache" id="h-apparence">Apparence</h2>
-<div class="bloc"><h3 id="l-mise">Mise en page</h3><div id="mises" class="vignettes" role="radiogroup" aria-labelledby="l-mise"></div></div>
+<div class="bloc"><h3 id="l-mise">Mise en page</h3><div id="mises" class="vignettes" role="radiogroup" aria-labelledby="l-mise"></div><p class="note">Sur un téléphone, la page passe toute seule en lignes.</p></div>
 <div class="ligne"><h3 id="l-densite">Densité</h3><div class="segments" id="densites" role="group" aria-labelledby="l-densite"></div><p class="note">Règle ensemble les titres, les liens et l'espace.</p></div>
 <div class="ligne"><h3 id="l-police">Police des liens</h3><div class="segments" data-choix="police" role="radiogroup" aria-labelledby="l-police" data-options="systeme:Système|tahoma:Tahoma|verdana:Verdana|geo:Geo|orbitron:Orbitron|montserrat:Montserrat|bebas:Bebas Neue|playfair:Playfair Display|squada:Squada One"></div></div>
 <div class="ligne"><h3 id="l-largeur">Largeur de la page</h3><div class="segments" data-choix="largeur" role="radiogroup" aria-labelledby="l-largeur" data-options="etroite:Étroite|normale:Normale|pleine:Tout l'écran"></div></div>
@@ -50,21 +51,27 @@
 </section>
 
 <section id="liens" aria-labelledby="h-liens"><h2 class="cache" id="h-liens">Liens</h2>
-<p class="note">Décochez une carte pour la cacher sans perdre ses liens. Pour changer l'ordre, glissez les liens et les cartes sur la page avec « Organiser ».</p>
+<p class="actions"><button type="button" class="principal" data-demande="ajouter">Ajouter des liens</button></p>
+<p class="note">Décochez une carte pour la cacher sans perdre ses liens. Glissez-la ou servez-vous des flèches pour changer l'ordre ; « Modifier » range ses liens de la même façon.</p>
 <div id="cartes"></div>
-<p class="actions"><button type="button" class="principal" data-demande="ajouter">Ajouter des liens</button><button type="button" data-agir="copier">Copier tous mes liens</button></p>
+<p class="pied"><button type="button" class="lien" data-agir="liens-exporter">Exporter mes liens</button><button type="button" class="lien" data-agir="copier">Copier tous mes liens</button><button type="button" class="lien" data-agir="liens-avant" hidden>Revenir à mes liens d'avant</button><button type="button" class="lien danger" data-agir="liens-origine">Reprendre les liens d'origine</button></p>
 </section>
 
 <section id="widgets" aria-labelledby="h-widgets"><h2 class="cache" id="h-widgets">Widgets</h2>
 <p class="note">Un widget se pose sur un bord de la page. Il ne voit ni vos liens ni vos recherches.</p>
 <ul id="poses"></ul>
 <p class="actions"><button type="button" class="principal" data-demande="widgets">Ajouter, importer ou créer un widget</button></p>
+<div class="ligne"><h3>Créez le vôtre</h3><p>Un widget tient dans un seul fichier, en HTML, CSS et JavaScript. Partez d'un exemple, ou du <a href="https://github.com/molokoloco/fastwebstart-widget-clock" title="Guide sur GitHub : ouvre le dépôt de l'horloge d'exemple, qui explique comment faire un widget">guide sur GitHub</a>.</p>
+<ul id="exemples">
+<li><span><b>Hello World</b><small>Une phrase aux couleurs de la page, en quinze lignes.</small></span><button type="button" data-demande="exemple=hello-world" aria-label="Ouvrir le code de Hello World">Ouvrir le code</button><a href="widgets/hello-world.widget.json" download title="Télécharger Hello World : le fichier du widget, à modifier dans votre éditeur">Télécharger</a></li>
+<li><span><b>Flat Clock 3D</b><small>L'horloge en relief, avec ses modèles et ses réglages.</small></span><button type="button" data-demande="exemple=flat-clock-3d" aria-label="Ouvrir le code de Flat Clock 3D">Ouvrir le code</button><a href="widgets/flat-clock-3d.widget.json" download title="Télécharger Flat Clock 3D : le fichier du widget, à modifier dans votre éditeur">Télécharger</a></li>
+</ul></div>
 </section>
 
 <section id="donnees" aria-labelledby="h-donnees"><h2 class="cache" id="h-donnees">Données</h2>
 <p class="note">Chaque changement est enregistré tout de suite, dans ce navigateur seulement. L'export contient vos cartes, vos réglages, vos styles et vos widgets : il sert de sauvegarde, ou à passer sur un autre ordinateur.</p>
 <p class="actions"><button type="button" class="principal" data-agir="exporter">Exporter</button><button type="button" data-agir="importer">Importer</button></p>
-<div class="ligne"><h3>Revenir au départ</h3><p class="actions"><button type="button" class="danger" data-agir="reglages-origine">Réglages d'origine</button><button type="button" class="danger" data-agir="liens-origine">Liens d'origine</button> <button type="button" data-agir="liens-avant" hidden>Revenir à mes liens d'avant</button></p></div>
+<div class="ligne"><h3>Revenir au départ</h3><p class="actions"><button type="button" class="danger" data-agir="reglages-origine">Réglages d'origine</button><button type="button" class="danger" data-agir="liens-origine">Reprendre les liens d'origine</button> <button type="button" data-agir="liens-avant" hidden>Revenir à mes liens d'avant</button></p></div>
 <div class="ligne"><h3>À propos</h3><p>Fast Web Start 2, par <a href="https://julienweb.fr/" title="JulienWeb : ouvre le site de l'auteur">JulienWeb</a>, depuis 2011.<br><a href="https://github.com/molokoloco/FastWebStart" title="Code source : ouvre le dépôt sur GitHub">Code source sur GitHub</a><br><button type="button" class="lien" data-demande="aide">Raccourcis et aide</button></p></div>
 </section>
 </main>

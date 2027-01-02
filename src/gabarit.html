@@ -25,14 +25,17 @@
 </defs></svg>
 
 <header id="barre">
-<div id="foxy" aria-hidden="true"><svg viewBox="-70 0 240 135" width="240" height="135"><defs><clipPath id="tete"><path d="M31 35C40 33 55 34 63 42c7 8 8 18 7 32l-8-4c-10 5-17 5-22 3C28 66 22 57 23 49c0-7 4-13 8-14Z"/></clipPath></defs>
-<g class="f1"><path d="M39 72c-1 8-2 16 3 18l8 0c6-3 5-10 3-16Z"/><path d="M40 90h5v9a2.500 2.500 0 0 1-5 0Zm10 0h4l1 9a2 2 0 0 1-4 1Z"/><path d="M46 88c0 12-1 22 6 30 5 6 11 7 13 2 2-5-5-7-9-11-5-6-6-13-7-21Z"/><path d="M38 26h7v10h-7Zm10 0h7v11h-7Z"/><path d="M31 35C40 33 55 34 63 42c7 8 8 18 7 32l-8-4c-10 5-17 5-22 3C28 66 22 57 23 49c0-7 4-13 8-14Z"/></g>
+<div id="foxy" aria-hidden="true"><div><svg viewBox="-110 0 320 140" width="320" height="140"><defs><linearGradient id="fond-trou" x2="0" y2="1"><stop class="t1"/><stop class="t2" offset="1"/></linearGradient><linearGradient id="fond-levre"><stop class="l1" offset=".12"/><stop class="l2" offset=".34"/><stop class="l2" offset=".66"/><stop class="l1" offset=".88"/></linearGradient><clipPath id="sous-trou"><path d="M-110-3C-40-1 12 17 36 27Q50 32 64 27C88 17 140-1 210-3V140H-110Z"/></clipPath><clipPath id="tete"><path d="M31 35C40 33 55 34 63 42c7 8 8 18 7 32l-8-4c-10 5-17 5-22 3C28 66 22 57 23 49c0-7 4-13 8-14Z"/></clipPath></defs>
+<g clip-path="url(#sous-trou)"><path class="pli" d="M-110-9C-40 1 8 24 30 42Q50 62 70 42C92 24 140 1 210-9Z"/></g>
+<path class="trou" d="M-110-3C-40-1 12 17 36 27Q50 32 64 27C88 17 140-1 210-3V-8H-110Z"/>
+<path class="levre" d="M-110-3C-40-1 12 17 36 27Q50 32 64 27C88 17 140-1 210-3C140 0 90 21 65 31.500Q50 37 35 31.500C10 21-40 0-110-3Z"/>
+<g class="chat"><g class="f1"><path d="M39 72c-1 8-2 16 3 18l8 0c6-3 5-10 3-16Z"/><path d="M39.500 85h5.500v13.500a2.750 2.750 0 0 1-5.500 0Zm10.500 0h4.500l1 13.500a2.300 2.300 0 0 1-4.500.8Z"/><path d="M46.500 86c0 13-1.500 24 5.500 32 5 6 11 7 13 2 2-5-5-7-9-11-4-5-5-13-5-23Z"/><path d="M38 27.500a3.500 3.500 0 0 1 7 0V37h-7Zm10 0a3.500 3.500 0 0 1 7 0V38h-7Z"/><path d="M31 35C40 33 55 34 63 42c7 8 8 18 7 32l-8-4c-10 5-17 5-22 3C28 66 22 57 23 49c0-7 4-13 8-14Z"/></g>
 <g clip-path="url(#tete)"><path class="f2" d="m61 71 8-9 0 13Z"/><ellipse class="f2" cx="53.500" cy="51" rx="12.500" ry="11.500"/><ellipse class="f2" cx="24" cy="44" rx="8" ry="8"/><g class="pupilles"><circle class="f3" cx="54" cy="50" r="7"/><circle class="f3" cx="24" cy="43" r="4.500"/><circle class="f4" cx="58.500" cy="47" r="2.800"/></g></g>
-<path class="f3" d="m34.500 40 3.200.4-1.700 1.600ZM34 46c1-2 3-2 4-1"/></svg></div>
+<path class="nez" d="m34.800 40.300 2.600.3-1.400 1.100ZM34 46.300q2-2 4-.6"/></g></svg></div></div>
 <h1>Fast Web Start</h1>
 <div id="couleurs" role="group" aria-label="Choix des liens"><button type="button" data-couleur-choix="bleue" aria-pressed="true" title="Page bleue, la plus officielle (Alt + B)">Bleue</button><button type="button" data-couleur-choix="blanche" aria-pressed="false" title="Page blanche, un peu des deux (Alt + W)">Blanche</button><button type="button" data-couleur-choix="rouge" aria-pressed="false" title="Page rouge, l'alternative (Alt + R)">Rouge</button></div>
-<div id="outils"><button type="button" data-agir="ajouter">Ajouter des liens</button><button type="button" data-agir="organiser" aria-pressed="false">Organiser</button><button type="button" data-agir="widgets">Widgets</button><button type="button" data-agir="reglages">Réglages</button></div>
-<div id="mises" role="group" aria-label="Mise en page"><button type="button" data-mise-choix="colonnes" aria-pressed="true" title="Colonnes au-dessus et au-dessous du champ">Colonnes</button><button type="button" data-mise-choix="lignes" aria-pressed="false" title="Une ligne par carte, au-dessus et au-dessous du champ">Lignes</button></div>
+<div id="outils"><button type="button" data-agir="ajouter">Ajouter des liens</button><button type="button" data-agir="organiser" aria-pressed="false">Organiser</button><button type="button" data-agir="reglages">Réglages</button></div>
+<div id="mises" role="group" aria-label="Mise en page"><button type="button" data-mise-choix="colonnes" aria-pressed="true" title="Pour ordinateur : des colonnes au-dessus et au-dessous du champ">PC</button><button type="button" data-mise-choix="lignes" aria-pressed="false" title="Comme sur un téléphone : une ligne par carte, au-dessus et au-dessous du champ">Mobile</button></div>
 <p id="heure"><time></time></p>
 </header>
 
@@ -53,7 +56,7 @@
 <div class="bord" id="bord-droite"></div>
 <div class="bord" id="bord-bas"></div>
 
-<footer id="pied"><p>Fast Web Start V<!--VERSION--> - <a href="https://julienweb.fr/" title="JulienWeb.fr : ouvre le site de l'auteur">JulienWeb.fr</a> 2011-2027 <a href="https://github.com/molokoloco/FastWebStart" title="Code source : ouvre le dépôt sur GitHub">Code source</a></p><button type="button" data-agir="aide">Raccourcis et aide</button></footer>
+<footer id="pied"><p>Fast Web Start V<!--VERSION--> © <a href="https://julienweb.fr/" title="JulienWeb.fr : ouvre le site de l'auteur">JulienWeb.fr</a> 2011-2027 <a href="https://github.com/molokoloco/FastWebStart" title="Code source : ouvre le dépôt sur GitHub">Code source</a></p><button type="button" data-agir="aide">Raccourcis et aide</button></footer>
 
 <div id="operateurs" popover><h2>Recherche avancée</h2><ul></ul></div>
 <div id="menu" popover role="group" aria-label="Déplacer le lien"></div>
@@ -62,8 +65,8 @@
 
 <dialog id="editeur" aria-labelledby="ed-titre"><form method="dialog">
 <div class="d-tete"><h1 id="ed-titre">Modifier la carte</h1><button type="button" class="fermer" data-fermer title="Fermer" aria-label="Fermer"><svg><use href="#i-oter"/></svg></button></div>
-<div class="d-champs"><p id="ed-p-nom"><label for="ed-nom">Nom de la carte</label><input id="ed-nom" type="text" maxlength="40" autocomplete="off"></p>
-<p id="ed-p-dest"><label for="ed-dest">Ranger les liens dans</label><select id="ed-dest"></select></p>
+<div class="d-champs"><p id="ed-p-dest"><label for="ed-dest">Ranger les liens dans</label><select id="ed-dest"></select></p>
+<p id="ed-p-nom"><label for="ed-nom">Nom de la carte</label><input id="ed-nom" type="text" maxlength="40" autocomplete="off"></p>
 <p id="ed-p-page"><label for="ed-page">Emplacement</label><select id="ed-page"><option value="haut">En haut</option><option value="bas">En bas</option></select></p>
 <p id="ed-p-couleur"><label for="ed-couleur">Page</label><select id="ed-couleur"><option value="bleue">Bleue</option><option value="blanche">Blanche</option><option value="rouge">Rouge</option><option value="toutes">Les trois</option></select></p></div>
 <div class="ed-corps"><div class="ed-gauche"><label for="ed-texte">Une adresse et son titre par ligne</label>

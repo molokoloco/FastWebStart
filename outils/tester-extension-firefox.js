@@ -40,6 +40,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     voir('mise en page de départ', await page('return document.documentElement.dataset.mise;') === 'colonnes');
     const barre = await nav('return gURLBar.focused;'); voir('champ prêt à la frappe', await page("return document.activeElement.id === 'q';") && !barre, `barre d'adresse active : ${barre}`);
     voir('moteur du navigateur par défaut', (await page("return document.querySelector('#indice').textContent;")).includes('moteur du navigateur'));
+    await page("FWSWidgets.ouvrir();"); await new Promise((r) => setTimeout(r, 800)); await page("document.querySelector('#w-dispo [data-w=ajouter]').click(); document.querySelector('#d-widgets').close();"); await new Promise((r) => setTimeout(r, 4000));
     voir('horloge affichée', await page("return !!document.querySelector('.widget iframe:not(.attend)');"));
     voir('cadre sans accès à la page', await page("try { return document.querySelector('.widget iframe').contentWindow.document === null; } catch { return true; }"));
     console.log('      premier affichage :', await page("return Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime);"), 'ms');

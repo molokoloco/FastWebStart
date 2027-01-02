@@ -37,7 +37,7 @@
   function regler(changements) { Object.assign(reg, changements); memoire.ecrire('fws-reglages', reg); montrer(); }
 
   // ---------------------------------------------------------------- construire les choix
-  const NOMS = { colonnes: 'Colonnes', lignes: 'Lignes' };
+  const NOMS = { colonnes: 'PC, en colonnes', lignes: 'Mobile, en lignes' };
   const CASES = { colonnes: 5, lignes: 3 }, mini = (m) => { const rang = `<span class="rang">${'<i></i>'.repeat(CASES[m] || 5)}</span>`; return `<span class="mini" data-mise="${m}" aria-hidden="true">${rang}<span class="champ"></span>${rang}</span>`; };
   $('#mises').innerHTML = Object.entries(NOMS).map(([k, n]) => `<label><input type="radio" name="mise" value="${k}">${mini(k)}<b>${n}</b></label>`).join('');
   $('#habits').innerHTML = Object.entries(THEMES).map(([k, t]) => `<label><input type="radio" name="habit" value="${k}">${mini('colonnes')}<b>${t.n}</b></label>`).join('');
@@ -62,7 +62,7 @@
     const [fond, titre] = teintes(), tl = $('#titre-libre'), fl = $('#fond-libre'); if (document.activeElement !== tl) tl.value = titre; if (document.activeElement !== fl) fl.value = fond;
     $('#n-titre').hidden = !/^#/.test(reg.titre) || contraste(reg.titre, getComputedStyle(document.documentElement).getPropertyValue('--fond')) >= 3;
     $('#n-theme').hidden = !reg.fond || reg.fond === 'nb';
-    montrerStyles(); montrerCartes(); montrerWidgets(); $('[data-agir="liens-avant"]').hidden = !memoire.lire('fws-avant', null);
+    montrerStyles(); montrerCartes(); montrerWidgets(); for (const b of $$('[data-agir="liens-avant"]')) b.hidden = !memoire.lire('fws-avant', null);
   }
   const habitDe = (r) => Object.keys(THEMES).find((k) => THEMES[k].r.fond === r.fond && THEMES[k].r.titre === r.titre);
   /** Fond et titres du moment, en hexadécimal : ce que montrent les deux sélecteurs de couleur. */
@@ -80,18 +80,25 @@
     $('#miens').innerHTML = v.map((s, i) => `<div><button type="button" class="vignette" data-style-mien="${i}" title="Appliquer ce style" aria-pressed="${JSON.stringify(s.r) === actuel}">${mini(s.r.mise || 'colonnes')}<b>${esc(s.n)}</b></button><button type="button" class="lien oter" data-style-oter="${i}" aria-label="Supprimer le style ${esc(s.n)}">Supprimer</button></div>`).join('');
     $$('#miens .mini').forEach((m, i) => window.FWSPoser(v[i].r, m)); $('[data-agir="styles-exporter"]').hidden = !v.length;
   }
+  const PAGES = { bleue: 'Bleue', blanche: 'Blanche', rouge: 'Rouge' };
+  let onglet = null, couleurVue = null; // la page dont on range les cartes : celle du moment, tant qu'on n'en choisit pas une autre
+  /** Les cartes d'une page dans l'ordre où elles s'y lisent, celles des trois pages comprises : au-dessus du champ, puis au-dessous. */
+  const rangees = (v, p) => ['haut', 'bas'].flatMap((z) => v.filter((c) => [p, 'toutes'].includes(c.p || 'toutes') && (c.z === 'bas' ? 'bas' : 'haut') === z));
   function montrerCartes() {
-    const liste = (p) => cartes().filter((c) => (c.p || 'toutes') === p).map((c) => `<li><label class="coche"><input type="checkbox" data-carte="${esc(c.id)}"${reg.cachees.includes(c.id) ? '' : ' checked'}> ${esc(c.n)}</label><small>${c.l.length} lien${c.l.length > 1 ? 's' : ''}</small><button type="button" data-demande="modifier=${esc(c.id)}" aria-label="Modifier la carte ${esc(c.n)}${c.p && c.p !== 'toutes' ? `, page ${c.p}` : ''}">Modifier</button></li>`).join('');
-    const garde = document.activeElement?.dataset?.carte;
-    $('#cartes').innerHTML = [['bleue', 'Page bleue'], ['blanche', 'Page blanche'], ['rouge', 'Page rouge'], ['toutes', 'Sur les trois pages']].sort(([a], [b]) => (b === reg.couleur) - (a === reg.couleur)).map(([p, n]) => { const l = liste(p); return l && `<div><h3>${n}</h3><ul>${l}</ul></div>`; }).join('');
-    if (garde) $(`[data-carte="${CSS.escape(garde)}"]`)?.focus();
+    if (couleurVue !== reg.couleur) { couleurVue = reg.couleur; onglet = null; }
+    const page = onglet || (PAGES[reg.couleur] ? reg.couleur : 'bleue');
+    const fleche = (agir, nom, c, off) => `<button type="button" data-l="${agir}" title="${nom}" aria-label="${nom} : ${esc(c.n)}"${off ? ' disabled' : ''}><svg aria-hidden="true"><use href="#i-${agir}"/></svg></button>`;
+    const liste = rangees(cartes(), page).map((c, i, l) => `<li draggable="true" data-id="${esc(c.id)}"><svg class="prise" aria-hidden="true"><use href="#i-prise"/></svg><label class="coche"><input type="checkbox" data-carte="${esc(c.id)}"${reg.cachees.includes(c.id) ? '' : ' checked'}> <span class="quoi"><b>${esc(c.n)}</b><small>${c.l.length} lien${c.l.length > 1 ? 's' : ''}, ${c.z === 'bas' ? 'en bas' : 'en haut'}${(c.p || 'toutes') === 'toutes' ? ', 3 pages' : ''}</small></span></label>${fleche('premier', 'En premier', c, !i)}${fleche('monter', 'Plus haut', c, !i)}${fleche('descendre', 'Plus bas', c, i === l.length - 1)}${fleche('dernier', 'En dernier', c, i === l.length - 1)}<button type="button" data-demande="modifier=${esc(c.id)}" aria-label="Modifier la carte ${esc(c.n)}${c.p && c.p !== 'toutes' ? `, page ${c.p}` : ''}">Modifier</button></li>`).join('');
+    const { carte, onglet: o } = document.activeElement?.dataset || {};
+    $('#cartes').innerHTML = `<div class="segments" role="group" aria-label="Page à ranger">${Object.entries(PAGES).map(([k, n]) => `<button type="button" data-onglet="${k}" title="Les cartes de la page ${n.toLowerCase()}" aria-pressed="${k === page}">${n}</button>`).join('')}</div>${liste ? `<ul>${liste}</ul>` : '<p class="note">Aucune carte sur cette page.</p>'}`;
+    if (carte || o) $(carte ? `[data-carte="${CSS.escape(carte)}"]` : `[data-onglet="${o}"]`)?.focus();
   }
   const BORDS = { haut: 'en haut', droite: 'à droite', bas: 'en bas', gauche: 'à gauche' }, noms = new Map();
   async function montrerWidgets() {
     const e = memoire.lire('fws-widgets', null), poses = Array.isArray(e?.poses) ? e.poses : Commun.WIDGETS.poses;
     for (const m of Array.isArray(e?.miens) ? e.miens : []) noms.set(m.id, String(m.nom || m.id));
     for (const p of poses) if (!noms.has(p.id)) noms.set(p.id, await fetch(`widgets/${p.id}.widget.json`).then((r) => r.json()).then((x) => x.nom).catch(() => p.id));
-    $('#poses').innerHTML = poses.map((p) => `<li><b>${esc(noms.get(p.id))}</b><small>${esc(BORDS[p.bord] || '')}</small><button type="button" data-demande="widgets=${esc(p.k)}" aria-label="Régler ${esc(noms.get(p.id))}">Régler</button></li>`).join('');
+    $('#poses').innerHTML = poses.map((p) => `<li><b>${esc(noms.get(p.id))}</b><small>${esc(BORDS[p.bord] || '')}</small><button type="button" data-demande="widgets=${esc(p.k)}" aria-label="Régler ${esc(noms.get(p.id))}">Régler</button></li>`).join('') || '<li class="note">Aucun widget sur la page.</li>';
   }
 
   // ---------------------------------------------------------------- changer
@@ -147,11 +154,13 @@
         });
       });
     },
+    /** Les cartes seules : « Importer » relit ce fichier sans toucher aux réglages ni aux widgets. */
+    'liens-exporter'() { telecharger(`mes-liens-fast-web-start-${new Date().toISOString().slice(0, 10)}.json`, { fws: 2, cartes: cartes() }); },
     'styles-exporter'() { telecharger('mes-styles-fast-web-start.json', { fwsStyles: 1, styles: styles() }); },
     'styles-importer'() { choisirFichier((texte) => { let x = null; try { x = JSON.parse(texte); } catch { /* dit plus bas */ } importerStyles(x); }); },
     oublier() { avecRetour('Recherches effacées.', () => memoire.oter('fws-histo')); },
     'reglages-origine'() { avecRetour("Réglages d'origine rétablis.", () => memoire.oter('fws-reglages')); },
-    'liens-origine'() { avecRetour("Liens d'origine rétablis.", () => { const v = localStorage.getItem('fws-cartes'); memoire.oter('fws-cartes'); if (v) localStorage.setItem('fws-avant', v); }); },
+    'liens-origine'() { avecRetour("Liens d'origine rétablis.", () => { const v = localStorage.getItem('fws-cartes'); memoire.oter('fws-cartes'); if (v) localStorage.setItem('fws-avant', v); if (reg.cachees.length) memoire.ecrire('fws-reglages', { ...reg, cachees: [] }); }); }, // les cartes cachées reviennent aussi
     'liens-avant'() { avecRetour("Vos liens d'avant sont revenus.", () => { const v = memoire.lire('fws-avant', null), a = memoire.lire('fws-cartes', null); if (!valides(v)) return; if (a) memoire.ecrire('fws-avant', a); else memoire.oter('fws-avant'); memoire.ecrire('fws-cartes', v); }); },
     async copier() { try { await navigator.clipboard.writeText(cartes().map((c) => `# ${c.n}${c.p && c.p !== 'toutes' ? ` (page ${c.p})` : ''}\n${Extraire.enTexte(c.l, true)}`).join('\n\n')); avis('Tous vos liens sont copiés, une adresse et un titre par ligne.'); } catch { avis('Copie refusée par le navigateur.'); } },
   };
@@ -165,10 +174,36 @@
     if (d.agir) ACTIONS[d.agir]();
     else if (d.densite) regler(DENSITES[d.densite]);
     else if (d.demande) demander(d.demande);
+    else if (d.onglet) { onglet = d.onglet; montrerCartes(); }
     else if (d.styleMien) regler(styles()[d.styleMien].r);
     else if (d.styleOter) { const s = styles()[d.styleOter]; avecRetour(`Style « ${s.n} » supprimé.`, () => memoire.ecrire('fws-styles', styles().filter((_, i) => i !== Number(d.styleOter)))); }
     else if (b.hash) { e.preventDefault(); ici(b.hash.slice(1)); history.replaceState(null, '', b.hash); $('#corps').scrollTop = 0; }
   });
+
+  // ---------------------------------------------------------------- ranger les cartes : mêmes flèches, même poignée que dans l'éditeur
+  /** Pose la carte juste avant ou juste après une autre ; elle prend son emplacement, en haut ou en bas, comme un glisser sur la page. */
+  function rangerCarte(id, versId, apres) {
+    const v = JSON.parse(JSON.stringify(cartes())), c = v.find((x) => x.id === id); if (!c || id === versId) return;
+    v.splice(v.indexOf(c), 1); const cible = v.find((x) => x.id === versId); c.z = cible.z; v.splice(v.indexOf(cible) + (apres ? 1 : 0), 0, c);
+    avecRetour(`Carte ${c.n} déplacée.`, () => memoire.ecrire('fws-cartes', v));
+    const li = $(`#cartes li[data-id="${CSS.escape(id)}"]`); li?.classList.add('bouge'); li?.scrollIntoView({ block: 'nearest' }); return li;
+  }
+  $('#cartes').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-l]'); if (!b) return; const agir = b.dataset.l, li = b.closest('li'), id = li.dataset.id, lis = [...li.parentNode.children].map((x) => x.dataset.id), i = lis.indexOf(id);
+    const zone = (k) => cartes().find((c) => c.id === k).z, vers = { premier: lis[0], monter: lis[i - 1], descendre: lis[i + 1], dernier: lis.at(-1) }[agir];
+    // d'une moitié de la page à l'autre : elle passe d'abord du bon côté du champ, sans dépasser sa voisine
+    const passe = zone(vers) !== zone(id) && (agir === 'monter' || agir === 'descendre'), neuf = rangerCarte(id, vers, (agir === 'descendre' || agir === 'dernier') !== passe);
+    if (neuf) ($(`[data-l="${agir}"]:not(:disabled)`, neuf) || $('[data-l]:not(:disabled)', neuf))?.focus({ preventScroll: true });
+  });
+  let tiree = null, pose = null; // la carte glissée, et où elle tomberait
+  const nettoyer = () => { pose = null; $$('#cartes li').forEach((li) => li.classList.remove('ici', 'fin')); };
+  $('#cartes').addEventListener('dragstart', (e) => { tiree = e.target.closest?.('li'); if (!tiree) return; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ' '); });
+  $('#cartes').addEventListener('dragover', (e) => {
+    const li = e.target.closest('li'); if (!tiree) return; nettoyer(); if (!li || li === tiree || li.parentNode !== tiree.parentNode) return; // une carte change de page par « Modifier »
+    e.preventDefault(); const r = li.getBoundingClientRect(), apres = e.clientY > r.top + r.height / 2; pose = [li.dataset.id, apres]; li.classList.add(apres ? 'fin' : 'ici');
+  });
+  $('#cartes').addEventListener('drop', (e) => { if (!tiree || !pose) return; e.preventDefault(); const [vers, apres] = pose; nettoyer(); rangerCarte(tiree.dataset.id, vers, apres); });
+  addEventListener('dragend', () => { tiree = null; nettoyer(); });
 
   // ---------------------------------------------------------------- une partie à la fois
   const parties = $$('section'), liens = $$('#sommaire a');
