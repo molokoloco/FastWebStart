@@ -503,6 +503,16 @@ const FWS = (() => {
       changer(`Carte ${nommer({ n, p })} enregistrée.`, () => { const x = { n, z, ...Commun.surPage(p), l }; if (c) Object.assign(c, x); else cartes.push({ id: nouvelId(), ...x }); });
     }
   });
+  /** Cartes choisies dans « Importer mes favoris » (src/extension/favoris.js) : [{ id ou null, n, l }]. Un seul « Annuler » les retire toutes. */
+  function recevoir(groupes) {
+    const n = groupes.reduce((t, g) => t + g.l.length, 0), s = n > 1 ? 's' : '', c = groupes.length; let premier = null;
+    changer(`${n} lien${s} ajouté${s} dans ${c > 1 ? `${c} cartes` : groupes[0].n}.`, () => groupes.forEach((g) => {
+      let x = trouver(g.id);
+      if (!x) { x = { id: nouvelId(), n: g.n, z: 'bas', ...Commun.surPage('toutes'), l: [] }; cartes.push(x); }
+      fusion(x.l, g.l); premier ??= x.id;
+    }));
+    $(`.carte[data-id="${CSS.escape(premier)}"]`)?.scrollIntoView({ block: 'nearest' });
+  }
   const edModifie = () => $('#ed-nom').value + '\n' + $('#ed-page').value + $('#ed-couleur').value + '\n' + edT.value !== edition.depart && !(edition.ajout && !edT.value.trim());
   ed.addEventListener('close', () => {
     const fait = ed.returnValue; ed.returnValue = ''; if (fait || !edModifie()) return;
@@ -646,5 +656,5 @@ const FWS = (() => {
     if (navigator.serviceWorker.controller && !APERCU) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!q.value && !scrollY && html.dataset.organiser !== '1' && !document.querySelector('dialog[open], :popover-open')) location.reload(); }, { once: true });
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
-  return { $, $$, esc, memoire, avis, choisirFichier, telecharger, html, sobre };
+  return { $, $$, esc, memoire, avis, choisirFichier, telecharger, html, sobre, cartes: () => cartes, recevoir };
 })();

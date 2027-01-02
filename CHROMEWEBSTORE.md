@@ -37,7 +37,7 @@ Mise à jour : 01/01/2027, version 2.4.0.
 - **Fiche** : nom, résumé, description, catégorie et langue ci-dessus ; icône `src/extension/icones/128.png` ; captures et petite image, voir « Avant le dépôt ».
 - **Site** : https://fastwebstart.julienweb.fr/ · **Assistance** : https://fastwebstart.julienweb.fr/aide/ · **Contenu pour adultes** : non
 - **Confidentialité** : but unique ci-dessus, une raison par autorisation (tableau suivant), code chargé à distance : non, adresse des règles https://fastwebstart.julienweb.fr/confidentialite/
-- **Données à déclarer** : l'historique web, pour l'adresse et le titre de la page ajoutée au clic. Chrome demande de déclarer même ce qui reste sur l'appareil. Les engagements d'usage limité sont tous vrais : ni vente, ni usage sans rapport avec la fonction, ni crédit.
+- **Données à déclarer** : l'historique web, pour l'adresse et le titre de la page ajoutée au clic, et, à partir de la version qui suit la 2.4.0, pour les visites comptées par « Importer mes favoris ». Chrome demande de déclarer même ce qui reste sur l'appareil. Les engagements d'usage limité sont tous vrais : ni vente, ni usage sans rapport avec la fonction, ni crédit.
 - **Distribution** : publique, gratuite, tous les pays
 - **Envoi à l'examen** : garder la publication automatique : la version paraît dès qu'elle est acceptée.
 
@@ -60,6 +60,8 @@ The extension replaces the new tab page and the home page with a page contained 
 
 Data: nothing is sent to the developer. A search goes to the browser's search engine, or to the site the user clicks. Wikipedia suggestions send the typed text to fr.wikipedia.org: they are off by default, and turning them on asks for the optional "searchTerms" permission. DuckDuckGo suggestions work the same way: off by default, they send the typed text to duckduckgo.com/ac/, and turning them on asks for the optional host permission "https://duckduckgo.com/*" (that address sends no CORS header). Turning them off removes it.
 
+Bookmark import: "bookmarks" and "history" are optional permissions, requested only when the user clicks "Analyser mes favoris et importer les plus visités", never at install. The extension only calls bookmarks.getTree() and history.search(), in src/extension/favoris.js. Visit counts stay in memory while the window is open: they are neither stored nor sent, so no data collection permission applies. Only the links the user ticks are saved, in the local list of links. Both permissions are removed when the window closes, unless the user unticks the box.
+
 Widgets and the "content_security_policy.sandbox" warning: a user can import a widget file. It runs in bac.html, a sandboxed page with "default-src 'none'" and no "allow-same-origin": no access to the extension, the links or the network. 'unsafe-inline' is only there for that page. No remote code.
 
 "Unsafe assignment to innerHTML" warnings: text coming from the user or from an imported file goes through esc(), which escapes & < > " and ', and numbers are checked when a widget is read. Extension pages keep the default CSP, without inline scripts.
@@ -74,6 +76,8 @@ Widgets and the "content_security_policy.sandbox" warning: a user can import a w
 | `activeTab` | Lit l'adresse et le titre de l'onglet ouvert, seulement au clic sur le bouton de l'extension, pour ajouter cette page aux liens. |
 | `storage` | Garde sur l'appareil une copie des liens, des réglages, des widgets et des recherches passées, pour les retrouver après un nettoyage du navigateur. Rien n'est envoyé. |
 | `https://duckduckgo.com/*` (facultative) | Recevoir les suggestions de recherche de DuckDuckGo pendant la frappe. Demandée seulement quand la personne coche cette option, rendue quand elle la décoche. |
+| `bookmarks` (facultative) | « Importer mes favoris » lit l'adresse, le titre et le dossier des favoris pour les proposer en cartes. Demandée au clic sur l'import, rendue à la fermeture de la fenêtre. Aucun favori n'est modifié. |
+| `history` (facultative) | Compter les visites de chaque favori, pour proposer les plus visités d'abord. Demandée avec `bookmarks`, rendue de même ; l'import marche aussi sans elle. Aucune visite n'est enregistrée ni envoyée, et l'historique n'est pas modifié. |
 | Page d'accueil (Firefox seulement) | Au lancement, Firefox ouvre la page d'accueil et non un nouvel onglet : la même page s'y affiche. |
 
 Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
@@ -81,6 +85,7 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 ## Données
 
 - Bouton « Ajouter cette page » : l'adresse et le titre de l'onglet sont lus au clic, puis gardés sur l'appareil avec les autres liens.
+- « Importer mes favoris » : favoris et historique de navigation sont lus dans le navigateur après accord, gardés en mémoire le temps de la fenêtre, jamais envoyés. Seuls les liens cochés sont gardés, sur l'appareil.
 - Liens, réglages et historique de recherche restent sur l'appareil. Rien n'est envoyé à JulienWeb : `outils/tester-reseau.js` le contrôle.
 - Suggestions de Wikipédia : éteintes au départ. Si la personne les allume, le texte tapé est envoyé à fr.wikipedia.org. Firefox demande alors son accord (`searchTerms`).
 - Suggestions de DuckDuckGo : éteintes au départ. Si la personne les allume, le texte tapé est envoyé à duckduckgo.com, après l'accord demandé par Chrome ou Firefox.
@@ -92,6 +97,7 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 - [x] Captures en 1280 × 800 : cinq images dans `boutiques/captures/` pour Chrome, les mêmes en grand dans `boutiques/captures/grandes/` pour Firefox (sans `6-rouge`), à déposer dans l'ordre des numéros. Refaites le 01/01/2027 au soir, sans carte passée à la ligne. À refaire si la page change d'allure : `node outils/construire-extension.js <dossier>`, puis `node boutiques/captures.js <dossier de travail> <dossier>/chrome`.
 - [x] Petite image de présentation en 440 × 280 : `boutiques/presentation.png`, choisie le 01/01/2027, source `boutiques/presentation.html`
 - [x] Essais automatiques de la 2.4.0 dans Chrome et Firefox (01/01/2027)
+- [ ] Version qui suit la 2.4.0 : mettre en ligne `confidentialite/` avec sa date du jour, et donner les raisons de `bookmarks` et `history` dans la console Chrome, avant le dépôt
 - [ ] Marques citées dans les liens livrés : à garder dans la page, jamais dans le nom ni le résumé
 
 ## Versions
