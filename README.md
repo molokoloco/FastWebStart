@@ -133,6 +133,7 @@ node outils/tester-reglages.js <dossier de travail>  # page des réglages
 node outils/tester-couleurs.js <dossier de travail>  # pages bleue, blanche et rouge
 node outils/tester-clavier.js <dossier de travail>   # lettre qui allume les sites
 node outils/tester-perso.js <dossier de travail>     # cartes personnelles, sur trois pages ou une seule
+node outils/tester-fenetres.js <dossier de travail>  # fenêtres déplacées, souris, clavier, téléphone
 node outils/tester-pertes.js <dossier de travail>    # aucun lien perdu
 node outils/tester-reseau.js <dossier de travail>     # aucun appel vers l'extérieur
 node outils/tester-favoris.js <dossier de travail> [dossier de l'extension]  # import des favoris les plus visités

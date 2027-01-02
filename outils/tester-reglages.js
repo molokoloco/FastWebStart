@@ -99,7 +99,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     await ev("localStorage.setItem('fws-guide', '[2,3]')"); await aller('index.html', "document.querySelector('[data-agir=reglages]')"); await w(400); voir('guide ignoré trois fois : il ne revient plus', await ev("!document.querySelector('#guide')")); await taille(1863, 960);
 
     // Foxy : lent, à une demi-page de la souris, insaisissable
-    await ev("localStorage.setItem('fws-guide', '0'); localStorage.removeItem('fws-reglages')"); await taille(1600, 900); await aller('index.html', "document.querySelector('#foxy')?.offsetWidth && document.querySelector('#heure b')");
+    await ev("localStorage.setItem('fws-guide', '0'); localStorage.removeItem('fws-reglages')"); await taille(1600, 900); await aller('index.html', "document.querySelector('#foxy')?.offsetWidth && document.querySelector('#heure time[datetime]')");
     const souris = (x, y) => dire('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, pointerType: 'mouse' }, sessionId), ou = () => ev("(() => { const r = document.querySelector('#foxy').getBoundingClientRect(); return Math.round(r.left + r.width / 2); })()");
     // Loin de l'horloge en bas à droite : son cadre isolé garde les mouvements de souris pour lui
     // Durée prise à l'horloge de la page, du mouvement de souris à l'arrivée : la charge de la machine n'y compte pas
@@ -119,7 +119,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     // Là où les liens montent jusqu'en haut, Foxy n'en cache aucun au repos et fuit toujours la souris. Son corps va de 34 px à gauche à 20 px à droite de son centre
     const caches = () => ev("(() => { const b = document.querySelector('#foxy').getBoundingClientRect(), x = b.left + b.width / 2; return [...document.querySelectorAll('.carte li a, .carte h2')].filter((a) => { const r = document.createRange(); r.selectNodeContents(a); const t = r.getBoundingClientRect(); return t.width && t.left < x + 20 && t.right > x - 34 && t.top < b.bottom && t.bottom > b.top; }).map((a) => a.textContent.trim()).join(', '); })()");
     for (const [mise, couleur, densite] of [['colonnes', 'bleue', 'tres'], ['colonnes', 'rouge', 'aeree']]) {
-      await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ couleur: '${couleur}', ...Commun.DENSITES.${densite} }))`); await taille(...(densite === 'tres' ? [1600, 850] : [1920, 950])); await aller('index.html', "document.querySelector('#foxy')?.offsetWidth && document.querySelector('#heure b')"); await w(300);
+      await ev(`localStorage.setItem('fws-reglages', JSON.stringify({ couleur: '${couleur}', ...Commun.DENSITES.${densite} }))`); await taille(...(densite === 'tres' ? [1600, 850] : [1920, 950])); await aller('index.html', "document.querySelector('#foxy')?.offsetWidth && document.querySelector('#heure time[datetime]')"); await w(300);
       const depart = await caches(); await ev('scrollTo(0, 0)'); const defile = await ev('document.documentElement.scrollHeight - innerHeight'), pres = [], vus = [];
       for (let i = 0; i < 5; i++) pres.push(await approcher(i % 2 ? 1 : -1));
       // Posé : plus aucun trajet en cours, deux relevés de suite
@@ -128,7 +128,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     }
     await ev("localStorage.removeItem('fws-reglages')"); await taille(1863, 960);
 
-    voir('« Réglages » depuis la page', (await aller('index.html', "document.querySelector('[data-agir=reglages]') && document.querySelector('#heure b')")) && (await clic('[data-agir="reglages"]'), await jusqua("location.pathname.endsWith('reglages.html')")));
+    voir('« Réglages » depuis la page', (await aller('index.html', "document.querySelector('[data-agir=reglages]') && document.querySelector('#heure time[datetime]')")) && (await clic('[data-agir="reglages"]'), await jusqua("location.pathname.endsWith('reglages.html')")));
     for (const x of [320, 390, 1024, 1280, 1920, 2560]) {
       await taille(x, x < 500 ? 844 : 900); await aller('reglages.html'); await w(200);
     let trop = []; for (const partie of ['theme', 'apparence', 'recherche', 'liens', 'widgets', 'donnees']) { await clic(`#sommaire a[href="#${partie}"]`); const v = await ev("(() => { const l = document.documentElement.clientWidth, t = [...document.querySelectorAll('header *, nav *, main *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.right > l + 1 && !e.closest('.cache, #sommaire'); }); return [document.documentElement.scrollWidth - l, t.slice(0, 3).map((e) => e.tagName + '.' + e.className + ' ' + e.textContent.slice(0, 20)).join(' ; ')]; })()"); if (v[0] > 0 || v[1]) trop.push(partie + ' ' + v); }
@@ -137,13 +137,14 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     await taille(390, 844); await aller('reglages.html#liens'); await clic('[data-demande="modifier=ia"]'); voir('petit écran : « Modifier » ouvre la carte sur la page', await jusqua("location.pathname.endsWith('index.html') && document.querySelector('#editeur').open && document.querySelector('#ed-nom').value === 'IA'"));
 
     // Des lignes sur un téléphone, des colonnes dès que la fenêtre s'élargit, même si un ancien réglage disait autre chose
-    const MISE = 'document.documentElement.dataset.mise', charge = "document.querySelectorAll('.carte li a').length > 100 && document.querySelector('#heure b')";
+    const MISE = 'document.documentElement.dataset.mise', charge = "document.querySelectorAll('.carte li a').length > 100 && document.querySelector('#heure time[datetime]')";
     await ev("localStorage.setItem('fws-reglages', JSON.stringify({ mise: 'lignes' }))"); await aller('index.html', charge); const tel = await ev(MISE); voir('ancien choix de mise en page effacé', await ev("!('mise' in JSON.parse(localStorage.getItem('fws-reglages')))")); await taille(1863, 960);
     voir('téléphone en lignes, grand écran en colonnes', tel === 'lignes' && await jusqua(`${MISE} === 'colonnes'`, 2000), tel);
     await taille(760, 900); const a760 = await jusqua(`${MISE} === 'lignes'`, 2000); await taille(761, 900); voir('bascule à 760 px, dans les deux sens', a760 && await jusqua(`${MISE} === 'colonnes'`, 2000));
     for (const l of [1863, 1400, 1100]) { await taille(l, 900); await w(300); const b = await ev("(() => { const R = (x) => document.querySelector(x).getBoundingClientRect(), h = R('#heure'); return { ecart: Math.round(h.left + h.width / 2 - document.documentElement.clientWidth / 2), ordre: R('#couleurs').right < h.left && h.right < R('#outils').left, ligne: R('#barre').height < 50 }; })()"); voir(`barre à ${l} px : date au centre, boutons à droite, une ligne`, Math.abs(b.ecart) <= 2 && b.ordre && b.ligne, JSON.stringify(b)); }
     const h1 = await ev("document.querySelector('#heure').textContent");
-    voir("l'heure : « Samedi 2 Janvier 01:05:10 », sans tiret, et les secondes tournent", /^\p{Lu}\p{Ll}+ \d{1,2} \p{Lu}\p{Ll}+ \d\d:\d\d:\d\d$/u.test(h1) && await jusqua(`document.querySelector('#heure').textContent !== ${JSON.stringify(h1)}`, 2500), h1);
+    await ev('{ const V = Date; window.Date = class extends V { constructor(...a) { if (a.length) super(...a); else super(V.now() + 60000); } }; } 1');
+    voir("l'heure : « Samedi 2 Janvier 01:05 », sans secondes ni gras, et les minutes tournent", /^\p{Lu}\p{Ll}+ \d{1,2} \p{Lu}\p{Ll}+ \d\d:\d\d$/u.test(h1) && !await ev("document.querySelector('#heure b')") && await jusqua(`document.querySelector('#heure').textContent !== ${JSON.stringify(h1)}`, 2500), h1);
 
     // L'onglet Liens : ranger, annuler, exporter, reprendre l'origine
     await aller('reglages.html#liens'); const ordre = () => ev("[...document.querySelector('#cartes ul').children].slice(0, 3).map((x) => x.dataset.id).join()"), o1 = await ordre(), [a, b, c] = o1.split(',');

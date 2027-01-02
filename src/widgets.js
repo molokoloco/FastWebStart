@@ -121,9 +121,9 @@ window.FWSWidgets = (() => {
 
   // ---------------------------------------------------------------- la fenêtre
   const dlg = document.createElement('dialog'); dlg.id = 'd-widgets'; dlg.setAttribute('aria-labelledby', 'w-titre');
-  const croix = '<button type="button" class="fermer" data-fermer title="Fermer" aria-label="Fermer"><svg><use href="#i-oter"/></svg></button>';
+  const croix = '<button type="button" class="fermer" data-fermer autofocus title="Fermer" aria-label="Fermer"><svg><use href="#i-oter"/></svg></button>';
   dlg.innerHTML = `<form method="dialog"><div class="d-tete"><h1 id="w-titre">Widgets</h1>${croix}</div><h2>Sur la page</h2><div id="w-poses"></div><h2>À ajouter</h2><ul id="w-dispo"></ul><p class="aide">Un widget tient dans un seul fichier. Il s'exécute dans un cadre isolé : il ne voit ni vos liens ni vos recherches, et n'accède pas au réseau.</p><div class="d-pied"><button type="button" data-w="importer">Importer un widget</button><button type="button" data-w="creer">Créer un widget</button><span></span><button type="submit" class="principal">Terminé</button></div></form>`;
-  document.body.append(dlg);
+  document.body.append(dlg); FWS.glisser(dlg);
   const choix = (obj, v) => Object.entries(obj).map(([k, n]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(n)}</option>`).join('');
   function champ(o, v, k) {
     const id = `o-${k}-${o.cle}`, a = `id="${esc(id)}" data-o="${esc(o.cle)}"`, l = `<label for="${esc(id)}">${esc(o.nom || o.cle)}</label>`;
@@ -202,7 +202,7 @@ window.FWSWidgets = (() => {
   function construireAtelier() {
     atelier = document.createElement('dialog'); atelier.id = 'atelier'; atelier.setAttribute('aria-labelledby', 'at-titre');
     atelier.innerHTML = `<form method="dialog"><div class="d-tete"><h1 id="at-titre">Créer un widget</h1>${croix}</div><div class="d-champs"><p><label for="at-nom">Nom</label><input id="at-nom" type="text" maxlength="60" required></p><p><label for="at-auteur">Auteur</label><input id="at-auteur" type="text" maxlength="80"></p><p><label for="at-l">Largeur</label><input id="at-l" type="number" min="40" max="900" required></p><p><label for="at-h">Hauteur</label><input id="at-h" type="number" min="40" max="900" required></p></div><div class="ed-corps"><div class="ed-gauche"><label for="at-html">Code du widget, en HTML, CSS et JavaScript</label><textarea id="at-html" spellcheck="false"></textarea><label for="at-options">Réglages proposés, en JSON</label><textarea id="at-options" spellcheck="false" rows="4"></textarea></div><div class="ed-droite"><p id="at-bilan" role="status">Aperçu</p><div id="at-vue"></div></div></div><div class="d-pied"><button type="button" class="lien" id="at-exporter">Exporter</button><span></span><button type="button" data-fermer>Annuler</button><button type="submit" class="principal">Enregistrer</button></div></form>`;
-    document.body.append(atelier);
+    document.body.append(atelier); FWS.glisser(atelier);
     atelier.addEventListener('input', () => { clearTimeout(minuteur); minuteur = setTimeout(voirEssai, 300); });
     // croix et Annuler : le clic remonte jusqu'à app.js, qui ferme la fenêtre
     atelier.addEventListener('close', () => {

@@ -572,7 +572,7 @@ const FWS = (() => {
     if (quoi === 'aide') ouvrirAide();
   }
 
-  const AIDE = [['/', 'Revenir au champ de recherche'], ['Alt + B, W, R', 'Page bleue, blanche (« white »), rouge'], ['Flèches', 'Passer d\'un lien à l\'autre'], ['Une lettre', 'Allumer tous les sites qui commencent ainsi'], ['Alt + haut, bas', 'Monter ou descendre le lien'], ['Alt + Début, Fin', 'Le mettre en premier, en dernier'], ['Alt + gauche, droite', 'L\'envoyer dans la carte voisine'], ['Alt + flèches, sur « Modifier »', 'Déplacer la carte'], ['Ctrl + Z', 'Annuler le dernier changement'], ['Ctrl + V', 'Coller des liens, n\'importe où dans la page'], ['Glisser', 'Déplacer un lien, ou en déposer un depuis un autre onglet']];
+  const AIDE = [['/', 'Revenir au champ de recherche'], ['Alt + B, W, R', 'Page bleue, blanche (« white »), rouge'], ['Flèches', 'Passer d\'un lien à l\'autre'], ['Une lettre', 'Allumer tous les sites qui commencent ainsi'], ['Alt + haut, bas', 'Monter ou descendre le lien'], ['Alt + Début, Fin', 'Le mettre en premier, en dernier'], ['Alt + gauche, droite', 'L\'envoyer dans la carte voisine'], ['Alt + flèches, sur « Modifier »', 'Déplacer la carte'], ['Ctrl + Z', 'Annuler le dernier changement'], ['Ctrl + V', 'Coller des liens, n\'importe où dans la page'], ['Glisser', 'Déplacer un lien, ou en déposer un depuis un autre onglet'], ['Glisser le titre d\'une fenêtre', 'La déplacer, pour voir la page derrière']];
   function ouvrirAide() {
     $('#ai-liste').innerHTML = AIDE.map(([k, t]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(t)}</dd>`).join('');
     $('#ai-alias').innerHTML = Object.entries(ALIAS).map(([k, t]) => `<li><kbd>${k}</kbd> ${esc(t)}</li>`).join(''); $('#aide').showModal();
@@ -594,14 +594,45 @@ const FWS = (() => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.fermer !== undefined) b.closest('dialog').close(); else if (b.dataset.agir) ({ ajouter: () => ouvrirEditeur({ ajout: true }), nouvelle: () => { ouvrirEditeur({}); $('#ed-page').value = b.parentNode.id; }, organiser: () => organiser(html.dataset.organiser !== '1'), reglages: ouvrirReglages, aide: ouvrirAide, guide: () => { $('#aide').close(); guide(); }, widgets: () => window.FWSWidgets?.ouvrir() })[b.dataset.agir]?.();
   });
-  // Clic à côté d'une fenêtre : elle se ferme (l'éditeur propose de reprendre ce qui n'était pas enregistré)
-  for (const d of $$('dialog')) { let hors = false; const dehors = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }; d.addEventListener('pointerdown', (e) => { hors = dehors(e); }); d.addEventListener('pointerup', (e) => { if (hors && dehors(e)) d.close(); }); }
+  // Clic à côté d'une fenêtre : elle se ferme (l'éditeur propose de reprendre ce qui n'était pas enregistré). Déplacée, elle reste ouverte : on regarde la page
+  for (const d of $$('dialog')) { let hors = false; const dehors = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }; d.addEventListener('pointerdown', (e) => { hors = dehors(e); }); d.addEventListener('pointerup', (e) => { if (hors && dehors(e) && !d.classList.contains('bougee')) d.close(); }); }
+  // Fenêtre déplacée par sa barre de titre : la page se voit derrière. La poignée sert aussi sans glisser : un clic change de côté, les flèches déplacent
+  function glisser(d) {
+    const tete = $('.d-tete', d), prise = document.createElement('button'), dit = document.createElement('span'); let pris = null, tire = false, cote = 0;
+    prise.type = 'button'; prise.className = 'fermer poignee'; prise.title = 'Déplacer la fenêtre : glissez la barre de titre, ou cliquez pour changer de côté';
+    prise.setAttribute('aria-label', 'Déplacer la fenêtre : flèches du clavier, ou clic pour changer de côté'); prise.innerHTML = '<svg aria-hidden="true"><use href="#i-prise"/></svg>';
+    dit.className = 'cache'; dit.setAttribute('role', 'status'); $('.fermer', tete).before(prise); tete.append(dit);
+    const borne = (x, min, max) => Math.max(min, Math.min(x, max)), r = () => d.getBoundingClientRect();
+    // Le titre reste à portée, et la fenêtre raccourcit en descendant : « Enregistrer » ne sort jamais de l'écran
+    const poser = (x, y) => { const l = d.offsetWidth; d.classList.add('bougee'); d.style.left = borne(x, 160 - l, html.clientWidth - 160) + 'px'; d.style.setProperty('--haut', borne(y, 0, Math.max(0, innerHeight - 200)) + 'px'); };
+    const centrer = () => { cote = 0; d.classList.remove('bougee'); d.style.left = ''; d.style.removeProperty('--haut'); };
+    tete.addEventListener('pointerdown', (e) => { tire = false; if (e.button || !e.isPrimary || e.target.closest('button:not(.poignee)')) return; const b = r(); pris = { x: e.clientX, y: e.clientY, dx: e.clientX - b.left, dy: e.clientY - b.top }; (e.target.closest('.poignee') || tete).setPointerCapture(e.pointerId); }); // dès l'appui : un geste vif sort de la barre avant le premier mouvement
+    tete.addEventListener('pointermove', (e) => {
+      if (!pris || !e.isPrimary) return; if (!e.buttons) { pris = null; return; }
+      if (!tire) { if (Math.hypot(e.clientX - pris.x, e.clientY - pris.y) < 4) return; tire = true; tete.classList.add('tenue'); }
+      poser(e.clientX - pris.dx, e.clientY - pris.dy);
+    });
+    document.addEventListener('dragstart', (e) => { if (pris) { e.preventDefault(); e.stopPropagation(); } }, true); // un lien passé sous le curseur ne s'attrape pas
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) tete.addEventListener(t, () => { pris = null; tete.classList.remove('tenue'); });
+    prise.addEventListener('click', (e) => {
+      const glissee = tire && e.detail; tire = false; if (glissee) return; // fin d'un glissement, pas un clic
+      const libre = html.clientWidth - d.offsetWidth, large = libre > 160, p = (large ? [['à droite', libre - 12], ['à gauche', 12]] : [['en bas', libre / 2]])[cote++];
+      if (p) poser(p[1], large ? r().top : innerHeight / 2); else centrer();
+      dit.textContent = `Fenêtre ${p ? p[0] : 'au centre'}`;
+    });
+    prise.addEventListener('keydown', (e) => {
+      const v = { ArrowLeft: [-24, 0, 'à gauche'], ArrowRight: [24, 0, 'à droite'], ArrowUp: [0, -24, 'vers le haut'], ArrowDown: [0, 24, 'vers le bas'] }[e.key]; if (!v || e.ctrlKey || e.altKey || e.metaKey) return;
+      e.preventDefault(); e.stopPropagation(); const b = r(); poser(b.left + v[0], b.top + v[1]); dit.textContent = `Fenêtre déplacée ${v[2]}`;
+    });
+    addEventListener('resize', () => { if (!d.classList.contains('bougee')) return; if (d.open) { const b = r(); poser(b.left, b.top); } else centrer(); });
+  }
+  $$('dialog').forEach(glisser);
 
   // ---------------------------------------------------------------- heure, Foxy
   function heure() {
-    const d = new Date(), t = $('#heure time'); t.dateTime = d.toISOString();
-    t.innerHTML = `<span>${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/(^| )\p{L}/gu, (l) => l.toUpperCase())} </span><span><b>${d.toLocaleTimeString('fr-FR').slice(0, 5)}</b>${d.toLocaleTimeString('fr-FR').slice(5)}</span>`; // Samedi 2 Janvier   01:05:10, heures et minutes en gras
-    setTimeout(heure, 1005 - (Date.now() % 1000));
+    const d = new Date(), t = $('#heure time'), jour = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/(^| )\p{L}/gu, (l) => l.toUpperCase());
+    const texte = `${jour} ${d.toLocaleTimeString('fr-FR').slice(0, 5)}`; if (t.textContent !== texte) { t.textContent = texte; t.dateTime = d.toISOString(); } // Samedi 2 Janvier 01:05
+    setTimeout(heure, 1005 - (Date.now() % 1000)); // chaque seconde, pour être juste dès la sortie de veille
   }
   /** Comme en 2011 : il se tient à une demi-page de la souris, part lentement, un trajet à la fois. Approché, il file ; coincé au bord, il passe de l'autre côté. */
   function foxy() {
@@ -661,5 +692,5 @@ const FWS = (() => {
     if (navigator.serviceWorker.controller && !APERCU) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!q.value && !scrollY && html.dataset.organiser !== '1' && !document.querySelector('dialog[open], :popover-open')) location.reload(); }, { once: true });
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
-  return { $, $$, esc, memoire, avis, choisirFichier, telecharger, html, sobre, cartes: () => cartes, recevoir };
+  return { $, $$, esc, memoire, avis, choisirFichier, telecharger, glisser, html, sobre, cartes: () => cartes, recevoir };
 })();

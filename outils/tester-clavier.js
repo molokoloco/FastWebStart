@@ -32,7 +32,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
     const cadres = () => ev("JSON.stringify([...document.querySelectorAll('.carte')].filter((c) => c.offsetParent).map((c) => { const r = c.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); }))");
 
     // L'ancienne page est marquée ; la nouvelle est prête quand app.js, lancé en dernier, a écrit l'heure
-    const recharger = async (mise = 'colonnes') => { await ev('window.ancienne = true'); await dire('Page.reload', {}, sessionId); if (!await jusqua(`!window.ancienne && document.readyState === 'complete' && document.querySelector('#heure b') && document.documentElement.dataset.mise === '${mise}'`, 15000)) throw new Error(`page non rechargée en 15 s (${mise}) : ` + await Promise.race([ev("JSON.stringify({ ancienne: Boolean(window.ancienne), etat: document.readyState, heure: Boolean(document.querySelector('#heure b')), mise: document.documentElement.dataset.mise, adresse: location.href })").catch((e) => e.message), w(3000).then(() => 'la page ne répond pas')])); };
+    const recharger = async (mise = 'colonnes') => { await ev('window.ancienne = true'); await dire('Page.reload', {}, sessionId); if (!await jusqua(`!window.ancienne && document.readyState === 'complete' && document.querySelector('#heure time[datetime]') && document.documentElement.dataset.mise === '${mise}'`, 15000)) throw new Error(`page non rechargée en 15 s (${mise}) : ` + await Promise.race([ev("JSON.stringify({ ancienne: Boolean(window.ancienne), etat: document.readyState, heure: Boolean(document.querySelector('#heure time[datetime]')), mise: document.documentElement.dataset.mise, adresse: location.href })").catch((e) => e.message), w(3000).then(() => 'la page ne répond pas')])); };
     await dire('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
     await dire('Page.navigate', { url: base + 'index.html' }, sessionId); await jusqua("document.querySelectorAll('.carte li a').length > 100");
     // Profil neuf, machine chargée : le guide peut tarder. Absent au bout de 30 s, c'est un échec
@@ -69,7 +69,7 @@ let echecs = 0; const voir = (nom, ok, detail = '') => { if (!ok) echecs++; cons
       document.querySelector('#q').value = '';
       const f = document.createElement('iframe'); f.src = 'index.html'; f.width = 1200; f.height = 800; document.body.append(f);
       const viser = (d) => { const a = [...d.querySelectorAll('.carte li a')].find((x) => x.offsetParent); a.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return a.target; };
-      for (let i = 0; i < 100 && !(f.contentDocument?.readyState === 'complete' && f.contentDocument.querySelector('#heure b')); i++) await new Promise((r) => setTimeout(r, 100));
+      for (let i = 0; i < 100 && !(f.contentDocument?.readyState === 'complete' && f.contentDocument.querySelector('#heure time[datetime]')); i++) await new Promise((r) => setTimeout(r, 100));
       const g = f.contentWindow, d = f.contentDocument, ouverts = []; g.open = (u, ou) => { ouverts.push(ou + ' ' + u); };
       const lien = viser(d); d.querySelector('#q').value = 'potager'; d.querySelector('#chercher').requestSubmit(); await new Promise((r) => setTimeout(r, 400));
       const resultat = { dedans: lien, dehors: viser(document), ouverts, reste: /index\\.html$/.test(g.location.pathname) }; f.remove(); return resultat;

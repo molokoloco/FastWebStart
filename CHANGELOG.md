@@ -12,9 +12,10 @@ La plus récente en haut. À compléter à chaque version, avant de fabriquer l'
 - Réglages, Liens : un onglet par page, « Ajouter » en haut, l'export et le retour aux liens d'origine en bas.
 - « Modifier » devient un crayon qui se dessine au survol du titre d'une carte. Rien ne bouge plus quand on passe sur les liens, et tout le titre se clique.
 - « Organiser » ajoute une croix à côté du crayon : la carte s'efface d'un clic, « Annuler » ou Ctrl + Z la remet.
+- Les fenêtres se déplacent par leur barre de titre, et le voile s'éclaircit : la page se voit derrière pendant qu'on modifie une carte. La poignée marche aussi d'un clic ou avec les flèches.
 - « Nouvelle carte » se place contre une carte courte, sans repousser le champ de recherche.
 - Liens d'origine : les cartes « Contrôles » et « Polices et icônes » (page bleue) sont retirées, Google Fonts passe dans la carte « Google », « Réseaux sociaux » s'appelle « RS ».
-- Barre du haut en trois zones : les trois pages à gauche, en puces de couleur avec leur nom au survol, puis le nom du site, la date et l'heure en toutes lettres au centre, les boutons à droite. En bas, la signature passe à droite, plus discrète.
+- Barre du haut en trois zones : les trois pages à gauche, en puces de couleur avec leur nom au survol, puis le nom du site, la date en toutes lettres et l'heure, sans les secondes, au centre, les boutons à droite. En bas, la signature passe à droite, plus discrète.
 - Réglages, Recherche : les suggestions de DuckDuckGo pendant la frappe, en option, éteintes au départ. Dans l'extension seulement ; le navigateur demande votre accord quand vous cochez la case.
 - Ajouter des liens : « Analyser mes favoris et importer les plus visités », en tête de la fenêtre, dans l'extension seulement. Vos favoris sont proposés avec leur nombre de visites, une carte par dossier, les 24 premiers cochés ; ceux déjà dans vos cartes sont écartés. Rien n'est ajouté sans votre validation, et « Annuler » retire tout d'un coup. L'accès aux favoris et à l'historique est demandé au clic sur ce bouton, jamais avant, puis rendu à la fermeture. Rien ne sort du navigateur (`outils/tester-favoris.js`).
 

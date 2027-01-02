@@ -88,7 +88,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 #barre button, #pied button, #avancee { min-height: 26px; padding: 2px 8px; border: 0; border-radius: var(--rayon); background: none; color: var(--doux); }
 #barre button:hover, #pied button:hover, #avancee:hover { background: var(--survol); color: var(--texte); }
 #barre [aria-pressed="true"] { background: var(--survol); color: var(--texte); font-weight: 600; }
-[data-heure="non"] #heure { display: none; } #heure { color: var(--doux); white-space: nowrap; } #heure time { display: flex; gap: 20px; } #heure time { font-variant-numeric: tabular-nums; } #heure b { color: var(--texte); }
+[data-heure="non"] #heure { display: none; } #heure { color: var(--doux); white-space: nowrap; } #heure time { font-variant-numeric: tabular-nums; }
 /* trois zones : choix et nom à gauche, date et heure au centre de l'écran, boutons à droite */
 #enseigne { display: contents; } #couleurs { margin-left: -8px; } #barre h1, #heure { margin-right: auto; }
 @media (min-width: 1100px) { #barre { display: grid; grid-template-columns: 1fr auto 1fr; } #enseigne { display: flex; align-items: center; gap: inherit; } #heure { margin: 0; grid-column: 2; } #outils { grid-column: 3; justify-self: end; } }
@@ -180,13 +180,14 @@ html:not([data-organiser="1"]) .tete:hover .mod svg { transition: stroke-dashoff
 
 /* ---------- fenêtres */
 dialog, [popover] { font-size: 16px; color: var(--d-texte); background: var(--d-fond); border: 1px solid var(--d-trait); border-radius: 10px; }
-dialog { width: min(960px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; box-shadow: 0 24px 64px rgb(0 0 0 / .4); overscroll-behavior: contain; }
+dialog { width: min(960px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; box-shadow: 0 24px 64px rgb(0 0 0 / .4); overscroll-behavior: contain; scroll-padding-top: 68px; }
 #aide { width: min(640px, calc(100vw - 24px)); }
 dialog::backdrop { background: rgb(8 12 24 / .55); overflow: hidden; overscroll-behavior: contain; }
+dialog.bougee { margin: 0; inset: var(--haut) auto auto; max-height: calc(100dvh - var(--haut)); } dialog.bougee::backdrop { background: rgb(8 12 24 / .1); }
 dialog form { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
 dialog h1 { font-size: 21px; line-height: 1.3; } dialog h2 { font-size: 16px; line-height: 1.4; margin-top: 4px; }
-.d-tete { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
-.fermer { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; margin: -4px -8px 0 0; } .fermer:hover { background: var(--d-creux); }
+.d-tete { display: flex; align-items: start; gap: 4px; position: sticky; top: 0; z-index: 2; margin: -20px -24px -8px; padding: 20px 24px 8px; background: var(--d-fond); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; } .d-tete.tenue { cursor: grabbing; } .d-tete h1 { margin-right: auto; }
+.fermer { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; margin: -4px -8px 0 0; } .fermer:hover { background: var(--d-creux); } .poignee { margin-right: 0; cursor: inherit; }
 .d-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; align-items: end; } .d-champs label:not(.coche) { display: block; font-size: 14px; color: var(--d-doux); margin-bottom: 4px; }
 dialog :is(input:not([type="checkbox"], [type="range"], [type="color"]), select, textarea), [popover] select { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid var(--d-bord); border-radius: 6px; background: var(--d-creux); color: var(--d-texte); } select :is(option, optgroup) { background: var(--d-fond); color: var(--d-texte); } dialog select:disabled { opacity: .7; }
 dialog input[type="range"] { width: 100%; height: 38px; margin: 0; accent-color: var(--d-accent); } dialog input[type="color"] { width: 64px; height: 38px; }
@@ -243,7 +244,7 @@ dialog .principal { min-height: 38px; padding: 6px 20px; border: 0; border-radiu
   #couleurs { gap: 2px; }
   #barre { padding: 8px 12px; justify-content: flex-start; } #outils { order: 3; } #heure { order: 5; margin: 0 0 0 auto; } #page { padding: 4px 12px 24px; }
   #outils { flex-wrap: wrap; } #outils button { padding-inline: 7px; } #ok { padding: 0 14px; } #q { padding: 0 48px 0 10px; }
-  .ed-corps { grid-template-columns: minmax(0, 1fr); } #ed-liste { max-height: none; } #ed-liste:empty { display: none; } dialog form { padding: 16px; } .d-pied { margin-bottom: -16px; } #ed-texte { min-height: 180px; }
+  .ed-corps { grid-template-columns: minmax(0, 1fr); } #ed-liste { max-height: none; } #ed-liste:empty { display: none; } dialog form { padding: 16px; } .d-tete { margin: -16px -16px -8px; padding: 16px 16px 8px; } .d-pied { margin-bottom: -16px; } #ed-texte { min-height: 180px; }
   [data-mise="lignes"] .carte { grid-template-columns: minmax(0, 1fr); } #ed-liste [data-l="premier"], #ed-liste [data-l="dernier"] { width: 26px; }
 }
 @media (max-width: 360px) { #q { font-size: 17px; } #q:placeholder-shown { padding-right: 8px; } }
