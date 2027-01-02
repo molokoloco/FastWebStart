@@ -20,7 +20,7 @@ Mise à jour : 01/01/2027, version 2.4.0.
 >
 > Trois listes de liens au choix, d'un clic : la bleue part des grands sites, la rouge réunit logiciels libres et médias indépendants, la blanche prend un peu des deux. Vos propres cartes se voient sur les trois.
 >
-> Un bouton du navigateur ajoute la page ouverte à vos liens, dans la carte de votre choix.
+> Un bouton du navigateur ajoute la page ouverte à vos liens, dans la carte de votre choix. Sur une page de résultats, il ajoute le site avec sa recherche.
 >
 > L'ordre se change à la souris ou au clavier, et chaque changement s'annule.
 >

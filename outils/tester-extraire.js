@@ -100,6 +100,23 @@ for (const [u, t, attendu] of [
   ['https://www.exemple.fr/a', 'Une recette de tarte aux pommes de ma grand-mère normande', 'Une recette de tarte aux pommes de ma…'], ['https://www.exemple.fr/', 'Exemple | Un site', 'Exemple'], ['https://www.exemple.fr/a', 'Exemple', 'Exemple'],
 ]) juste('nom court : ' + t, nomCourt(t, u) === attendu, nomCourt(t, u));
 
+// Recherche d'un site, tirée d'une page de résultats par le bouton d'ajout
+const { reconnaitreRecherche, memeRecherche, nomDuSite } = require('../src/extension/recherche.js');
+for (const [u, t, attendu, nom] of [
+  ['https://www.youtube.com/results?search_query=miles+davis&sp=EgIQAQ%253D%253D', '(2) miles davis - YouTube', 'https://www.youtube.com/results?search_query={R}', 'YouTube'],
+  ['https://www.google.com/search?q=jazz&sxsrf=ABC123def&ei=x1Y2&oq=jazz&udm=2', 'jazz - Recherche Google', 'https://www.google.com/search?q={R}&udm=2', 'Google'],
+  ['https://www.amazon.fr/s?k=velo&crid=2V9X8&sprefix=velo%2Caps%2C100&ref=nb_sb_noss_1', 'Amazon.fr : velo', 'https://www.amazon.fr/s?k={R}', 'Amazon.fr'],
+  ['https://www.leboncoin.fr/recherche?text=v%C3%A9lo&page=3', 'Annonces Ventes : toute la France', 'https://www.leboncoin.fr/recherche?text={R}', ''],
+  ['https://julienweb.fr/?s=wordpress', 'Vous avez cherché wordpress', 'https://julienweb.fr/?s={R}', ''],
+  ['https://open.spotify.com/search/miles%20davis/tracks', 'Spotify – Recherche', 'https://open.spotify.com/search/{R}/tracks', 'Spotify'],
+  ['https://www.marmiton.org/recettes/recherche.aspx?aqt=tarte&page=2', 'Recettes de tarte', 'https://www.marmiton.org/recettes/recherche.aspx?aqt={R}'], ['https://basta.media/spip.php?page=recherche&recherche=eau', 'Résultats', 'https://basta.media/spip.php?page=recherche&recherche={R}'], ['https://www.airbnb.fr/s/Nantes/homes', 'Airbnb | Nantes - Locations', 'https://www.airbnb.fr/s/{R}/homes', 'Airbnb'], ['https://a.fr/s/reglages', 'Mon compte', null], ['https://a.fr/article?slug=search-engine&ville=Nantes', 'Nantes, la ville', null], ['https://x.com/julien/status/12?s=20', 'Julien sur X', null], ['https://exemple.fr/?p=123', 'Un article', null],
+  ['https://fr.wikipedia.org/w/index.php?title=Jazz&action=edit', 'Jazz — Wikipédia', null], ['https://www.youtube.com/watch?v=abcd', 'Jazz - YouTube', null], ['https://www.google.com/url?q=https://a.fr/', 'Google', null], ['https://a.fr/search?q=', 'Recherche', null], ['https://github.com/search/advanced', 'Advanced search', null], ['https://a.fr/blog/recherche/le-cancer', 'Actualités', null],
+]) { const r = reconnaitreRecherche(u, t); juste('recherche : ' + u, (r?.r ?? null) === attendu && (attendu === null || E.exacte(r.r) === r.r), r); if (nom !== undefined) juste('nom du site : ' + t, nomDuSite(t, u, r?.mots || '') === nom, nomDuSite(t, u, r?.mots || '')); }
+// Les adresses de recherche de la liste d'origine, remplies puis relues
+const rech = [...new Set(fs.readFileSync(path.join(__dirname, '../src/liens.txt'), 'utf8').match(/^\s+https?:\S*\{R\}\S*/gm).map((x) => x.trim()))], ratees = rech.filter((r) => !memeRecherche(r, reconnaitreRecherche(r.replaceAll('{R}', 'miles%20davis'), 'miles davis')?.r));
+juste('recherches de la liste d\'origine', ratees.length <= 10, ratees);
+console.log(`recherches de la liste d'origine : ${rech.length - ratees.length} sur ${rech.length} reconnues ; non reconnues :\n  ${ratees.join('\n  ')}`);
+
 // Les fichiers de 2011 sont relus par le même chemin
 const vieux = path.join(__dirname, '../v1-2011/js/sitesDatas.js');
 if (fs.existsSync(vieux)) { const r = E.lire(fs.readFileSync(vieux, 'utf8')); console.log(`fichier de 2011 : ${r.liens.length} liens, format ${r.format}, ${new Set(r.liens.map((l) => l.g)).size} dossiers`); if (r.liens.length < 150) ko++; }

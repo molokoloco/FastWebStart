@@ -10,6 +10,7 @@ input, select { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px so
 small { display: block; margin-top: 4px; font-size: 13px; color: var(--d-doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 button { min-height: 38px; padding: 6px 14px; border: 1px solid var(--d-bord); border-radius: 6px; background: none; cursor: pointer; } button:hover { background: var(--d-creux); }
 .principal { border-color: transparent; background: var(--d-accent); color: var(--d-sur-accent); font-weight: 650; } .principal:hover { background: var(--d-accent); filter: brightness(1.1); } button:disabled { opacity: .45; cursor: default; }
+.coche { display: flex; align-items: center; gap: 8px; min-height: 24px; margin: 0; font-size: 15px; color: inherit; cursor: pointer; } .coche input { width: 18px; min-height: 18px; margin: 0; padding: 0; accent-color: var(--d-accent); } #rech-dit { white-space: normal; overflow-wrap: anywhere; }
 #deja { font-size: 14px; color: var(--d-doux); } #deja:empty { display: none; }
 #dit { overflow-wrap: anywhere; } .suite { display: flex; align-items: center; gap: 14px; margin-top: 12px; } a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }

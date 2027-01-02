@@ -63,7 +63,7 @@ const avecFavoris = (nom) => Buffer.from(remplacer(page, '<!--FAVORIS-->', rempl
 
 const fichiers = { 'reglages.html': Buffer.from(reglages), 'pont.js': fs.readFileSync(path.join(EXT, 'pont.js')) };
 fichiers['ajouter.html'] = Buffer.from(remplacer(lire('extension/ajouter.html'), '/*CSS*/', serrer(couleurs + lire('extension/ajouter.css'))));
-fichiers['ajouter.js'] = Buffer.from(tete + '\n' + lire('extension/nom-court.js') + '\n' + lire('extension/ajouter.js'));
+fichiers['ajouter.js'] = Buffer.from(tete + '\n' + lire('extension/nom-court.js') + '\n' + sansModule(lire('extension/recherche.js')) + '\n' + lire('extension/ajouter.js'));
 fichiers['favoris.js'] = Buffer.from(sansModule(lire('extension/nom-court.js')) + '\n' + sansModule(lire('extension/favoris.js')));
 for (const f of fs.readdirSync(SITE, { recursive: true }).map((x) => x.replaceAll('\\', '/'))) {
   if (['index.html', 'reglages.html', 'sw.js', 'manifeste.webmanifest'].includes(f) || !fs.statSync(path.join(SITE, f)).isFile()) continue;

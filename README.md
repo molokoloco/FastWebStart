@@ -34,7 +34,7 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 - **Vos liens, en texte.** Chaque carte se modifie dans un champ de texte : une adresse et son titre par ligne.
 - **Collez n'importe quoi.** Page web, marque-pages, JSON, XML, CSV, Markdown, mail : les liens et leurs titres sont retrouvés.
 - **L'ordre à la souris ou au clavier.** Glisser-déposer, menu par lien, `Alt` + flèches, `Alt` + `Début` ou `Fin`, `Ctrl` + `Z`.
-- **Ajouter cette page à mes liens.** Dans l'extension, un bouton du navigateur range la page ouverte dans une carte, avec annulation.
+- **Ajouter cette page à mes liens.** Dans l'extension, un bouton du navigateur range la page ouverte dans une carte, avec annulation. Sur une page de résultats, il ajoute le site avec sa recherche.
 - **Widgets sur les bords.** Aucun au départ : « Organiser », puis « Nouveau widget ». Créer, importer, exporter, placer. Chacun tourne dans un cadre isolé. Le premier est l'horloge [Flat Clock 3D](https://github.com/molokoloco/flat-clock-3d "Flat Clock 3D : dépôt de l'appli Android dont vient l'horloge"). Réglages, Widgets, « Créez le vôtre » ouvre le code de deux exemples, Hello World et l'horloge. Pour aller plus loin, partez de l'[horloge d'exemple](https://github.com/molokoloco/fastwebstart-widget-clock "Horloge d'exemple : un petit dépôt à télécharger et à transformer").
 
 ![La lettre W tapée dans le champ : Wikipédia, WhatsApp, WordPress et Windows grossissent, les sites sans recherche pâlissent](boutiques/captures/grandes/2-chercher.png "Une lettre allume les sites")
@@ -118,7 +118,7 @@ python -m http.server 8811 --directory site
 - `src/guide.js` : le guide de prise en main.
 - `src/extension/pont.js` : ce que l'extension ajoute, moteur du navigateur, curseur dans le champ, copie de sauvegarde.
 - `src/extension/favoris.js` : « Importer mes favoris », les plus visités d'abord, une carte par dossier.
-- `src/extension/ajouter.html`, `.css`, `.js` : la fenêtre du bouton « Ajouter cette page à mes liens ».
+- `src/extension/ajouter.html`, `.css`, `.js` : la fenêtre du bouton « Ajouter cette page à mes liens ». `recherche.js` reconnaît une page de résultats et en tire l'adresse de recherche du site.
 - `src/widgets/FORMAT.md` : le format d'un widget.
 - `outils/polices.py` : prépare les polices des liens, `src/polices/liens-*.woff2`, d'après Flat Clock 3D. Une police n'est lue que si elle est choisie.
 - `boutiques/captures.js` : refait les captures de cette page.

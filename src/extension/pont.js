@@ -54,7 +54,7 @@ window.FWS_EXT = (() => {
   return {
     reglages: { moteur: 'Moteur du navigateur', wiki: false, curseur: true },
     garder, prete, repart,
-    bouton: 'En visitant un site, le bouton Fast Web Start du navigateur l\'ajoute aussi' + (globalThis.browser?.runtime.getBrowserInfo ? '.' : '. Pour le garder visible dans Chrome : l\'icône en forme de puzzle, à droite de la barre d\'adresse, puis l\'épingle.'),
+    bouton: 'En visitant un site, le bouton Fast Web Start du navigateur l\'ajoute aussi, avec sa recherche si vous êtes sur une page de résultats' + (globalThis.browser?.runtime.getBrowserInfo ? '.' : '. Pour le garder visible dans Chrome : l\'icône en forme de puzzle, à droite de la barre d\'adresse, puis l\'épingle.'),
     chercher: (text, neuf) => nav.search.query({ text, disposition: neuf ? 'NEW_TAB' : 'CURRENT_TAB' }),
   };
 })();
