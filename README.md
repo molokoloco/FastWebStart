@@ -1,6 +1,6 @@
-# Fast Web Start 2.4.0
+# Fast Web Start 2.5.0
 
-[![Version 2.4.0](https://img.shields.io/badge/version-2.4.0-F0B429)](https://github.com/molokoloco/FastWebStart/releases/latest "Version 2.4.0 : fichiers pour Chrome et Firefox")
+[![Version 2.5.0](https://img.shields.io/badge/version-2.5.0-F0B429)](https://github.com/molokoloco/FastWebStart/releases/latest "Version 2.5.0 : fichiers pour Chrome et Firefox")
 [![Chrome 125+](https://img.shields.io/badge/Chrome-125%2B-4285F4?logo=googlechrome&logoColor=white)](#installer-lextension "Chrome 125 ou plus récent : installer l'extension")
 [![Firefox 154+](https://img.shields.io/badge/Firefox-154%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#installer-lextension "Firefox 154 ou plus récent : installer l'extension")
 [![Dépendances : 0](https://img.shields.io/badge/d%C3%A9pendances-0-brightgreen)](#travailler-dessus "Dépendances : aucune, seul Node.js sert à fabriquer la page")
@@ -16,7 +16,7 @@ Première version en 2011, réécrite fin 2026 en HTML, CSS et JavaScript natifs
 **Aucune donnée personnelle récupérée.** Dans l'extension, vos liens, vos réglages et vos recherches récentes restent dans votre
 navigateur : ni compte, ni publicité, ni mesure d'audience. [Ce qui reste chez vous, ce qui part, et comment le vérifier](#vie-privée "Vie privée : plus bas dans cette page").
 
-![La page bleue : le champ de recherche au milieu, les cartes de liens autour, l'horloge en bas à droite](boutiques/captures/grandes/1-page.png "La page bleue, celle du premier lancement")
+![La page bleue : le champ de recherche au milieu, les cartes de liens autour](boutiques/captures/grandes/1-page.png "La page bleue, celle du premier lancement")
 
 **[Essayer la page en ligne](https://fastwebstart.julienweb.fr/ "Essayer la page en ligne : fastwebstart.julienweb.fr, sans installation")**
 ou [installer l'extension](#installer-lextension "Installer l'extension : plus bas dans cette page") pour Chrome et Firefox.
@@ -41,7 +41,7 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 
 ![Un mail collé dans la fenêtre « Ajouter des liens » : cinq liens retrouvés avec leur titre](boutiques/captures/grandes/3-coller.png "Un mail collé, cinq liens retrouvés")
 
-## Trois pages, deux mises en page
+## Trois pages
 
 - **Bleue** : les sites les plus officiels. **Rouge** : médias indépendants, Linux et logiciels libres, sans les services Google (reste un outil pour développeurs, web.dev). **Blanche** : un peu des deux, en plus court. On passe de l'une à l'autre par `Alt` + `B`, `W` ou `R`. Seuls les liens changent, jamais les couleurs.
 - **Vos cartes** : elles se voient sur les trois pages. Le choix « Page » en réserve une à la bleue, à la blanche ou à la rouge.
@@ -49,7 +49,7 @@ ou [installer l'extension](#installer-lextension "Installer l'extension : plus b
 
 ![La page rouge : médias indépendants, logiciels libres et outils sans Google](boutiques/captures/grandes/6-rouge.png "La page rouge")
 
-![La page blanche en lignes : une ligne par carte, au-dessus et au-dessous du champ de recherche](boutiques/captures/grandes/5-lignes.png "La page blanche, en lignes")
+![La page blanche : des sites connus et des logiciels libres, au-dessus et au-dessous du champ de recherche](boutiques/captures/grandes/5-blanche.png "La page blanche")
 
 ## Réglages
 
@@ -91,13 +91,13 @@ L'extension n'est pas encore sur les boutiques de Chrome et de Firefox. Les deux
 [dernière version publiée](https://github.com/molokoloco/FastWebStart/releases/latest "Dernière version publiée : fichiers pour Chrome et Firefox").
 
 **Chrome 125 ou plus récent**
-1. Téléchargez `fast-web-start-2.4.0-chrome.zip` et décompressez-le dans un dossier que vous garderez : Chrome y relit l'extension à chaque démarrage.
+1. Téléchargez `fast-web-start-2.5.0-chrome.zip` et décompressez-le dans un dossier que vous garderez : Chrome y relit l'extension à chaque démarrage.
 2. Ouvrez `chrome://extensions` et activez le mode développeur, en haut à droite.
 3. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier.
 4. Ouvrez un nouvel onglet. Si Chrome demande une confirmation, gardez la page.
 
 **Firefox 154 ou plus récent**, pour un essai : Firefox retire à sa fermeture une extension que Mozilla n'a pas encore signée.
-1. Téléchargez `fast-web-start-2.4.0-firefox.zip`.
+1. Téléchargez `fast-web-start-2.5.0-firefox.zip`.
 2. Ouvrez `about:debugging`, puis « Ce Firefox ».
 3. Cliquez sur « Charger un module complémentaire temporaire » et choisissez le fichier.
 

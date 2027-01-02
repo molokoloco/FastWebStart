@@ -2,7 +2,7 @@
 
 La plus récente en haut. À compléter à chaque version, avant de fabriquer l'extension.
 
-## À venir
+## 2.5.0, 02/01/2027
 
 - Foxy est suspendu en haut de la page et la décolle : on voit le creux sombre derrière. Ses contours sont plus lisses. Il flotte, va et vient en transparence, puis s'en va après onze secondes sans souris, comme en 2011.
 - En colonnes, deux petites cartes se rangent l'une sous l'autre quand elles tiennent ensemble dans la hauteur de la rangée.

@@ -67,8 +67,8 @@ async function prendre({ dossier, echelle }) {
       ok = await attendre(v.pret) && ok; await w(1200); // polices, transitions et horloge posées
       const cache = v.page ? '' : await ev("const b = document.querySelector('#foxy').getBoundingClientRect(), x = b.left + b.width / 2; return [...document.querySelectorAll('.carte li a, .carte h2')].filter((a) => { const r = document.createRange(); r.selectNodeContents(a); const t = r.getBoundingClientRect(); return t.width && t.left < x + 20 && t.right > x - 34 && t.top < b.bottom && t.bottom > b.top; }).map((a) => a.textContent.trim()).join(', ')");
       if (cache) { ok = false; console.log('      Foxy cache :', cache); }
-      // Colonnes : les titres s'alignent par le bas en haut de la page, par le haut en bas ; sinon une carte est passée à la ligne
-      const rangs = v.page ? '' : await ev("return ['#haut', '#bas'].filter((z) => new Set([...document.querySelectorAll(z + ' .carte h2')].filter((t) => t.getClientRects().length).map((t) => Math.round(t.getBoundingClientRect()[z === '#haut' ? 'bottom' : 'top'] / 4))).size !== 1).join(', ')");
+      // Colonnes : deux petites cartes s'empilent dans la hauteur de la plus haute ; une zone plus haute qu'elle, c'est une carte passée à la ligne
+      const rangs = v.page ? '' : await ev("return ['#haut', '#bas'].filter((z) => { const c = [...document.querySelectorAll(z + ' .carte')].map((x) => x.getBoundingClientRect()).filter((r) => r.height); return Math.max(...c.map((r) => r.bottom)) - Math.min(...c.map((r) => r.top)) > Math.max(...c.map((r) => r.height)) + 8; }).join(', ')");
       if (rangs) { ok = false; console.log('      Carte passée à la ligne :', rangs); }
       const penche = v.page ? 0 : await ev("const r = document.querySelector('#q').closest('form').getBoundingClientRect(); return Math.round(Math.abs(r.left + r.right - innerWidth) / 2)");
       if (penche > 8) { ok = false; console.log('      Page décentrée de', penche, 'px'); }

@@ -94,14 +94,15 @@ Le contenu des pages visitées n'est jamais lu. Aucun code chargé à distance.
 ## Avant le dépôt
 
 - [x] Page de confidentialité : https://fastwebstart.julienweb.fr/confidentialite/, en ligne, juste pour la 2.4.0. Source : `confidentialite/`, à relire contre le code à chaque changement de données ou d'autorisation.
-- [x] Captures en 1280 × 800 : cinq images dans `boutiques/captures/` pour Chrome, les mêmes en grand dans `boutiques/captures/grandes/` pour Firefox (sans `6-rouge`), à déposer dans l'ordre des numéros. Refaites le 01/01/2027 au soir, sans carte passée à la ligne. À refaire si la page change d'allure : `node outils/construire-extension.js <dossier>`, puis `node boutiques/captures.js <dossier de travail> <dossier>/chrome`.
+- [x] Captures en 1280 × 800 : cinq images dans `boutiques/captures/` pour Chrome, les mêmes en grand dans `boutiques/captures/grandes/` pour Firefox (sans `6-rouge`), à déposer dans l'ordre des numéros. Refaites le 02/01/2027 pour la 2.5.0 ; `5-blanche` remplace `5-lignes`, gardée pour mémoire, à ne plus déposer. À refaire si la page change d'allure : `node outils/construire-extension.js <dossier>`, puis `node boutiques/captures.js <dossier de travail> <dossier>/chrome`.
 - [x] Petite image de présentation en 440 × 280 : `boutiques/presentation.png`, choisie le 01/01/2027, source `boutiques/presentation.html`
 - [x] Essais automatiques de la 2.4.0 dans Chrome et Firefox (01/01/2027)
-- [ ] Version qui suit la 2.4.0 : mettre en ligne `confidentialite/` avec sa date du jour, et donner les raisons de `bookmarks` et `history` dans la console Chrome, avant le dépôt
+- [ ] 2.5.0, avant le dépôt : `confidentialite/` en ligne et à jour, donner les raisons de `bookmarks` et `history` dans la console Chrome
 - [ ] Marques citées dans les liens livrés : à garder dans la page, jamais dans le nom ni le résumé
 
 ## Versions
 
+- **2.5.0** (02/01/2027, pas encore déposée) : import des favoris les plus visités, fenêtres déplaçables, suggestions DuckDuckGo en option, aucun widget au départ.
 - **2.4.0** (01/01/2027, à l'examen chez Chrome et Mozilla) : bleue, blanche et rouge ne changent que les liens ; les cartes personnelles se voient sur les trois pages.
 - **2.3.1** (01/01/2027, jamais déposée) : le numéro de version en bas de la page.
 - **2.3.0** (01/01/2027, jamais déposée) : huit thèmes de couleurs, dans leur propre onglet des réglages.

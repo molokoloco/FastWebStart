@@ -23,7 +23,7 @@ for (const bloc of lire('liens.txt').split(/^(?=# )/m).filter((b) => b.startsWit
 const ecrits = cartes.flatMap((c) => c.l).filter((l) => l.u);
 for (const c of cartes) c.l = c.l.map((l) => { const x = l.u ? l : ecrits.find((e) => e.t === l); if (!x) throw new Error(`${c.n} : lien inconnu « ${l} »`); return x; });
 
-const VERSION = '2.4.0'; // celle de la page et des deux extensions
+const VERSION = '2.5.0'; // celle de la page et des deux extensions
 // Le README suit : titre, étiquette du haut et noms des fichiers à télécharger
 const LISEZ = path.join(RACINE, 'README.md'), lisez = fs.readFileSync(LISEZ, 'utf8'), N = '\\d+\\.\\d+\\.\\d+';
 const aJour = [`(^# Fast Web Start )${N}`, `(\\[Version )${N}`, `(badge/version-)${N}`, `("Version )${N}`, `(fast-web-start-)${N}`].reduce((t, r) => {
