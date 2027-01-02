@@ -13,7 +13,7 @@ La plus récente en haut. À compléter à chaque version, avant de fabriquer l'
 - « Modifier » devient un crayon qui se dessine au survol du titre d'une carte. Rien ne bouge plus quand on passe sur les liens, et tout le titre se clique.
 - « Nouvelle carte » se place contre une carte courte, sans repousser le champ de recherche.
 - Liens d'origine : les cartes « Contrôles » et « Polices et icônes » (page bleue) sont retirées, Google Fonts passe dans la carte « Google », « Réseaux sociaux » s'appelle « RS ».
-- Barre du haut en trois zones : les trois pages à gauche, en puces de couleur avec leur nom au survol, la date et l'heure en toutes lettres au centre, les boutons à droite. En bas, la signature passe à droite, plus discrète.
+- Barre du haut en trois zones : les trois pages à gauche, en puces de couleur avec leur nom au survol, puis le nom du site, la date et l'heure en toutes lettres au centre, les boutons à droite. En bas, la signature passe à droite, plus discrète.
 - Réglages, Recherche : les suggestions de DuckDuckGo pendant la frappe, en option, éteintes au départ. Dans l'extension seulement ; le navigateur demande votre accord quand vous cochez la case.
 
 ## 2.4.0, 01/01/2027
