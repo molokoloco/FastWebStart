@@ -128,7 +128,7 @@ kbd, code { font: 13px/1.4 ui-monospace, Consolas, monospace; }
 :is(.tete:hover, .mod:focus-visible) svg, [data-organiser="1"] .mod svg { opacity: 1; stroke-dashoffset: 0; }
 html:not([data-organiser="1"]) .tete:is(:hover, :has(.mod:focus-visible)) h2 { background-size: 100% 2px; transition: background-size .3s ease-out .12s; }
 html:not([data-organiser="1"]) .tete:hover .mod svg { transition: stroke-dashoffset .55s ease-out .25s, opacity .05s .25s; }
-[data-organiser="1"] .tete { justify-content: space-between; } [data-organiser="1"] .mod { width: 26px; min-height: 26px; margin: 0; } [data-organiser="1"] .mod:hover { background: var(--survol); } [data-organiser="1"] .mod::after { content: none; }
+[data-organiser="1"] .tete h2 { margin-right: auto; } .ote svg { stroke-dasharray: none; } html:not([data-organiser="1"]) .ote { display: none; } [data-organiser="1"] .mod { width: 24px; min-height: 26px; margin: 0; } [data-organiser="1"] .ote { margin-right: -6px; } [data-organiser="1"] .mod:hover { background: var(--survol); } [data-organiser="1"] .mod::after { content: none; }
 .carte li a { display: block; padding: 0 4px; font-size: var(--px); line-height: var(--ligne); border-radius: 3px; text-decoration: none; overflow-wrap: anywhere; font-family: var(--police-liens, var(--police)), var(--police); }
 .carte li a:hover { background: var(--survol); }
 .carte li a:visited { color: inherit; }

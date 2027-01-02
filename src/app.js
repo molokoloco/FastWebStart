@@ -107,6 +107,7 @@ const FWS = (() => {
     passe.push({ cartes: copie(cartes), perso: Boolean(perso) }); if (passe.length > 30) passe.shift();
     f(); const garde = sauver(); dessiner(); if (garde) avis(message, 'Annuler', annuler); // sinon l'avis d'échec reste affiché
   }
+  function supprimerCarte(id) { const c = trouver(id); changer(`Carte ${c.n} supprimée.`, () => cartes.splice(cartes.indexOf(c), 1)); }
   function annuler() {
     const p = passe.pop(); if (!p) return;
     cartes = p.cartes;
@@ -148,6 +149,10 @@ const FWS = (() => {
       return;
     }
     if (e.target.closest('[data-agir="modifier"]')) ouvrirEditeur({ id: e.target.closest('.carte').dataset.id });
+    if (e.target.closest('[data-agir="oter-carte"]')) {
+      const croix = () => $$('[data-agir="oter-carte"]').filter((b) => b.offsetWidth), i = croix().indexOf(e.target.closest('button'));
+      supprimerCarte(e.target.closest('.carte').dataset.id); const reste = croix(); (reste[i] || reste.at(-1))?.focus({ preventScroll: true }); // le clavier continue sur la carte suivante
+    }
   });
 
   /** Pendant la frappe : les sites sans recherche s'estompent (CSS), ceux dont le nom commence pareil s'allument, dès la première lettre comme en 2011. */
@@ -480,7 +485,7 @@ const FWS = (() => {
     if (agir === 'az') ecrireEd([...lireEd().liens].sort((a, b) => a.t.localeCompare(b.t, 'fr', { sensitivity: 'base', numeric: true })));
     if (agir === 'origine') { const c = FWS_DEFAUT.find((x) => x.id === edition.id); $('#ed-nom').value = c.n; edition.liens = []; ecrireEd(copie(c.l)); }
     if (agir === 'fichier') choisirFichier(fichierLu);
-    if (agir === 'supprimer') { const c = trouver(edition.id); ed.returnValue = 'fait'; ed.close('fait'); changer(`Carte ${c.n} supprimée.`, () => cartes.splice(cartes.indexOf(c), 1)); }
+    if (agir === 'supprimer') { const c = trouver(edition.id); ed.returnValue = 'fait'; ed.close('fait'); supprimerCarte(c.id); }
   });
   $('form', ed).addEventListener('submit', (e) => {
     clearTimeout(minuteurEd); const { liens } = lireEd();

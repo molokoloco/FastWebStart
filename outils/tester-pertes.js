@@ -91,10 +91,14 @@ async function copieDeSauvegarde() {
     // Carte cachée, menu au clavier
     await A.ev(`(() => { const r = { ...JSON.parse(localStorage.getItem('fws-reglages') || '{}'), cachees: ['${id2}'] }; localStorage.setItem('fws-reglages', JSON.stringify(r)); })()`); await A.aller('index.html');
     const nb = await A.ev(`${carte(id2)}.l.length`); await A.ev(`document.querySelector('.carte[data-id="${id}"] li a').focus()`); await A.touche('ArrowRight', 1); voir('un lien ne part jamais dans une carte cachée', nb === await A.ev(`${carte(id2)}.l.length`) && /maintenant dans/.test(await A.ev(AVIS)));
-    await A.ev("document.querySelector('[data-agir=\"organiser\"]').click(); document.querySelector('.carte li a').focus()"); await A.touche('Enter'); voir('« Organiser » au clavier : le menu prend la main', await A.ev("Boolean(document.activeElement.closest('#menu'))"));
+    const CROIX = "[...document.querySelectorAll('[data-agir=\"oter-carte\"]')].filter((b) => b.offsetWidth)", sansCroix = await A.ev(CROIX + '.length'), avantCroix = await ordre();
+    await A.ev("document.querySelector('[data-agir=\"organiser\"]').click()"); const otee = await A.ev(`(() => { const b = ${CROIX}[1]; b.click(); return b.getAttribute('aria-label'); })()`); await w(200);
+    voir('la croix : seulement dans « Organiser », efface la carte, le clavier passe à la suivante', sansCroix === 0 && (await ordre()) !== avantCroix && await A.ev(`document.activeElement === ${CROIX}[1] && document.activeElement.getAttribute('aria-label') !== ${JSON.stringify(otee)} && document.documentElement.dataset.organiser === '1'`), otee);
+    await A.ev("document.querySelector('#avis button').click()"); await w(200); voir('la croix : « Annuler » remet la carte à sa place', (await ordre()) === avantCroix); await A.ev("document.querySelector('[data-agir=\"organiser\"]').click()");
+    await A.ev("document.querySelector('[data-agir=\"organiser\"]').click(); [...document.querySelectorAll('.carte li a')].find((a) => a.offsetWidth).focus()"); await A.touche('Enter'); voir('« Organiser » au clavier : le menu prend la main', await A.ev("Boolean(document.activeElement.closest('#menu'))"));
     await A.ev("document.querySelector('#menu').hidePopover(); document.querySelector('[data-agir=\"organiser\"]').click()");
 
-    await A.ev("document.querySelector('[data-agir=\"organiser\"]').click(); const a = document.querySelectorAll('.carte li a')[2]; a.focus()"); await A.touche('Enter'); await A.ev("document.querySelector('[data-m=\"monter\"]')?.click(); 1"); await w(200); await A.ev("document.querySelector('#menu').hidePopover()"); await w(300);
+    await A.ev("document.querySelector('[data-agir=\"organiser\"]').click(); const a = [...document.querySelectorAll('.carte li a')].filter((x) => x.offsetWidth)[2]; a.focus()"); await A.touche('Enter'); await A.ev("document.querySelector('[data-m=\"monter\"]')?.click(); 1"); await w(200); await A.ev("document.querySelector('#menu').hidePopover()"); await w(300);
     voir('menu fermé après « Plus haut » : le clavier reste sur le lien', await A.ev("Boolean(document.activeElement.closest('.carte li a'))"), await A.ev("document.activeElement.outerHTML.slice(0, 120)")); await A.ev("document.querySelector('[data-agir=\"organiser\"]').click()");
 
     // Stockage plein
