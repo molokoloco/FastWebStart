@@ -19,12 +19,12 @@ navigateur : ni compte, ni publicité, ni mesure d'audience. [Ce qui reste chez 
 ![La page bleue : le champ de recherche au milieu, les cartes de liens autour](boutiques/captures/grandes/1-page.png "La page bleue, celle du premier lancement")
 
 **[Essayer la page en ligne](https://fastwebstart.julienweb.fr/ "Essayer la page en ligne : fastwebstart.julienweb.fr, sans installation")**
-ou [installer l'extension](#installer-lextension "Installer l'extension : plus bas dans cette page") pour Chrome et Firefox.
+ou installer l'extension : [depuis le Chrome Web Store](https://chromewebstore.google.com/detail/fast-web-start/lpfhhhdmmgdkflmdakbpoceebigcccef "Depuis le Chrome Web Store : fiche de Fast Web Start"), ou [à la main](#installer-lextension "À la main : étapes pour Chrome et Firefox, plus bas dans cette page").
 
 > **In English:** a fast new tab page, open source under the MIT license. The extension collects no personal data: your links,
 > settings and recent searches stay in your browser, with no account, no ads and no analytics. One search field for every site,
 > your links as plain text cards, paste links in any format, widgets. The interface is in French for now.
-> Files for Chrome and Firefox are in the [releases](https://github.com/molokoloco/FastWebStart/releases "Releases: extension files for Chrome and Firefox").
+> Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/fast-web-start/lpfhhhdmmgdkflmdakbpoceebigcccef "Chrome Web Store: Fast Web Start"). Files for Chrome and Firefox are in the [releases](https://github.com/molokoloco/FastWebStart/releases "Releases: extension files for Chrome and Firefox").
 
 ## Ce qu'elle fait
 
@@ -87,17 +87,17 @@ Texte complet : [règles de confidentialité](https://fastwebstart.julienweb.fr/
 
 ## Installer l'extension
 
-L'extension n'est pas encore sur les boutiques de Chrome et de Firefox. Les deux fichiers sont dans la
-[dernière version publiée](https://github.com/molokoloco/FastWebStart/releases/latest "Dernière version publiée : fichiers pour Chrome et Firefox").
+**Chrome 125 ou plus récent** : [installez-la depuis le Chrome Web Store](https://chromewebstore.google.com/detail/fast-web-start/lpfhhhdmmgdkflmdakbpoceebigcccef "Installez-la depuis le Chrome Web Store : fiche de Fast Web Start").
+Elle y est en version 2.4.0 depuis le 2 janvier 2027, et Chrome la met à jour tout seul. Ouvrez ensuite un nouvel onglet ; si Chrome demande une confirmation, gardez la page.
 
-**Chrome 125 ou plus récent**
+**La 2.5.0 dans Chrome, à la main.** Son fichier est dans la [dernière version publiée](https://github.com/molokoloco/FastWebStart/releases/latest "Dernière version publiée : fichiers pour Chrome et Firefox").
 1. Téléchargez `fast-web-start-2.5.0-chrome.zip` et décompressez-le dans un dossier que vous garderez : Chrome y relit l'extension à chaque démarrage.
 2. Ouvrez `chrome://extensions` et activez le mode développeur, en haut à droite.
 3. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier.
 4. Ouvrez un nouvel onglet. Si Chrome demande une confirmation, gardez la page.
 
-**Firefox 154 ou plus récent**, pour un essai : Firefox retire à sa fermeture une extension que Mozilla n'a pas encore signée.
-1. Téléchargez `fast-web-start-2.5.0-firefox.zip`.
+**Firefox 154 ou plus récent**, pour un essai. L'extension attend la validation de Mozilla ; d'ici là, Firefox retire à sa fermeture une extension que Mozilla n'a pas signée.
+1. Téléchargez `fast-web-start-2.5.0-firefox.zip` dans la même [dernière version publiée](https://github.com/molokoloco/FastWebStart/releases/latest "Dernière version publiée : fichiers pour Chrome et Firefox").
 2. Ouvrez `about:debugging`, puis « Ce Firefox ».
 3. Cliquez sur « Charger un module complémentaire temporaire » et choisissez le fichier.
 

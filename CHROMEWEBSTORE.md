@@ -1,6 +1,6 @@
 # Fiche des boutiques d'extensions
 
-Textes à copier dans le tableau de bord du Chrome Web Store et d'addons.mozilla.org. Chrome : 2.4.0 envoyée à l'examen le 01/01/2027. Mozilla : 2.4.0 soumise le 01/01/2027, en attente de validation.
+Textes à copier dans le tableau de bord du Chrome Web Store et d'addons.mozilla.org. Chrome : 2.4.0 [parue le 02/01/2027](https://chromewebstore.google.com/detail/fast-web-start/lpfhhhdmmgdkflmdakbpoceebigcccef "Parue le 02/01/2027 : fiche du Chrome Web Store"). Mozilla : 2.4.0 soumise le 01/01/2027, en attente de validation.
 Mise à jour : 01/01/2027, version 2.4.0.
 
 ## Fiche
